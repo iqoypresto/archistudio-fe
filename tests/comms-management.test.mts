@@ -47,11 +47,11 @@ describe("TASK-20 Frontend Comms Project — Validation, RBAC & API (US-20, BR-3
     );
   });
 
-  it("[AC-20.1 / BR-35, D-05, K-02] resolveCommsPermissions mengizinkan 4 role (baca-saja di arsip) & Edit hanya pembuat atau OWNER", () => {
+  it("[AC-20.1 / BR-35] semua role dapat membaca; hanya Owner/Admin memutasi Comms (baca-saja di arsip)", () => {
     for (const role of ["OWNER", "ADMIN", "SITE_MANAGER", "SUPERVISOR"] as const) {
       assert.deepEqual(resolveCommsPermissions(role, { status: "BERJALAN", archivedAt: null }), {
         canView: true,
-        canMutate: true,
+        canMutate: role === "OWNER" || role === "ADMIN",
         isProjectReadOnly: false,
       });
       assert.deepEqual(resolveCommsPermissions(role, { status: "SELESAI", archivedAt: null }), {
@@ -61,11 +61,10 @@ describe("TASK-20 Frontend Comms Project — Validation, RBAC & API (US-20, BR-3
       });
     }
 
-    const entryBySm = { createdBy: { id: "u-sm" } };
-    assert.equal(canEditCommsEntry({ id: "u-sm", role: "SITE_MANAGER" }, entryBySm), true);
-    assert.equal(canEditCommsEntry({ id: "u-owner", role: "OWNER" }, entryBySm), true);
-    assert.equal(canEditCommsEntry({ id: "u-admin", role: "ADMIN" }, entryBySm), false);
-    assert.equal(canEditCommsEntry({ id: "u-sup", role: "SUPERVISOR" }, entryBySm), false);
+    assert.equal(canEditCommsEntry({ role: "SITE_MANAGER" }), false);
+    assert.equal(canEditCommsEntry({ role: "SUPERVISOR" }), false);
+    assert.equal(canEditCommsEntry({ role: "OWNER" }), true);
+    assert.equal(canEditCommsEntry({ role: "ADMIN" }), true);
   });
 
   it("[API Client / US-20] commsApi memanggil endpoint Office /comms & alur sesi upload comms-attachment", async () => {

@@ -16,6 +16,8 @@ export const COMMS_ALLOWED_ROLES: readonly UserRole[] = [
   "SUPERVISOR",
 ];
 
+export const COMMS_MUTATION_ROLES: readonly UserRole[] = ["OWNER", "ADMIN"];
+
 /** Role operasional lapangan mobile-first (D-03, K-01). */
 export function isFieldRole(role?: UserRole | null): boolean {
   return role === "SUPERVISOR" || role === "SITE_MANAGER";
@@ -23,6 +25,10 @@ export function isFieldRole(role?: UserRole | null): boolean {
 
 export function isCommsAllowedRole(role?: UserRole | null): boolean {
   return Boolean(role && COMMS_ALLOWED_ROLES.includes(role));
+}
+
+export function isCommsMutationAllowedRole(role?: UserRole | null): boolean {
+  return Boolean(role && COMMS_MUTATION_ROLES.includes(role));
 }
 
 export function getRoleLabel(role?: UserRole | null): string {
