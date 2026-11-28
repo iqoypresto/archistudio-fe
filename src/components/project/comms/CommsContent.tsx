@@ -137,7 +137,7 @@ export function CommsContent({ projectId, fixedDirection, surface = "office" }: 
                   key={entry.id}
                   entry={entry}
                   showDirection={!fixedDirection}
-                  canEdit={canMutate && canEditCommsEntry(user, entry)}
+                  canEdit={canMutate && canEditCommsEntry(user)}
                   onEdit={(target) => {
                     setEntryToEdit(target);
                     setIsModalOpen(true);

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isCommsAllowedRole } from "@/lib/utils/role";
+import { isCommsAllowedRole, isCommsMutationAllowedRole } from "@/lib/utils/role";
 import type { UserRole } from "@/types/api/auth.types";
 import type { CommsDirection } from "@/types/api/comms.types";
 import type { ProjectStatus } from "@/types/api/project.types";
@@ -75,16 +75,14 @@ export function resolveCommsPermissions(
   const isProjectReadOnly = project?.status === "SELESAI" || Boolean(project?.archivedAt);
   return {
     canView,
-    canMutate: canView && !isProjectReadOnly,
+    canMutate: isCommsMutationAllowedRole(role) && !isProjectReadOnly,
     isProjectReadOnly,
   };
 }
 
-/** Edit catatan Comms hanya diizinkan bagi pembuat sendiri atau OWNER (BR-35, D-05). */
+/** Hanya Owner dan Admin yang dapat mengedit catatan Comms. */
 export function canEditCommsEntry(
-  actor: { id: string; role: UserRole } | null | undefined,
-  entry: { createdBy?: { id: string } | null },
+  actor: { role: UserRole } | null | undefined,
 ): boolean {
-  if (!actor) return false;
-  return actor.role === "OWNER" || Boolean(entry.createdBy?.id && entry.createdBy.id === actor.id);
+  return isCommsMutationAllowedRole(actor?.role);
 }
