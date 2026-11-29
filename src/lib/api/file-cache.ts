@@ -7,9 +7,20 @@ export interface CachedStoredFile {
 }
 
 const MAX_CACHE_ENTRIES = 120;
-const cacheEntries = new Map<string, CachedStoredFile>();
+const MAX_CACHE_BYTES = 64 * 1024 * 1024;
+const cacheEntries = new Map<string, CacheRecord>();
+const objectUrlRecords = new Map<string, CacheRecord>();
 const inflightRequests = new Map<string, Promise<CachedStoredFile>>();
 let cacheGeneration = 0;
+let cacheBytes = 0;
+
+interface CacheRecord {
+  entry: CachedStoredFile;
+  byteLength: number;
+  refCount: number;
+  pendingUntil: number;
+  inCache: boolean;
+}
 
 function toCacheKey(contentPath: string, variant: StoredFileVariant): string {
   return `${variant}:${contentPath}`;
@@ -20,25 +31,36 @@ function createObjectUrlSafe(blob: Blob): string {
   return URL.createObjectURL(blob);
 }
 
-function revokeObjectUrlSafe(url: string): void {
-  if (!url || typeof URL === "undefined" || typeof URL.revokeObjectURL !== "function") return;
-  URL.revokeObjectURL(url);
-}
-
-function touchEntry(key: string, entry: CachedStoredFile): CachedStoredFile {
-  cacheEntries.delete(key);
-  cacheEntries.set(key, entry);
-  return entry;
-}
-
-function evictOldestIfNeeded(): void {
-  while (cacheEntries.size >= MAX_CACHE_ENTRIES) {
-    const oldestKey = cacheEntries.keys().next().value;
-    if (oldestKey === undefined) break;
-    const oldest = cacheEntries.get(oldestKey);
-    cacheEntries.delete(oldestKey);
-    if (oldest) revokeObjectUrlSafe(oldest.objectUrl);
+function revokeRecord(record: CacheRecord): void {
+  const url = record.entry.objectUrl;
+  if (url && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
+    URL.revokeObjectURL(url);
+    objectUrlRecords.delete(url);
   }
+}
+
+function removeRecord(key: string, record: CacheRecord): void {
+  cacheEntries.delete(key);
+  cacheBytes = Math.max(0, cacheBytes - record.byteLength);
+  record.inCache = false;
+  if (record.refCount === 0) revokeRecord(record);
+}
+
+function evictFor(incomingBytes = 0, protectedKey?: string): void {
+  const now = Date.now();
+  while (cacheEntries.size >= MAX_CACHE_ENTRIES || cacheBytes + incomingBytes > MAX_CACHE_BYTES) {
+    const candidate = [...cacheEntries.entries()].find(([key, record]) =>
+      key !== protectedKey && record.refCount === 0 && record.pendingUntil <= now,
+    );
+    if (!candidate) return;
+    removeRecord(candidate[0], candidate[1]);
+  }
+}
+
+function touchEntry(key: string, record: CacheRecord): CachedStoredFile {
+  cacheEntries.delete(key);
+  cacheEntries.set(key, record);
+  return record.entry;
 }
 
 export function buildStoredFilePath(
@@ -81,6 +103,21 @@ export function getPreviewFallbackStoredFile(
   return null;
 }
 
+/** Pins a displayed object URL so LRU eviction cannot revoke it while an image uses it. */
+export function retainStoredFileUrl(url: string): () => void {
+  const record = objectUrlRecords.get(url);
+  if (!record) return () => undefined;
+  record.refCount += 1;
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    record.refCount = Math.max(0, record.refCount - 1);
+    if (!record.inCache && record.refCount === 0) revokeRecord(record);
+    evictFor();
+  };
+}
+
 export function loadStoredFile(
   contentPath: string,
   variant: StoredFileVariant,
@@ -99,8 +136,18 @@ export function loadStoredFile(
     .then((blob) => {
       if (generation !== cacheGeneration) return { blob, objectUrl: "", variant };
       const entry: CachedStoredFile = { blob, objectUrl: createObjectUrlSafe(blob), variant };
-      evictOldestIfNeeded();
-      cacheEntries.set(key, entry);
+      const record: CacheRecord = {
+        entry,
+        byteLength: blob.size,
+        refCount: 0,
+        pendingUntil: Date.now() + 1_000,
+        inCache: true,
+      };
+      evictFor(blob.size, key);
+      cacheEntries.set(key, record);
+      cacheBytes += blob.size;
+      if (entry.objectUrl) objectUrlRecords.set(entry.objectUrl, record);
+      globalThis.setTimeout(() => evictFor(), 1_050);
       return entry;
     })
     .finally(() => {
@@ -113,7 +160,12 @@ export function loadStoredFile(
 
 export function clearStoredFileCache(): void {
   cacheGeneration += 1;
-  for (const entry of cacheEntries.values()) revokeObjectUrlSafe(entry.objectUrl);
+  for (const record of objectUrlRecords.values()) {
+    record.inCache = false;
+    revokeRecord(record);
+  }
   cacheEntries.clear();
+  objectUrlRecords.clear();
   inflightRequests.clear();
+  cacheBytes = 0;
 }

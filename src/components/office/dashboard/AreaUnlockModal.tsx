@@ -35,6 +35,10 @@ export function AreaUnlockModal({ isOpen, area, onClose }: AreaUnlockModalProps)
   const initialUnlockDate = area.oldestOverdueDate ?? "";
   const selectedUnlockDate =
     dateSelection?.areaId === area.areaId ? dateSelection.value : initialUnlockDate;
+  const todayDate = new Intl.DateTimeFormat("en-CA", { timeZone: area.projectTimezone }).format(new Date());
+  const latestUnlockDate = new Date(Date.parse(`${todayDate}T00:00:00.000Z`) - 86_400_000)
+    .toISOString()
+    .slice(0, 10);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,6 +100,8 @@ export function AreaUnlockModal({ isOpen, area, onClose }: AreaUnlockModalProps)
               id="unlockedThroughDate"
               type="date"
               required
+              min={area.oldestOverdueDate ?? undefined}
+              max={latestUnlockDate}
               value={selectedUnlockDate}
               onChange={(e) => setDateSelection({ areaId: area.areaId, value: e.target.value })}
               className="h-9 text-xs tabular-nums"

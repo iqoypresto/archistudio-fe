@@ -1,14 +1,20 @@
 "use client";
 
+import { useEffect } from "react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { useArchivedReportsQuery } from "@/hooks/report.hooks";
 import { useArchiveFilters } from "@/hooks/report-archive.hooks";
+import type { ReportTabCounts } from "@/types/api/report.types";
 import { ArchivedReportFilters } from "./ArchivedReportFilters";
 import { OfficeReportTable } from "./OfficeReportTable";
 
-export function ArchivedReportList() {
+export function ArchivedReportList({ onTabCounts }: { onTabCounts?: (counts: ReportTabCounts) => void }) {
   const { filters, patch, reset, setPage, setPageSize } = useArchiveFilters();
   const reports = useArchivedReportsQuery(filters, true, { keepPreviousData: true });
+
+  useEffect(() => {
+    if (reports.data?.tabCounts) onTabCounts?.(reports.data.tabCounts);
+  }, [onTabCounts, reports.data?.tabCounts]);
 
   return (
     <div>

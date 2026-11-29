@@ -4,11 +4,20 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.mts"
+    "test": "node --import ./tests/register-alias.mjs --test tests/*.test.mts",
+    "audit:deps": "npm audit --omit=dev",
+    "audit:deps:all": "npm audit",
+    "audit:osv": "osv-scanner scan source -r . --format json",
+    "audit:secrets": "gitleaks git . --report-format json --report-path ../docs/audit/raw/fe-gitleaks.json",
+    "audit:semgrep": "semgrep scan --config p/owasp-top-ten --config p/typescript --config p/react --json --output ../docs/audit/raw/fe-semgrep.json .",
+    "audit:knip": "knip",
+    "audit:typecheck": "tsc --noEmit",
+    "audit:lighthouse": "lighthouse --output html --output-path ../docs/audit/raw/lh-home.html",
+    "audit:bundle": "cross-env ANALYZE=true next build --webpack"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -37,12 +46,16 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@next/bundle-analyzer": "^16.4.6",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "knip": "^6.49.0",
+    "lighthouse": "^13.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5"
   }

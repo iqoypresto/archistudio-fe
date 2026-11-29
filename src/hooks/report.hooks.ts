@@ -28,7 +28,7 @@ export function useArchivedReportsQuery(
   return useQuery({
     queryKey: [...REPORTS_QUERY_KEY, "office", "archive", query],
     enabled,
-    queryFn: () => reportApi.listArchive(query),
+    queryFn: ({ signal }) => reportApi.listArchive(query, signal),
     placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
   });
 }
@@ -45,7 +45,7 @@ export function useMyReportHistoryQuery(query: ListReportsQuery, enabled = true)
   return useQuery({
     queryKey: [...REPORTS_QUERY_KEY, "field", "history", query],
     enabled,
-    queryFn: () => reportApi.listReports(query, "field"),
+    queryFn: ({ signal }) => reportApi.listReports(query, "field", signal),
   });
 }
 
@@ -57,7 +57,7 @@ export function useOfficeReportsQuery(
   return useQuery({
     queryKey: [...REPORTS_QUERY_KEY, "office", "list", query],
     enabled,
-    queryFn: () => reportApi.listReports(query, "office"),
+    queryFn: ({ signal }) => reportApi.listReports(query, "office", signal),
     placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
   });
 }

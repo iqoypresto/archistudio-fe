@@ -21,7 +21,7 @@ export function useProjectCommsQuery(
 ) {
   return useQuery({
     queryKey: [...COMMS_QUERY_KEY, surface, projectId, params ?? {}],
-    queryFn: () => commsApi.getEntries(projectId, params, surface),
+    queryFn: ({ signal }) => commsApi.getEntries(projectId, params, surface, signal),
     enabled: Boolean(projectId) && (options?.enabled ?? true),
   });
 }

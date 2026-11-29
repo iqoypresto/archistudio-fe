@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { UserFilterParams } from "@/types/api/user.types";
+import { useDebouncedValue } from "@/hooks/use-debounced-value.hooks";
 
 type StatusSegment = "ALL" | "ACTIVE" | "INACTIVE";
 type SortPreset = "name_asc" | "createdAt_desc" | "username_asc";
@@ -35,6 +37,12 @@ interface MemberFiltersProps {
 }
 
 export function MemberFilters({ filters, onFilterChange, onReset }: MemberFiltersProps) {
+  const [searchInput, setSearchInput] = useState(filters.search ?? "");
+  const debouncedSearch = useDebouncedValue(searchInput);
+  useEffect(() => {
+    if (debouncedSearch === (filters.search ?? "")) return;
+    onFilterChange({ search: debouncedSearch || undefined, page: 1 });
+  }, [debouncedSearch, filters.search, onFilterChange]);
   const statusValue: StatusSegment =
     filters.isActive === undefined ? "ALL" : filters.isActive ? "ACTIVE" : "INACTIVE";
   const sortPreset: SortPreset =
@@ -62,8 +70,8 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
       <div className="relative w-full lg:max-w-xs">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
         <Input
-          value={filters.search ?? ""}
-          onChange={(e) => onFilterChange({ search: e.target.value || undefined, page: 1 })}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Cari nama, username, atau nomor HP..."
           className="h-11 pl-8 lg:h-9 lg:text-xs"
         />
@@ -101,7 +109,7 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
             <Button
               type="button"
               variant="outline"
-              onClick={onReset}
+              onClick={() => { setSearchInput(""); onReset(); }}
               className="h-11 shrink-0 gap-1.5 px-3 text-xs text-text-secondary sm:h-9"
             >
               <RotateCcw className="size-3.5" />

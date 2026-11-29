@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ProjectFilterParams } from "@/types/api/project.types";
+import { useDebouncedValue } from "@/hooks/use-debounced-value.hooks";
 
 type ProjectSortPreset = "createdAt_desc" | "name_asc" | "code_asc" | "startDate_desc";
 
@@ -28,6 +30,12 @@ interface ProjectFiltersProps {
 }
 
 export function ProjectFilters({ filters, onFilterChange, onReset }: ProjectFiltersProps) {
+  const [searchInput, setSearchInput] = useState(filters.search ?? "");
+  const debouncedSearch = useDebouncedValue(searchInput);
+  useEffect(() => {
+    if (debouncedSearch === (filters.search ?? "")) return;
+    onFilterChange({ search: debouncedSearch || undefined, page: 1 });
+  }, [debouncedSearch, filters.search, onFilterChange]);
   const hasActiveFilters = Boolean(filters.search || filters.status);
   const sortPreset: ProjectSortPreset =
     filters.sortBy === "name"
@@ -55,8 +63,8 @@ export function ProjectFilters({ filters, onFilterChange, onReset }: ProjectFilt
       <div className="relative w-full sm:max-w-sm">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
         <Input
-          value={filters.search ?? ""}
-          onChange={(e) => onFilterChange({ search: e.target.value || undefined, page: 1 })}
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Cari kode, nama proyek, klien, atau lokasi..."
           className="h-11 pl-8 sm:h-9 sm:text-xs"
         />
@@ -81,7 +89,7 @@ export function ProjectFilters({ filters, onFilterChange, onReset }: ProjectFilt
           <Button
             type="button"
             variant="outline"
-            onClick={onReset}
+            onClick={() => { setSearchInput(""); onReset(); }}
             className="h-11 shrink-0 gap-1.5 px-3 text-xs text-text-secondary sm:h-9"
           >
             <RotateCcw className="size-3.5" />

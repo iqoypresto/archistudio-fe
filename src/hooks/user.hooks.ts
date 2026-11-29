@@ -17,7 +17,7 @@ export function useUsersQuery(
 ) {
   return useQuery({
     queryKey: [...USERS_QUERY_KEY, params],
-    queryFn: () => userApi.getUsers(params),
+    queryFn: ({ signal }) => userApi.getUsers(params, signal),
     enabled: options?.enabled ?? true,
     placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
   });

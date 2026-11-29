@@ -10,10 +10,12 @@ import type { AreaDailyStatusType, DashboardAreaStatusItem } from "@/types/api/d
 export function DashboardAreaMobileList({
   areas,
   statusLabels,
+  canUnlock,
   onOpenUnlockModal,
 }: {
   areas: DashboardAreaStatusItem[];
   statusLabels: Record<AreaDailyStatusType, string>;
+  canUnlock: boolean;
   onOpenUnlockModal: (area: DashboardAreaStatusItem) => void;
 }) {
   return (
@@ -21,7 +23,7 @@ export function DashboardAreaMobileList({
       {areas.map((area) => {
         const tone = resolveAreaStatusBadgeTone(area.status);
         const sentTime = formatTimeInTimezone(area.submittedAt, area.projectTimezone);
-        const canUnlock = area.isOverdueMoreThan3Days && Boolean(area.supervisor);
+        const showUnlock = canUnlock && area.isOverdueMoreThan3Days && Boolean(area.supervisor);
 
         return (
           <div key={area.areaId} className="space-y-2.5 p-4 tabular-nums">
@@ -78,9 +80,9 @@ export function DashboardAreaMobileList({
               )}
             </div>
 
-            {(canUnlock || area.reportId) && (
+            {(showUnlock || area.reportId) && (
               <div className="flex items-center gap-2 pt-0.5">
-                {canUnlock && (
+                {showUnlock && (
                   <Button
                     type="button"
                     size="sm"

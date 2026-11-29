@@ -9,6 +9,7 @@ import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { UnderlineTabsBar } from "@/components/ui/UnderlineTabsNav";
 import { useArchivedProjectsQuery, useRestoreProjectMutation } from "@/hooks/project.hooks";
+import { useDebouncedValue } from "@/hooks/use-debounced-value.hooks";
 import { groupArchivedProjectsByYear, resolveProjectArchiveActions } from "@/lib/validation/project.validation";
 import { useAuthStore } from "@/stores/auth.store";
 import type { ArchivedProjectItem, ArchiveType } from "@/types/api/project.types";
@@ -29,11 +30,12 @@ export function ProjectArchiveContent() {
   const isOwner = role === "OWNER";
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [selectedYear, setSelectedYear] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState<ArchiveTypeFilter>("ALL");
   const [projectToRestore, setProjectToRestore] = useState<ArchivedProjectItem | null>(null);
 
-  const archiveQuery = useArchivedProjectsQuery({ search: search.trim() || undefined }, { enabled: canViewArchive });
+  const archiveQuery = useArchivedProjectsQuery({ search: debouncedSearch.trim() || undefined }, { enabled: canViewArchive });
   const restoreMutation = useRestoreProjectMutation(() => setProjectToRestore(null));
 
   const allItems = useMemo(() => archiveQuery.data ?? [], [archiveQuery.data]);
