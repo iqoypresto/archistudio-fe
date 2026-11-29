@@ -12,6 +12,7 @@ export function useMeQuery(enabled = true) {
     queryKey: [...AUTH_QUERY_KEY, "me"],
     queryFn: () => authApi.getMe(),
     enabled: enabled && Boolean(accessToken),
+    staleTime: 5 * 60_000,
     retry: false,
   });
 }

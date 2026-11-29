@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +39,8 @@ export function ArchivedReportFilters({
   onReset: () => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [draftSearch, setDraftSearch] = useState<string | null>(null);
+  const searchInput = draftSearch ?? (filters.search ?? "");
   const projects = useArchiveProjectOptions();
   const areas = useProjectAreasQuery(filters.projectId ?? "");
   const selectedProject = projects.data?.find((p) => p.id === filters.projectId);
@@ -46,15 +48,28 @@ export function ArchivedReportFilters({
   const lateVal: LateFilterValue =
     filters.isLate === undefined ? "ALL" : filters.isLate ? "LATE" : "ON_TIME";
 
+  useEffect(() => {
+    if (draftSearch === null) return;
+    const normalized = draftSearch.trim() || undefined;
+    if (normalized === (filters.search || undefined)) return;
+    const timer = window.setTimeout(() => onChange({ search: normalized }), 350);
+    return () => window.clearTimeout(timer);
+  }, [draftSearch, filters.search, onChange]);
+
+  const handleReset = () => {
+    setDraftSearch(null);
+    onReset();
+  };
+
   return (
     <div className="space-y-3">
       <ReportMobileSearchBar
-        value={filters.search ?? ""}
+        value={searchInput}
         placeholder="Cari nomor, proyek, area, pengawas..."
         panelId="archived-report-filter-panel"
         mobileOpen={mobileOpen}
         activeCount={countActiveArchiveFilters(filters)}
-        onSearchChange={(val) => onChange({ search: val || undefined })}
+        onSearchChange={setDraftSearch}
         onToggleOpen={() => setMobileOpen((prev) => !prev)}
       />
 
@@ -65,8 +80,8 @@ export function ArchivedReportFilters({
               <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
               <Input
                 type="text"
-                value={filters.search ?? ""}
-                onChange={(event) => onChange({ search: event.target.value || undefined })}
+                value={searchInput}
+                onChange={(event) => setDraftSearch(event.target.value)}
                 placeholder="Cari nomor laporan, proyek, area, atau pengawas..."
                 className="h-9 pl-8 text-xs"
               />
@@ -131,7 +146,7 @@ export function ArchivedReportFilters({
           onDateToChange={(dateTo) => onChange({ dateTo })}
           onReportTypeChange={(reportType) => onChange({ reportType })}
           onSortOrderChange={(nextOrder) => onChange({ sortOrder: nextOrder })}
-          onReset={onReset}
+          onReset={handleReset}
         />
       </div>
 

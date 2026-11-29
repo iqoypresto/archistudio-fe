@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
 import { UnderlineTabsBar } from "@/components/ui/UnderlineTabsNav";
-import { useArchivedReportsQuery, useOfficeReportsQuery } from "@/hooks/report.hooks";
+import { useOfficeReportsQuery } from "@/hooks/report.hooks";
 import { useAuthStore } from "@/stores/auth.store";
-import type { ListReportsQuery } from "@/types/api/report.types";
+import type { ListReportsQuery, ReportTabCounts } from "@/types/api/report.types";
 import { ArchivedReportList } from "./ArchivedReportList";
 import { OfficeReportFilters } from "./OfficeReportFilters";
 import { OfficeReportTable } from "./OfficeReportTable";
@@ -26,19 +26,15 @@ export function OfficeReportListContent({ view = "reports" }: { view?: "reports"
   const canArchive = role === "OWNER" || role === "ADMIN";
   const showArchive = canArchive && view === "archive";
   const [filters, setFilters] = useState<ListReportsQuery>(INITIAL_FILTERS);
+  const [archiveTabCounts, setArchiveTabCounts] = useState<ReportTabCounts | undefined>();
   const reportsQuery = useOfficeReportsQuery(filters, !showArchive, { keepPreviousData: true });
-  const activeCountQuery = useOfficeReportsQuery(
-    { page: 1, pageSize: 1, archiveState: "active" },
-    canArchive && showArchive,
-  );
-  const archiveCountQuery = useArchivedReportsQuery(
-    { page: 1, pageSize: 1 },
-    canArchive,
-  );
+  const tabCounts = showArchive
+    ? (archiveTabCounts ?? reportsQuery.data?.tabCounts)
+    : (reportsQuery.data?.tabCounts ?? archiveTabCounts);
 
-  function handleFilterPatch(patch: Partial<ListReportsQuery>) {
+  const handleFilterPatch = useCallback((patch: Partial<ListReportsQuery>) => {
     setFilters((prev) => ({ ...prev, ...patch, page: 1 }));
-  }
+  }, []);
 
   return (
     <div className="space-y-5">
@@ -63,15 +59,13 @@ export function OfficeReportListContent({ view = "reports" }: { view?: "reports"
                 value: "reports",
                 label: "Laporan Aktif",
                 href: "/office/reports",
-                count: showArchive
-                  ? activeCountQuery.data?.meta.totalItems
-                  : reportsQuery.data?.meta.totalItems,
+                count: tabCounts?.active ?? (!showArchive ? reportsQuery.data?.meta.totalItems : undefined),
               },
               {
                 value: "archive",
                 label: "Arsip Harian",
                 href: "/office/reports?view=archive",
-                count: archiveCountQuery.data?.meta.totalItems,
+                count: tabCounts?.archived,
               },
             ]}
             hideRightSlotOnMobile
@@ -84,7 +78,7 @@ export function OfficeReportListContent({ view = "reports" }: { view?: "reports"
         )}
 
         {showArchive ? (
-          <ArchivedReportList />
+          <ArchivedReportList onTabCounts={setArchiveTabCounts} />
         ) : (
           <div>
             <div className="p-4 sm:px-5">

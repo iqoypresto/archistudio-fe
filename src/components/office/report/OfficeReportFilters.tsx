@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
@@ -38,7 +38,9 @@ export function OfficeReportFilters({
   onReset: () => void;
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const projects = useProjectsQuery({ page: 1, pageSize: 100 }).data?.data ?? [];
+  const [draftSearch, setDraftSearch] = useState<string | null>(null);
+  const searchInput = draftSearch ?? (filters.search ?? "");
+  const projects = useProjectsQuery({ page: 1, pageSize: 100 }, { staleTime: 2 * 60_000 }).data?.data ?? [];
   const areasQuery = useProjectAreasQuery(filters.projectId ?? "");
   const areas = areasQuery.data ?? [];
   const selectedProject = projects.find((p) => p.id === filters.projectId);
@@ -46,15 +48,28 @@ export function OfficeReportFilters({
   const lateVal: LateFilterValue = filters.isLate === undefined ? "ALL" : filters.isLate ? "LATE" : "ON_TIME";
   const sortOrder = filters.sortOrder ?? "desc";
 
+  useEffect(() => {
+    if (draftSearch === null) return;
+    const normalized = draftSearch.trim() || undefined;
+    if (normalized === (filters.search || undefined)) return;
+    const timer = window.setTimeout(() => onChange({ search: normalized }), 350);
+    return () => window.clearTimeout(timer);
+  }, [draftSearch, filters.search, onChange]);
+
+  const handleReset = () => {
+    setDraftSearch(null);
+    onReset();
+  };
+
   return (
     <div className="space-y-3">
       <ReportMobileSearchBar
-        value={filters.search ?? ""}
+        value={searchInput}
         placeholder="Cari nomor, area, atau pengawas..."
         panelId="office-report-filter-panel"
         mobileOpen={mobileOpen}
         activeCount={countActiveExtraFilters(filters)}
-        onSearchChange={(val) => onChange({ search: val || undefined })}
+        onSearchChange={setDraftSearch}
         onToggleOpen={() => setMobileOpen((prev) => !prev)}
       />
 
@@ -65,8 +80,8 @@ export function OfficeReportFilters({
               <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
               <Input
                 type="text"
-                value={filters.search ?? ""}
-                onChange={(e) => onChange({ search: e.target.value || undefined })}
+                value={searchInput}
+                onChange={(e) => setDraftSearch(e.target.value)}
                 placeholder="Cari nomor laporan, area, atau supervisor..."
                 className="h-9 pl-8 text-xs"
               />
@@ -130,7 +145,7 @@ export function OfficeReportFilters({
           onDateToChange={(dateTo) => onChange({ dateTo })}
           onReportTypeChange={(reportType) => onChange({ reportType })}
           onSortOrderChange={(nextOrder) => onChange({ sortOrder: nextOrder })}
-          onReset={onReset}
+          onReset={handleReset}
         />
       </div>
     </div>
