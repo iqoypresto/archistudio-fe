@@ -18,17 +18,20 @@ export const projectApi = {
   async getProjects(
     params?: ProjectFilterParams,
     surface: ApiSurface = "office",
+    signal?: AbortSignal,
   ): Promise<PaginatedProjectsResponse> {
     const response = await api.get<PaginatedProjectsResponse>(apiSurfacePath(surface, "/projects"), {
       params,
+      signal,
     });
     return response.data;
   },
 
   /** Mengambil daftar Archive Project untuk OWNER/ADMIN (US-22, BR-39). */
-  async getArchivedProjects(params?: ArchiveFilterParams): Promise<ArchivedProjectItem[]> {
+  async getArchivedProjects(params?: ArchiveFilterParams, signal?: AbortSignal): Promise<ArchivedProjectItem[]> {
     const response = await api.get<ApiResponse<ArchivedProjectItem[]>>("/office/projects/archive", {
       params,
+      signal,
     });
     return response.data.data;
   },

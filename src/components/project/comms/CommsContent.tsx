@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
 import { useCreateCommsMutation, useProjectCommsQuery, useUpdateCommsMutation } from "@/hooks/comms.hooks";
+import { useDebouncedValue } from "@/hooks/use-debounced-value.hooks";
 import { useProjectDetailQuery } from "@/hooks/project.hooks";
 import { isFieldRole } from "@/lib/utils/role";
 import { canEditCommsEntry, resolveCommsPermissions } from "@/lib/validation/comms.validation";
@@ -21,6 +22,7 @@ export function CommsContent({ projectId, fixedDirection, surface = "office" }: 
   const user = useAuthStore((state) => state.user);
   const role = user?.role;
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
   const [direction, setDirection] = useState<CommsDirection | "">("");
@@ -35,7 +37,7 @@ export function CommsContent({ projectId, fixedDirection, surface = "office" }: 
   const commsQuery = useProjectCommsQuery(
     projectId,
     {
-      ...(search.trim() && { search: search.trim() }),
+      ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
       ...(dateFrom && { dateFrom }),
       ...(dateTo && { dateTo }),
       ...(effectiveDirection && { direction: effectiveDirection }),

@@ -45,11 +45,13 @@ export const fileApi = {
   async downloadContent(contentPath: string, fileName: string): Promise<void> {
     try {
       const entry = await fileApi.getCachedEntry(contentPath, "full");
+      const objectUrl = URL.createObjectURL(entry.blob);
       const link = document.createElement("a");
-      link.href = entry.objectUrl;
+      link.href = objectUrl;
       link.download = fileName;
       link.rel = "noopener";
       link.click();
+      window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
     } catch {
       toast.error("Gagal mengunduh file. Coba lagi.");
     }

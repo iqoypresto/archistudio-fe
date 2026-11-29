@@ -18,6 +18,7 @@ import { DashboardAreaMobileList } from "./DashboardAreaMobileList";
 
 interface DashboardAreaTableProps {
   areas: DashboardAreaStatusItem[];
+  canUnlock: boolean;
   onOpenUnlockModal: (area: DashboardAreaStatusItem) => void;
 }
 
@@ -50,7 +51,7 @@ function sortAreas(items: DashboardAreaStatusItem[]): DashboardAreaStatusItem[] 
   });
 }
 
-export function DashboardAreaTable({ areas, onOpenUnlockModal }: DashboardAreaTableProps) {
+export function DashboardAreaTable({ areas, canUnlock, onOpenUnlockModal }: DashboardAreaTableProps) {
   if (areas.length === 0) {
     return (
       <div className="border-t border-border px-4 py-10 text-center text-sm text-text-secondary">
@@ -66,6 +67,7 @@ export function DashboardAreaTable({ areas, onOpenUnlockModal }: DashboardAreaTa
       <DashboardAreaMobileList
         areas={sortedAreas}
         statusLabels={STATUS_LABEL}
+        canUnlock={canUnlock}
         onOpenUnlockModal={onOpenUnlockModal}
       />
 
@@ -158,7 +160,7 @@ export function DashboardAreaTable({ areas, onOpenUnlockModal }: DashboardAreaTa
                 </TableCell>
                 <TableCell className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    {area.isOverdueMoreThan3Days && Boolean(area.supervisor) && (
+                    {canUnlock && area.isOverdueMoreThan3Days && Boolean(area.supervisor) && (
                       <Button
                         type="button"
                         size="sm"

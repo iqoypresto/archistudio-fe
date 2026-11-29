@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { paymentApi } from "@/lib/api/payment.api";
@@ -20,7 +20,7 @@ export function usePaymentPeopleQuery(
 ) {
   return useQuery({
     queryKey: [...PAYMENTS_QUERY_KEY, "people", params],
-    queryFn: () => paymentApi.getPeople(params),
+    queryFn: ({ signal }) => paymentApi.getPeople(params, signal),
     enabled: options?.enabled ?? true,
   });
 }
@@ -57,12 +57,18 @@ export function useCreatePaymentRecordMutation(
   onSuccessCallback?: () => void,
 ) {
   const queryClient = useQueryClient();
+  const retryKey = useRef<{ fingerprint: string; key: string } | null>(null);
   return useMutation({
     mutationFn: (payload: CreatePaymentRecordPayload) => {
       if (!personId) throw new Error("Pilih orang terlebih dahulu.");
-      return paymentApi.createRecord(personId, payload);
+      const fingerprint = JSON.stringify({ personId, payload });
+      if (retryKey.current?.fingerprint !== fingerprint) {
+        retryKey.current = { fingerprint, key: crypto.randomUUID() };
+      }
+      return paymentApi.createRecord(personId, payload, retryKey.current.key);
     },
     onSuccess: () => {
+      retryKey.current = null;
       toast.success("Catatan pembayaran berhasil disimpan.");
       queryClient.invalidateQueries({ queryKey: PAYMENTS_QUERY_KEY });
       onSuccessCallback?.();

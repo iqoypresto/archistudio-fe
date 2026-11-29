@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { fileApi } from "@/lib/api/file.api";
 import {
   getCachedStoredFile,
   getPreviewFallbackStoredFile,
+  retainStoredFileUrl,
   type StoredFileVariant,
 } from "@/lib/api/file-cache";
 
@@ -54,12 +55,23 @@ export function useStoredFileUrl(
     };
   }, [contentPath, enabled, exactCached, requestKey, variant]);
 
-  if (!contentPath || !requestKey) return { src: null, isLoading: false, isError: false };
-  if (exactCached) return { src: exactCached.objectUrl || null, isLoading: false, isError: false };
-
   const matched = asyncResult?.key === requestKey ? asyncResult : null;
-  if (matched?.url) return { src: matched.url, isLoading: false, isError: false };
-  if (fallbackCached?.objectUrl) return { src: fallbackCached.objectUrl, isLoading: false, isError: false };
-  if (matched?.error) return { src: null, isLoading: false, isError: true };
-  return { src: null, isLoading: true, isError: false };
+  const state: StoredFileUrlState = !contentPath || !requestKey
+    ? { src: null, isLoading: false, isError: false }
+    : exactCached
+      ? { src: exactCached.objectUrl || null, isLoading: false, isError: false }
+      : matched?.url
+        ? { src: matched.url, isLoading: false, isError: false }
+        : fallbackCached?.objectUrl
+          ? { src: fallbackCached.objectUrl, isLoading: false, isError: false }
+          : matched?.error
+            ? { src: null, isLoading: false, isError: true }
+            : { src: null, isLoading: true, isError: false };
+
+  useLayoutEffect(() => {
+    if (!state.src) return;
+    return retainStoredFileUrl(state.src);
+  }, [state.src]);
+
+  return state;
 }

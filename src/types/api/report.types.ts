@@ -131,7 +131,13 @@ export interface SubmitReportPayload {
   locationText?: string | null;
   photos?: ReportPhotoInput[];
 }
-export type PaginatedReportsResponse = PaginatedResponse<DailyReportListItem>;
+export interface ReportTabCounts {
+  active: number;
+  archived: number;
+}
+export type PaginatedReportsResponse = PaginatedResponse<DailyReportListItem> & {
+  tabCounts?: ReportTabCounts;
+};
 
 export type ListArchivedReportsQuery = Pick<ListReportsQuery,
   "page" | "pageSize" | "search" | "projectId" | "areaId" | "dateFrom" | "dateTo" | "reportType" | "isLate" | "sortBy" | "sortOrder"
@@ -140,4 +146,6 @@ export interface ArchivedDailyReportListItem extends DailyReportListItem {
   status: "SUBMITTED";
   archivedAt: string;
 }
-export type PaginatedArchivedReportsResponse = PaginatedResponse<ArchivedDailyReportListItem>;
+export type PaginatedArchivedReportsResponse = PaginatedResponse<ArchivedDailyReportListItem> & {
+  tabCounts?: ReportTabCounts;
+};

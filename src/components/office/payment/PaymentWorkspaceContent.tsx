@@ -9,6 +9,7 @@ import {
   useCreatePayeeMutation, useCreatePaymentRecordMutation, usePayeeRecordsQuery,
   usePaymentPeopleQuery, useUpdatePaymentRecordMutation,
 } from "@/hooks/payment.hooks";
+import { useDebouncedValue } from "@/hooks/use-debounced-value.hooks";
 import { cn } from "@/lib/utils";
 import { canAccessPayments, getPayeeTypeLabel } from "@/lib/validation/payment.validation";
 import { useAuthStore } from "@/stores/auth.store";
@@ -25,6 +26,7 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
   const label = getPayeeTypeLabel(payeeType);
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search);
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "detail">("list");
   const [statusFilter, setStatusFilter] = useState<PaymentStatus | "">("");
@@ -34,7 +36,7 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
 
   const allPeopleQuery = usePaymentPeopleQuery({ type: payeeType }, { enabled: allowed });
   const peopleQuery = usePaymentPeopleQuery(
-    { type: payeeType, search: search.trim() || undefined },
+    { type: payeeType, search: debouncedSearch.trim() || undefined },
     { enabled: allowed },
   );
 

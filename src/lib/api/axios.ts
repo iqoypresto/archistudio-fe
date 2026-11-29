@@ -68,7 +68,7 @@ async function handleResponseError(error: AxiosError): Promise<unknown> {
   const parsedError = ApiError.fromAxiosError(error);
   const shouldRefresh =
     parsedError.statusCode === 401 &&
-    parsedError.code === "ACCESS_TOKEN_EXPIRED" &&
+    ["ACCESS_TOKEN_EXPIRED", "AUTHENTICATION_REQUIRED"].includes(parsedError.code) &&
     originalRequest !== undefined &&
     !originalRequest._retry &&
     !isAuthBypassPath(originalRequest.url);

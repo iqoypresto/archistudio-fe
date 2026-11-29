@@ -37,13 +37,13 @@ export class ReportApi {
     }).catch(() => undefined);
   }
 
-  async listArchive(params: ListArchivedReportsQuery): Promise<PaginatedArchivedReportsResponse> {
-    const res = await api.get<PaginatedArchivedReportsResponse>(apiSurfacePath("office", "/reports/archive"), { params });
+  async listArchive(params: ListArchivedReportsQuery, signal?: AbortSignal): Promise<PaginatedArchivedReportsResponse> {
+    const res = await api.get<PaginatedArchivedReportsResponse>(apiSurfacePath("office", "/reports/archive"), { params, signal });
     return res.data;
   }
 
-  async listReports(params?: ListReportsQuery, surface: ApiSurface = "office"): Promise<PaginatedReportsResponse> {
-    const res = await api.get<PaginatedReportsResponse>(apiSurfacePath(surface, "/reports"), { params });
+  async listReports(params?: ListReportsQuery, surface: ApiSurface = "office", signal?: AbortSignal): Promise<PaginatedReportsResponse> {
+    const res = await api.get<PaginatedReportsResponse>(apiSurfacePath(surface, "/reports"), { params, signal });
     return res.data;
   }
 

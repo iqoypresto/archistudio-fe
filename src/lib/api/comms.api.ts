@@ -18,8 +18,8 @@ function apiPayload<T extends CreateCommsPayload | UpdateCommsPayload>(payload: 
 }
 
 export const commsApi = {
-  async getEntries(projectId: string, params?: CommsFilterParams, surface: ApiSurface = "office"): Promise<CommsEntryItem[]> {
-    const response = await api.get<ApiResponse<CommsEntryItem[]>>(apiSurfacePath(surface, `/projects/${projectId}/comms`), { params });
+  async getEntries(projectId: string, params?: CommsFilterParams, surface: ApiSurface = "office", signal?: AbortSignal): Promise<CommsEntryItem[]> {
+    const response = await api.get<ApiResponse<CommsEntryItem[]>>(apiSurfacePath(surface, `/projects/${projectId}/comms`), { params, signal });
     return response.data.data;
   },
 

@@ -12,9 +12,10 @@ import type {
 
 export const userApi = {
   /** Mengambil daftar anggota berpaginasi beserta filter dan ringkasan global. */
-  async getUsers(params?: UserFilterParams): Promise<PaginatedUsersResponse> {
+  async getUsers(params?: UserFilterParams, signal?: AbortSignal): Promise<PaginatedUsersResponse> {
     const response = await api.get<PaginatedUsersResponse>("/office/users", {
       params,
+      signal,
     });
     return response.data;
   },

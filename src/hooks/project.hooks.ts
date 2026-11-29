@@ -23,7 +23,7 @@ export function useProjectsQuery(params: ProjectFilterParams, options?: {
   const surface = options?.surface ?? "office";
   return useQuery({
     queryKey: [...PROJECTS_QUERY_KEY, surface, params],
-    queryFn: () => projectApi.getProjects(params, surface),
+    queryFn: ({ signal }) => projectApi.getProjects(params, surface, signal),
     enabled: options?.enabled ?? true,
     staleTime: options?.staleTime,
     placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
@@ -36,7 +36,7 @@ export function useArchivedProjectsQuery(
 ) {
   return useQuery({
     queryKey: [...ARCHIVED_PROJECTS_QUERY_KEY, "office", params ?? {}],
-    queryFn: () => projectApi.getArchivedProjects(params),
+    queryFn: ({ signal }) => projectApi.getArchivedProjects(params, signal),
     enabled: options?.enabled ?? true,
   });
 }

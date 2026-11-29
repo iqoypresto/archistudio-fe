@@ -20,6 +20,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { UnderlineTabsBar } from "@/components/ui/UnderlineTabsNav";
 import { useDashboardSummary, useSupervisorLateness } from "@/hooks/dashboard.hooks";
 import { getTodayInJakarta } from "@/lib/utils/office-format";
+import { useAuthStore } from "@/stores/auth.store";
 import type { DashboardAreaStatusItem, DashboardStatusFilter, SupervisorLatenessItem } from "@/types/api/dashboard.types";
 
 type DashboardTab = "areas" | "supervisors" | "system";
@@ -39,6 +40,8 @@ function filterSupervisors(items: SupervisorLatenessItem[], tier: DisciplineTier
 }
 
 export function DashboardContent() {
+  const role = useAuthStore((state) => state.user?.role);
+  const canUnlock = role === "OWNER";
   const [projectId, setProjectId] = useState("");
   const [targetDate, setTargetDate] = useState(getTodayInJakarta);
   const [statusFilter, setStatusFilter] = useState<DashboardStatusFilter>("ALL");
@@ -149,6 +152,7 @@ export function DashboardContent() {
                     />
                     <DashboardAreaTable
                       areas={filteredAreas}
+                      canUnlock={canUnlock}
                       onOpenUnlockModal={(area) => setSelectedUnlockArea(area)}
                     />
                   </div>
@@ -181,7 +185,7 @@ export function DashboardContent() {
         }}
       </AsyncStateView>
 
-      <AreaUnlockModal isOpen={Boolean(selectedUnlockArea)} area={selectedUnlockArea} onClose={() => setSelectedUnlockArea(null)} />
+      <AreaUnlockModal isOpen={canUnlock && Boolean(selectedUnlockArea)} area={selectedUnlockArea} onClose={() => setSelectedUnlockArea(null)} />
 
       {isPdfExportOpen && (
         <PdfExportDialog

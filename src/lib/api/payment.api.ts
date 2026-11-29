@@ -13,8 +13,8 @@ import { api } from "./axios";
 import { uploadApi } from "./upload.api";
 
 export const paymentApi = {
-  async getPeople(params?: PaymentPeopleFilterParams): Promise<PaymentPayeeItem[]> {
-    const response = await api.get<ApiResponse<PaymentPayeeItem[]>>("/office/payments/people", { params });
+  async getPeople(params?: PaymentPeopleFilterParams, signal?: AbortSignal): Promise<PaymentPayeeItem[]> {
+    const response = await api.get<ApiResponse<PaymentPayeeItem[]>>("/office/payments/people", { params, signal });
     return response.data.data;
   },
 
@@ -28,9 +28,17 @@ export const paymentApi = {
     return response.data.data;
   },
 
-  async createRecord(personId: string, payload: CreatePaymentRecordPayload): Promise<PaymentRecordItem> {
+  async createRecord(
+    personId: string,
+    payload: CreatePaymentRecordPayload,
+    idempotencyKey = globalThis.crypto.randomUUID(),
+  ): Promise<PaymentRecordItem> {
     const body = { ...payload, ...(payload.proof && { proof: { storedFileId: payload.proof.storedFileId } }) };
-    const response = await api.post<ApiResponse<PaymentRecordItem>>(`/office/payments/people/${personId}/records`, body);
+    const response = await api.post<ApiResponse<PaymentRecordItem>>(
+      `/office/payments/people/${personId}/records`,
+      body,
+      { headers: { "Idempotency-Key": idempotencyKey } },
+    );
     return response.data.data;
   },
 
