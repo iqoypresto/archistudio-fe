@@ -5,6 +5,7 @@ import { areaApi } from "@/lib/api/area.api";
 import type { ApiSurface } from "@/lib/api/api-surface";
 import type {
   AssignSupervisorPayload,
+  AssignSiteManagerPayload,
   CreateAreaPayload,
   UpdateAreaPayload,
 } from "@/types/api/area.types";
@@ -83,5 +84,19 @@ export function useAssignSupervisorMutation(
     onError: (error: Error) => {
       toast.error(error.message || "Gagal menugaskan supervisor.");
     },
+  });
+}
+
+export function useAssignSiteManagerMutation(onSuccessCallback?: () => void) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ areaId, payload }: { areaId: string; payload: AssignSiteManagerPayload }) => areaApi.assignSiteManager(areaId, payload),
+    onSuccess: () => {
+      toast.success("Site Manager berhasil ditugaskan ke area.");
+      queryClient.invalidateQueries({ queryKey: [...AREAS_QUERY_KEY, "project"] });
+      queryClient.invalidateQueries({ queryKey: PROJECTS_QUERY_KEY });
+      onSuccessCallback?.();
+    },
+    onError: (error: Error) => toast.error(error.message || "Gagal menugaskan Site Manager."),
   });
 }

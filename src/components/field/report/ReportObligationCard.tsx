@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, LockKeyhole } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ArrowRight, CalendarDays } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { SupervisorReportWorkItem } from "@/types/api/report-lock.types";
@@ -16,9 +16,8 @@ export function ReportObligationCard({
 }: { item: SupervisorReportWorkItem }) {
   const statusPresentation = {
     LATE: { label: "Terlambat", tone: "bg-status-warning-bg text-status-warning-fg" },
-    OVERDUE: { label: "Tertunggak", tone: "bg-status-danger-bg text-status-danger-fg" },
+    MISSING: { label: "Belum dikirim", tone: "bg-status-danger-bg text-status-danger-fg" },
     READY: { label: "Perlu dibuat", tone: "bg-primary-soft text-primary" },
-    WAITING: { label: "Menunggu urutan", tone: "bg-status-muted-bg text-status-muted-fg" },
   }[item.status];
   const actionHref = item.action === "VIEW_REPORT" && item.reportId
     ? `/field/reports/${item.reportId}`
@@ -54,17 +53,10 @@ export function ReportObligationCard({
             </span>
           </div>
 
-          {item.action !== "WAIT" ? (
-            <Link href={actionHref} className={cn(buttonVariants({ variant: "default" }), "min-h-11 w-full justify-center gap-2 rounded-lg bg-[var(--project-action)] px-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-[var(--project-action-hover)]")}>
-              <span>{item.action === "VIEW_REPORT" ? "Lihat laporan" : "Buat laporan"}</span>
-              <ArrowRight className="size-4" />
-            </Link>
-          ) : (
-            <Button type="button" disabled variant="outline" className="min-h-11 w-full justify-center gap-2 rounded-lg border border-status-danger-fg/20 bg-status-danger-bg px-2 text-center text-xs font-medium leading-tight text-status-danger-fg whitespace-normal disabled:opacity-100 [&_svg]:text-status-danger-fg">
-              <LockKeyhole className="size-4 shrink-0" />
-              <span className="min-w-0 whitespace-normal text-center">Selesaikan laporan sebelumnya.</span>
-            </Button>
-          )}
+          <Link href={actionHref} className={cn(buttonVariants({ variant: "default" }), "min-h-11 w-full justify-center gap-2 rounded-lg bg-[var(--project-action)] px-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-[var(--project-action-hover)]")}>
+            <span>{item.action === "VIEW_REPORT" ? "Lihat laporan" : "Buat laporan"}</span>
+            <ArrowRight className="size-4" />
+          </Link>
         </div>
       </CardContent>
     </Card>

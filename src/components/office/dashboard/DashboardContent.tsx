@@ -1,7 +1,6 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { AreaUnlockModal } from "@/components/office/dashboard/AreaUnlockModal";
 import { DashboardAreaTable } from "@/components/office/dashboard/DashboardAreaTable";
 import { DashboardFilterBar } from "@/components/office/dashboard/DashboardFilterBar";
 import { DashboardInfoDialog } from "@/components/office/dashboard/DashboardInfoDialog";
@@ -20,7 +19,6 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { UnderlineTabsBar } from "@/components/ui/UnderlineTabsNav";
 import { useDashboardSummary, useSupervisorLateness } from "@/hooks/dashboard.hooks";
 import { getTodayInJakarta } from "@/lib/utils/office-format";
-import { useAuthStore } from "@/stores/auth.store";
 import type { DashboardAreaStatusItem, DashboardStatusFilter, SupervisorLatenessItem } from "@/types/api/dashboard.types";
 
 type DashboardTab = "areas" | "supervisors" | "system";
@@ -30,7 +28,6 @@ function filterAreas(areas: DashboardAreaStatusItem[], statusFilter: DashboardSt
   return areas.filter((area) => {
     if (statusFilter === "UNREPORTED" && area.status !== "BELUM_LAPOR") return false;
     if (statusFilter === "LATE" && area.status !== "TERLAMBAT") return false;
-    if (statusFilter === "OVERDUE_GT_3_DAYS" && !area.isOverdueMoreThan3Days) return false;
     return !q || `${area.areaCode} ${area.areaName} ${area.projectCode} ${area.projectName} ${area.supervisor?.name ?? ""}`.toLowerCase().includes(q);
   });
 }
@@ -40,8 +37,6 @@ function filterSupervisors(items: SupervisorLatenessItem[], tier: DisciplineTier
 }
 
 export function DashboardContent() {
-  const role = useAuthStore((state) => state.user?.role);
-  const canUnlock = role === "OWNER";
   const [projectId, setProjectId] = useState("");
   const [targetDate, setTargetDate] = useState(getTodayInJakarta);
   const [statusFilter, setStatusFilter] = useState<DashboardStatusFilter>("ALL");
@@ -50,7 +45,6 @@ export function DashboardContent() {
   const [tierFilter, setTierFilter] = useState<DisciplineTier>("ALL");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
-  const [selectedUnlockArea, setSelectedUnlockArea] = useState<DashboardAreaStatusItem | null>(null);
   const [isPdfExportOpen, setIsPdfExportOpen] = useState(false);
 
   const summaryQuery = useDashboardSummary({
@@ -71,10 +65,6 @@ export function DashboardContent() {
     [latenessQuery.data, tierFilter],
   );
 
-  const handleClickOverdue = () => {
-    setActiveTab("areas");
-    setStatusFilter("OVERDUE_GT_3_DAYS");
-  };
 
   return (
     <div className="space-y-5">
@@ -117,7 +107,6 @@ export function DashboardContent() {
                 metrics={summary.metrics}
                 areas={summary.areas}
                 systemOverview={overview}
-                onClickOverdue={handleClickOverdue}
               />
 
               {overview && (
@@ -152,8 +141,6 @@ export function DashboardContent() {
                     />
                     <DashboardAreaTable
                       areas={filteredAreas}
-                      canUnlock={canUnlock}
-                      onOpenUnlockModal={(area) => setSelectedUnlockArea(area)}
                     />
                   </div>
                 ) : activeTab === "supervisors" ? (
@@ -184,8 +171,6 @@ export function DashboardContent() {
           );
         }}
       </AsyncStateView>
-
-      <AreaUnlockModal isOpen={canUnlock && Boolean(selectedUnlockArea)} area={selectedUnlockArea} onClose={() => setSelectedUnlockArea(null)} />
 
       {isPdfExportOpen && (
         <PdfExportDialog

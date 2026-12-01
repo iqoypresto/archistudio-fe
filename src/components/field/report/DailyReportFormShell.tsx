@@ -40,14 +40,6 @@ export function DailyReportFormShell() {
             />
           );
         }
-        if (areaTask.nextRequiredDate !== reportDate) {
-          return (
-            <ErrorState
-              title="Tanggal laporan belum dapat dibuat"
-              description="Selesaikan kewajiban tanggal sebelumnya terlebih dahulu. Pilih laporan dari daftar kewajiban yang tersedia."
-            />
-          );
-        }
         return (
           <DailyReportEditor
             key={`${areaId}:${reportDate}`}

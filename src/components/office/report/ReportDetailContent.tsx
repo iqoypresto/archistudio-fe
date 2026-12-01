@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Edit3, Info } from "lucide-react";
+import { ArrowLeft, Edit3, Info, MessageSquareMore } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { useReportDetailQuery } from "@/hooks/report.hooks";
@@ -14,6 +14,7 @@ import { OwnerReviseReportModal } from "./OwnerReviseReportModal";
 import { FieldReportDetailView } from "./FieldReportDetailView";
 import { ReportDetailSkeleton } from "./ReportDetailSkeleton";
 import { ReportDetailView } from "./ReportDetailView";
+import { ReportRevisionRequestDialog } from "./ReportRevisionRequestDialog";
 import type { ApiSurface } from "@/lib/api/api-surface";
 
 export function ReportDetailContent({
@@ -26,15 +27,17 @@ export function ReportDetailContent({
   surface?: ApiSurface;
 }) {
   const [reviseOpen, setReviseOpen] = useState(false);
+  const [requestOpen, setRequestOpen] = useState(false);
   const userRole = useAuthStore((state) => state.user?.role);
   const detailQuery = useReportDetailQuery(reportId, surface);
   const report = detailQuery.data;
   const isProjectArchived = Boolean(
     report && (report.project.status === "SELESAI" || Boolean(report.project.archivedAt)),
   );
-  const canRevise = Boolean(
-    surface === "office" && report && canOwnerReviseReport(userRole, report.status, report.project),
-  );
+  const canRevise = Boolean(report && (surface === "office"
+    ? canOwnerReviseReport(userRole, report.status, report.project)
+    : userRole === "SUPERVISOR" && report.revisionRequests.length > 0));
+  const canRequest = Boolean(surface === "field" && report && (userRole === "SUPERVISOR" || userRole === "SITE_MANAGER") && report.revisionRequests.length === 0);
   const isNotFound = detailQuery.error instanceof ApiError
     && (detailQuery.error.statusCode === 404 || detailQuery.error.code === "RESOURCE_NOT_FOUND");
 
@@ -76,6 +79,13 @@ export function ReportDetailContent({
         </div>
       )}
 
+      {surface === "field" && (canRequest || canRevise) && (
+        <div className="flex gap-2 px-4 pt-3">
+          {canRequest && <Button variant="outline" onClick={() => setRequestOpen(true)}><MessageSquareMore className="mr-2 size-4" />Ajukan Revisi</Button>}
+          {canRevise && <Button onClick={() => setReviseOpen(true)}><Edit3 className="mr-2 size-4" />Revisi Laporan</Button>}
+        </div>
+      )}
+
       <AsyncStateView
         isLoading={detailQuery.isLoading}
         isError={surface === "field" ? detailQuery.isError && !isNotFound : detailQuery.isError}
@@ -99,8 +109,10 @@ export function ReportDetailContent({
                 report={loadedReport}
                 open={reviseOpen}
                 onOpenChange={setReviseOpen}
+                surface={surface}
               />
             )}
+            {canRequest && <ReportRevisionRequestDialog reportId={loadedReport.id} surface={surface} open={requestOpen} onOpenChange={setRequestOpen} />}
           </>
         )}
       </AsyncStateView>

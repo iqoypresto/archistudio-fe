@@ -26,6 +26,7 @@ export interface AreaListItem {
   createdAt: string;
   updatedAt: string;
   activeAssignment?: ActiveAssignmentInfo | null;
+  activeSiteManagerAssignment?: { id: string; siteManagerId: string; startDate: string; endDate: string | null; siteManager: { id: string; name: string } } | null;
 }
 
 export interface AssignmentHistoryItem {
@@ -56,5 +57,10 @@ export interface UpdateAreaPayload {
 
 export interface AssignSupervisorPayload {
   supervisorId: string;
+  effectiveStartDate: string;
+}
+
+export interface AssignSiteManagerPayload {
+  siteManagerId: string;
   effectiveStartDate: string;
 }

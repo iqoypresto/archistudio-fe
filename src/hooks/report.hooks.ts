@@ -77,17 +77,29 @@ export function useReviseReportMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (params: { reportId: string; payload: ReviseReportPayload }) =>
-      reportApi.reviseReport(params.reportId, params.payload),
-    onSuccess: async (data) => {
+    mutationFn: (params: { reportId: string; payload: ReviseReportPayload; surface?: ApiSurface }) =>
+      reportApi.reviseReport(params.reportId, params.payload, params.surface),
+    onSuccess: async (data, params) => {
       await queryClient.invalidateQueries({ queryKey: REPORTS_QUERY_KEY });
       await queryClient.invalidateQueries({
-        queryKey: [...REPORTS_QUERY_KEY, "office", "detail", data.id],
+        queryKey: [...REPORTS_QUERY_KEY, params.surface ?? "office", "detail", data.id],
       });
       toast.success("Revisi laporan berhasil disimpan dan dicatat ke riwayat.");
     },
     onError: (err) => {
       toast.error(err instanceof Error ? err.message : "Gagal merevisi laporan.");
     },
+  });
+}
+
+export function useRequestReportRevisionMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (params: { reportId: string; reason: string; surface?: ApiSurface }) => reportApi.requestRevision(params.reportId, params.reason, params.surface),
+    onSuccess: async (_data, params) => {
+      await queryClient.invalidateQueries({ queryKey: [...REPORTS_QUERY_KEY, params.surface ?? "field", "detail", params.reportId] });
+      toast.success("Permintaan revisi berhasil dikirim.");
+    },
+    onError: (err) => toast.error(err instanceof Error ? err.message : "Permintaan revisi gagal dikirim."),
   });
 }

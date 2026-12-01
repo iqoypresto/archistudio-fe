@@ -50,11 +50,8 @@ export function ProjectMobileCard({
 
       <div className="space-y-0.5 text-xs text-text-muted">
         <p>
-          Site Manager:{" "}
-          <span className="font-medium text-text-secondary">
-            {row.siteManager?.name ?? "Belum ditetapkan"}
-          </span>{" "}
-          · {row._count?.areas ?? 0} area
+          <span className="font-medium text-text-secondary">{row._count?.areas ?? 0} area</span>
+          {" "}· Supervisor dan Site Manager ditetapkan per area
         </p>
         <p>
           {formatIdDate(row.startDate)} — {row.endDate ? formatIdDate(row.endDate) : "Fleksibel"} ·{" "}

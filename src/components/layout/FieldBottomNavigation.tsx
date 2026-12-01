@@ -11,7 +11,7 @@ export function FieldBottomNavigation() {
   return (
     <nav
       aria-label="Navigasi lapangan"
-      className="field-bottom-navigation fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-1/2 z-30 grid min-h-[5.125rem] w-[calc(100%-2rem)] max-w-[26.5rem] -translate-x-1/2 grid-cols-4 gap-1 rounded-[1.875rem] border p-2 shadow-[var(--field-nav-shadow)]"
+      className="field-bottom-navigation fixed bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] left-1/2 z-30 grid min-h-[5.125rem] w-[calc(100%-2rem)] max-w-[26.5rem] -translate-x-1/2 grid-cols-5 gap-1 rounded-[1.875rem] border p-2 shadow-[var(--field-nav-shadow)]"
     >
       {FIELD_BOTTOM_TABS.map((tab) => {
         const Icon = tab.icon;

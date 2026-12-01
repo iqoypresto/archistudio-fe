@@ -15,7 +15,8 @@ export function FieldAppShell({ children }: { children: ReactNode }) {
   const isMainPage = isHome
     || isProjectsHome
     || pathname === "/field/reports"
-    || pathname === "/field/history";
+    || pathname === "/field/history"
+    || pathname === "/field/finance";
   const showNavigation = isMainPage || isReportDetail;
 
   return (
@@ -51,6 +52,7 @@ export function FieldAppShell({ children }: { children: ReactNode }) {
 
 function getChildPageTitle(pathname: string): string {
   if (pathname === "/field/reports/new") return "Laporan Baru";
+  if (pathname === "/field/finance") return "Laporan Keuangan";
   if (pathname.startsWith("/field/reports/")) return "Detail Laporan";
   if (pathname.endsWith("/drawings")) return "Gambar";
   if (pathname.endsWith("/comms") || pathname.startsWith("/field/projects/") && pathname.includes("/comms/")) return "Comms";

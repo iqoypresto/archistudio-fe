@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarDays, FileImage, MapPin, MessageCircle, Users, UserRound } from "lucide-react";
+import { ArrowRight, CalendarDays, FileImage, MapPin, MessageCircle, Users } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { projectStatusLabel } from "@/lib/utils/project-status";
 import { formatIdDate } from "@/lib/utils/office-format";
@@ -70,7 +70,6 @@ function ProjectInformation({ project }: { project: ProjectDetail }) {
     { icon: MapPin, label: "Lokasi", value: project.location },
     { icon: Users, label: "Klien", value: project.clientName },
     { icon: CalendarDays, label: "Periode", value: period },
-    ...(project.siteManager ? [{ icon: UserRound, label: "Site Manager", value: project.siteManager.name }] : []),
   ].filter((row) => row.value);
 
   return (

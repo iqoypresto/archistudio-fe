@@ -11,7 +11,6 @@ import {
   type ExportPdfParams,
   type MonthlyPdfParams,
 } from "@/lib/api/pdf-export.api";
-import type { UnlockAreaPayload } from "@/types/api/dashboard.types";
 
 export const DASHBOARD_QUERY_KEYS = {
   all: ["dashboard"] as const,
@@ -40,22 +39,6 @@ export function useSupervisorLateness(
     queryKey: DASHBOARD_QUERY_KEYS.supervisorLateness(params),
     queryFn: () => dashboardApi.getSupervisorLateness(params),
     enabled: options.enabled ?? true,
-  });
-}
-
-export function useUnlockAreaMutation() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ areaId, payload }: { areaId: string; payload: UnlockAreaPayload }) =>
-      dashboardApi.unlockArea(areaId, payload),
-    onSuccess: () => {
-      toast.success("Kunci laporan area berhasil dibuka secara manual.");
-      void queryClient.invalidateQueries({ queryKey: DASHBOARD_QUERY_KEYS.all });
-    },
-    onError: (err: unknown) => {
-      const message = err instanceof Error ? err.message : "Gagal membuka kunci laporan area.";
-      toast.error(message);
-    },
   });
 }
 

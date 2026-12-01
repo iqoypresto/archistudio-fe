@@ -1,7 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { SupervisorHomeBootstrapSkeleton } from "@/components/field/home/SupervisorHomeBootstrapSkeleton";
 
-export type AuthBootstrapScope = "guest" | "office" | "field" | "project" | "root";
+export type AuthBootstrapScope = "guest" | "office" | "field" | "site-manager" | "project" | "root";
 
 export function AuthBootstrapFallback({ scope }: { scope: AuthBootstrapScope }) {
   return (
@@ -9,6 +9,7 @@ export function AuthBootstrapFallback({ scope }: { scope: AuthBootstrapScope }) 
       <span className="sr-only">Menyiapkan aplikasi...</span>
       {scope === "office" && <OfficeBootstrapFallback />}
       {scope === "field" && <FieldBootstrapFallback />}
+      {scope === "site-manager" && <SiteManagerBootstrapFallback />}
       {(scope === "project" || scope === "root" || scope === "guest") && (
         <RedirectBootstrapFallback />
       )}
@@ -58,6 +59,18 @@ function OfficeBootstrapFallback() {
 
 function FieldBootstrapFallback() {
   return <SupervisorHomeBootstrapSkeleton />;
+}
+
+function SiteManagerBootstrapFallback() {
+  return (
+    <div aria-hidden="true" className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 bg-canvas p-5 pt-10">
+      <Placeholder className="h-12 w-12 rounded-full" />
+      <Placeholder className="h-8 w-52" />
+      <Placeholder className="h-28 rounded-2xl" />
+      <Placeholder className="h-28 rounded-2xl" />
+      <Placeholder className="h-20 rounded-2xl" />
+    </div>
+  );
 }
 
 function RedirectBootstrapFallback() {

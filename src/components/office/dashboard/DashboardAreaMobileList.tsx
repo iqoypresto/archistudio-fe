@@ -1,8 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, KeyRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
-import { formatIdDate, formatTimeInTimezone } from "@/lib/utils/office-format";
+import { formatTimeInTimezone } from "@/lib/utils/office-format";
 import { getRoleLabel } from "@/lib/utils/role";
 import { resolveAreaStatusBadgeTone } from "@/lib/validation/dashboard.validation";
 import type { AreaDailyStatusType, DashboardAreaStatusItem } from "@/types/api/dashboard.types";
@@ -10,20 +9,15 @@ import type { AreaDailyStatusType, DashboardAreaStatusItem } from "@/types/api/d
 export function DashboardAreaMobileList({
   areas,
   statusLabels,
-  canUnlock,
-  onOpenUnlockModal,
 }: {
   areas: DashboardAreaStatusItem[];
   statusLabels: Record<AreaDailyStatusType, string>;
-  canUnlock: boolean;
-  onOpenUnlockModal: (area: DashboardAreaStatusItem) => void;
 }) {
   return (
     <div className="divide-y divide-border/70 md:hidden">
       {areas.map((area) => {
         const tone = resolveAreaStatusBadgeTone(area.status);
         const sentTime = formatTimeInTimezone(area.submittedAt, area.projectTimezone);
-        const showUnlock = canUnlock && area.isOverdueMoreThan3Days && Boolean(area.supervisor);
 
         return (
           <div key={area.areaId} className="space-y-2.5 p-4 tabular-nums">
@@ -62,38 +56,11 @@ export function DashboardAreaMobileList({
                   {[sentTime, area.reportNumber].filter(Boolean).join(" · ")}
                 </p>
               )}
-              {area.isOverdueMoreThan3Days ? (
-                <p className="font-medium text-status-danger-fg">
-                  Terkunci · {area.overdueBusinessDaysCount} hari kerja
-                  {area.oldestOverdueDate ? ` (tertua ${formatIdDate(area.oldestOverdueDate)})` : ""}
-                </p>
-              ) : area.overdueBusinessDaysCount > 0 ? (
-                <p className="text-status-warning-fg">
-                  Tertunggak {area.overdueBusinessDaysCount} hari
-                  {area.oldestOverdueDate ? ` (tertua ${formatIdDate(area.oldestOverdueDate)})` : ""}
-                </p>
-              ) : null}
-              {area.latestUnlock && (
-                <p className="text-text-secondary">
-                  Dibuka s.d. {formatIdDate(area.latestUnlock.unlockedThroughDate)}
-                </p>
-              )}
+              {area.status === "BELUM_LAPOR" && <p className="text-text-muted">Belum mengirim laporan.</p>}
             </div>
 
-            {(showUnlock || area.reportId) && (
+            {area.reportId && (
               <div className="flex items-center gap-2 pt-0.5">
-                {showUnlock && (
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => onOpenUnlockModal(area)}
-                    className="h-10 flex-1 gap-1.5 text-xs"
-                  >
-                    <KeyRound className="size-3.5" />
-                    Buka Kunci
-                  </Button>
-                )}
                 {area.reportId && (
                   <Link
                     href={`/office/reports/${area.reportId}`}

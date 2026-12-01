@@ -108,8 +108,8 @@ export function SupervisorHomeContent() {
     page: 1,
     pageSize: 1,
   });
-  const overdueThisWeek = areasQuery.data?.reduce((total, area) => total + area.overdueDates.filter(
-    (date) => date >= week.start && date <= week.end,
+  const overdueThisWeek = areasQuery.data?.reduce((total, area) => total + area.pendingDates.filter(
+    (date) => date < area.todayDate && date >= week.start && date <= week.end,
   ).length, 0) ?? null;
   const analysisLoading = areasQuery.isLoading || onTimeReportsQuery.isLoading || lateReportsQuery.isLoading;
   const analysisError = areasQuery.isError || onTimeReportsQuery.isError || lateReportsQuery.isError;

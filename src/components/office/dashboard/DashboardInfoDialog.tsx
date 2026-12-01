@@ -3,7 +3,7 @@ import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
 const DASHBOARD_INFO_POINTS = [
   "Status laporan hari ini untuk setiap area.",
   "Filter project dan status untuk mempersempit daftar area.",
-  "Rekap keterlambatan supervisor dan area yang tertunggak.",
+  "Rekap laporan tepat waktu dan terlambat untuk setiap Supervisor.",
   "Export PDF laporan berdasarkan project dan tanggal pilihan.",
 ];
 

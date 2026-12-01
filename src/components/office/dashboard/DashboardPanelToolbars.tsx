@@ -9,7 +9,6 @@ const AREA_STATUS_OPTIONS = [
   { value: "ALL", label: "Semua" },
   { value: "UNREPORTED", label: "Belum Lapor" },
   { value: "LATE", label: "Terlambat" },
-  { value: "OVERDUE_GT_3_DAYS", label: "Tertunggak > 3 Hari" },
 ] as const;
 
 const TIER_OPTIONS = [

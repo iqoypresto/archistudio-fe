@@ -1,6 +1,6 @@
 import type { UserRole } from "./auth.types";
 
-export type DashboardStatusFilter = "ALL" | "UNREPORTED" | "LATE" | "OVERDUE_GT_3_DAYS";
+export type DashboardStatusFilter = "ALL" | "UNREPORTED" | "LATE";
 
 export type AreaDailyStatusType =
   | "TERKIRIM"
@@ -32,20 +32,13 @@ export interface DashboardAreaStatusItem {
   reportNumber: string | null;
   submittedAt: string | null;
   isLate: boolean;
-  overdueBusinessDaysCount: number;
-  isOverdueMoreThan3Days: boolean;
-  oldestOverdueDate: string | null;
-  latestUnlock: {
-    unlockedThroughDate: string;
-    reason: string;
-  } | null;
 }
 
 export interface DashboardKpiMetrics {
   totalProjects: number;
   activeAreas: number;
   reportsSubmittedToday: number;
-  areasOverdueMoreThan3Days: number;
+  lateReports: number;
 }
 
 export interface DashboardProjectOverview {
@@ -53,7 +46,7 @@ export interface DashboardProjectOverview {
   preparing: number;
   completed: number;
   archivedManual: number;
-  withoutSiteManager: number;
+  areasWithoutSiteManager: number;
 }
 
 export interface DashboardTeamOverview {
@@ -109,20 +102,3 @@ export interface SupervisorLatenessItem {
   onTimePercentage: number;
 }
 
-export interface UnlockAreaPayload {
-  unlockedThroughDate: string;
-  reason?: string;
-}
-
-export interface UnlockAreaResponse {
-  id: string;
-  areaId: string;
-  unlockedThroughDate: string;
-  reason: string;
-  createdAt: string;
-  unlockedBy: {
-    id: string;
-    name: string;
-    role: string;
-  };
-}
