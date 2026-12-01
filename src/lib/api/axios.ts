@@ -78,6 +78,17 @@ async function handleResponseError(error: AxiosError): Promise<unknown> {
   }
 
   originalRequest._retry = true;
+  const failedAuthHeader = originalRequest.headers?.Authorization;
+  const latestAccessToken = useAuthStore.getState().accessToken;
+  if (
+    latestAccessToken &&
+    typeof failedAuthHeader === "string" &&
+    failedAuthHeader !== `Bearer ${latestAccessToken}`
+  ) {
+    attachBearerHeader(originalRequest, latestAccessToken);
+    return api.request(originalRequest as AxiosRequestConfig);
+  }
+
   try {
     const tokens = await getSharedRefreshPromise();
     attachBearerHeader(originalRequest, tokens.accessToken);
