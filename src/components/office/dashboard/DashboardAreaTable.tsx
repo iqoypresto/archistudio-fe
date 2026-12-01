@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, KeyRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import {
   Table,
@@ -10,7 +9,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { formatIdDate, formatTimeInTimezone } from "@/lib/utils/office-format";
+import { formatTimeInTimezone } from "@/lib/utils/office-format";
 import { getRoleLabel } from "@/lib/utils/role";
 import { resolveAreaStatusBadgeTone } from "@/lib/validation/dashboard.validation";
 import type { AreaDailyStatusType, DashboardAreaStatusItem } from "@/types/api/dashboard.types";
@@ -18,8 +17,6 @@ import { DashboardAreaMobileList } from "./DashboardAreaMobileList";
 
 interface DashboardAreaTableProps {
   areas: DashboardAreaStatusItem[];
-  canUnlock: boolean;
-  onOpenUnlockModal: (area: DashboardAreaStatusItem) => void;
 }
 
 const STATUS_LABEL: Record<AreaDailyStatusType, string> = {
@@ -42,16 +39,13 @@ const STATUS_PRIORITY: Record<AreaDailyStatusType, number> = {
 
 function sortAreas(items: DashboardAreaStatusItem[]): DashboardAreaStatusItem[] {
   return [...items].sort((a, b) => {
-    if (a.isOverdueMoreThan3Days !== b.isOverdueMoreThan3Days) {
-      return a.isOverdueMoreThan3Days ? -1 : 1;
-    }
     const statusDiff = STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
     if (statusDiff !== 0) return statusDiff;
-    return b.overdueBusinessDaysCount - a.overdueBusinessDaysCount;
+    return a.areaName.localeCompare(b.areaName);
   });
 }
 
-export function DashboardAreaTable({ areas, canUnlock, onOpenUnlockModal }: DashboardAreaTableProps) {
+export function DashboardAreaTable({ areas }: DashboardAreaTableProps) {
   if (areas.length === 0) {
     return (
       <div className="border-t border-border px-4 py-10 text-center text-sm text-text-secondary">
@@ -67,8 +61,6 @@ export function DashboardAreaTable({ areas, canUnlock, onOpenUnlockModal }: Dash
       <DashboardAreaMobileList
         areas={sortedAreas}
         statusLabels={STATUS_LABEL}
-        canUnlock={canUnlock}
-        onOpenUnlockModal={onOpenUnlockModal}
       />
 
       <div className="hidden md:block">
@@ -85,7 +77,7 @@ export function DashboardAreaTable({ areas, canUnlock, onOpenUnlockModal }: Dash
               Status Hari Ini
             </TableHead>
             <TableHead className="h-10 px-4 text-[11px] font-medium tracking-wider text-text-muted uppercase">
-              Kunci &amp; Tunggakan
+              Catatan
             </TableHead>
             <TableHead className="h-10 px-4 text-right text-[11px] font-medium tracking-wider text-text-muted uppercase">
               Aksi
@@ -136,42 +128,10 @@ export function DashboardAreaTable({ areas, canUnlock, onOpenUnlockModal }: Dash
                   )}
                 </TableCell>
                 <TableCell className="px-4 py-3">
-                  {area.isOverdueMoreThan3Days ? (
-                    <p className="text-[13px] font-medium text-status-danger-fg">
-                      Terkunci · {area.overdueBusinessDaysCount} hari kerja
-                    </p>
-                  ) : area.overdueBusinessDaysCount > 0 ? (
-                    <p className="text-[13px] text-status-warning-fg">
-                      Tertunggak {area.overdueBusinessDaysCount} hari
-                    </p>
-                  ) : (
-                    <p className="text-[13px] text-text-muted">Normal</p>
-                  )}
-                  {area.oldestOverdueDate && area.overdueBusinessDaysCount > 0 && (
-                    <p className="mt-0.5 text-xs text-text-muted">
-                      Tertua {formatIdDate(area.oldestOverdueDate)}
-                    </p>
-                  )}
-                  {area.latestUnlock && (
-                    <p className="mt-0.5 text-xs text-text-secondary">
-                      Dibuka s.d. {formatIdDate(area.latestUnlock.unlockedThroughDate)}
-                    </p>
-                  )}
+                  <p className="text-[13px] text-text-muted">{area.status === "BELUM_LAPOR" ? "Belum mengirim laporan" : area.isLate ? "Dikirim setelah batas waktu" : "—"}</p>
                 </TableCell>
                 <TableCell className="px-4 py-3 text-right">
                   <div className="flex items-center justify-end gap-2">
-                    {canUnlock && area.isOverdueMoreThan3Days && Boolean(area.supervisor) && (
-                      <Button
-                        type="button"
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => onOpenUnlockModal(area)}
-                        className="h-8 gap-1.5 px-2.5 text-xs"
-                      >
-                        <KeyRound className="size-3.5" />
-                        Buka Kunci
-                      </Button>
-                    )}
                     {area.reportId && (
                       <Link
                         href={`/office/reports/${area.reportId}`}

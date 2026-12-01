@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import type {
   DashboardAreaStatusItem,
   DashboardKpiMetrics,
@@ -9,14 +8,12 @@ interface DashboardKpiCardsProps {
   metrics: DashboardKpiMetrics;
   areas: DashboardAreaStatusItem[];
   systemOverview?: DashboardSystemOverview;
-  onClickOverdue?: () => void;
 }
 
 export function DashboardKpiCards({
   metrics,
   areas,
   systemOverview,
-  onClickOverdue,
 }: DashboardKpiCardsProps) {
   const onTimeCount = areas.filter((a) => a.status === "TERKIRIM").length;
   const lateCount = areas.filter((a) => a.status === "TERLAMBAT").length;
@@ -34,7 +31,7 @@ export function DashboardKpiCards({
     requiredToday > 0
       ? Math.min(Math.round((metrics.reportsSubmittedToday / requiredToday) * 100), 100)
       : 0;
-  const hasOverdue = metrics.areasOverdueMoreThan3Days > 0;
+  const hasLate = metrics.lateReports > 0;
   const archivedTotal = systemOverview
     ? systemOverview.projects.completed + systemOverview.projects.archivedManual
     : 0;
@@ -83,36 +80,23 @@ export function DashboardKpiCards({
         </p>
         <p className="mt-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
           {unassignedCount > 0 ? `${unassignedCount} belum di-plot · ` : ""}
-          {holidayCount > 0 ? `${holidayCount} libur rutin · ` : ""}Batas normal 17:00
+          {holidayCount > 0 ? `${holidayCount} libur rutin · ` : ""}Batas pelaporan 17:00 WIB
         </p>
       </div>
 
       <div
-        className={`rounded-xl border bg-surface p-3.5 sm:p-4 ${
-          hasOverdue ? "border-status-danger-fg/30" : "border-border"
-        }`}
+        className={`rounded-xl border bg-surface p-3.5 sm:p-4 ${hasLate ? "border-status-warning-fg/30" : "border-border"}`}
       >
         <div className="flex items-center justify-between gap-1">
-          <p className="text-xs text-text-secondary">Tertunggak &gt; 3 Hari</p>
-          {hasOverdue && onClickOverdue && (
-            <button
-              type="button"
-              onClick={onClickOverdue}
-              className="-mr-2 inline-flex min-h-9 items-center gap-1 rounded-md px-2 text-xs font-medium text-status-danger-fg transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mr-0 sm:min-h-0 sm:px-0"
-            >
-              Lihat <ArrowRight className="size-3" />
-            </button>
-          )}
+          <p className="text-xs text-text-secondary">Laporan Terlambat Hari Ini</p>
         </div>
         <p
-          className={`mt-2 text-2xl leading-none font-semibold tracking-tight sm:mt-2.5 sm:text-[28px] ${
-            hasOverdue ? "text-status-danger-fg" : "text-text-primary"
-          }`}
+          className={`mt-2 text-2xl leading-none font-semibold tracking-tight sm:mt-2.5 sm:text-[28px] ${hasLate ? "text-status-warning-fg" : "text-text-primary"}`}
         >
-          {metrics.areasOverdueMoreThan3Days}
+          {metrics.lateReports}
         </p>
         <p className="mt-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
-          {hasOverdue ? "Area terkunci · perlu buka kunci" : "Tidak ada area terkunci"}
+          {hasLate ? "Terlambat tetap dapat dikirim" : "Tidak ada laporan terlambat"}
         </p>
       </div>
     </div>

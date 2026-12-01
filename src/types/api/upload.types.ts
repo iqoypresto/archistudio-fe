@@ -12,6 +12,8 @@ export interface UploadFileDescriptor {
 
 export type UploadSessionPayload =
   | { reportSessionId: string; areaId: string; reportDate: string; photoOrder: number; file: UploadFileDescriptor }
+  | { purpose: "site-manager-report-photo"; reportId: string; areaId: string; file: UploadFileDescriptor }
+  | { purpose: "expense-proof"; expenseId: string; areaId: string; projectId: string; expenseDate: string; file: UploadFileDescriptor }
   | { purpose: "report-photo"; reportId: string; file: UploadFileDescriptor }
   | { purpose: "payment-proof"; payeeId: string; file: UploadFileDescriptor }
   | { purpose: "drawing"; projectId: string; file: UploadFileDescriptor }

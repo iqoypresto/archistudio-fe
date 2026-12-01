@@ -24,7 +24,7 @@ const metrics = [
   },
   {
     key: "overdue",
-    label: "Tertunggak",
+    label: "Belum dikirim",
     icon: AlertCircle,
     tone: "text-status-danger-fg",
   },

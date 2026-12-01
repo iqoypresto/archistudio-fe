@@ -4,8 +4,6 @@ import type {
   DashboardStatusFilter,
   DashboardSummaryResponse,
   SupervisorLatenessItem,
-  UnlockAreaPayload,
-  UnlockAreaResponse,
 } from "@/types/api/dashboard.types";
 
 export interface DashboardSummaryParams {
@@ -46,12 +44,4 @@ export const dashboardApi = {
     return res.data.data;
   },
 
-  /** Membuka kunci manual untuk area yang tertunggak > 3 hari kerja (US-11, BR-22). */
-  async unlockArea(areaId: string, payload: UnlockAreaPayload): Promise<UnlockAreaResponse> {
-    const res = await api.post<ApiResponse<UnlockAreaResponse>>(
-      `/office/reports/areas/${areaId}/unlock`,
-      payload,
-    );
-    return res.data.data;
-  },
 };

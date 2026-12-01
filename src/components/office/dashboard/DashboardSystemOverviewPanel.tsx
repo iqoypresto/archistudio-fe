@@ -15,7 +15,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
   const { projects, team, recentActivity, payments } = overview;
   const totalArchived = projects.completed + projects.archivedManual;
   const hasAttention =
-    projects.withoutSiteManager > 0 ||
+    projects.areasWithoutSiteManager > 0 ||
     team.unassignedAreasCount > 0 ||
     team.areasWithInactiveSupervisorCount > 0 ||
     (payments ? payments.overdueUnpaidCount > 0 : false);
@@ -48,9 +48,9 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
               </dd>
             </div>
             <div className="flex items-center justify-between gap-3 pt-2">
-              <dt className="text-text-secondary">Proyek Aktif Tanpa Site Manager</dt>
-              <dd className={`shrink-0 font-semibold ${projects.withoutSiteManager > 0 ? "text-status-warning-fg" : "text-text-muted"}`}>
-                {projects.withoutSiteManager} proyek
+              <dt className="text-text-secondary">Area Aktif Tanpa Site Manager</dt>
+              <dd className={`shrink-0 font-semibold ${projects.areasWithoutSiteManager > 0 ? "text-status-warning-fg" : "text-text-muted"}`}>
+                {projects.areasWithoutSiteManager} area
               </dd>
             </div>
           </dl>

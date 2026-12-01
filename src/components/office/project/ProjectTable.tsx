@@ -62,11 +62,9 @@ export function ProjectTable({
       cell: (row) => (
         <div className="space-y-0.5">
           <p className="text-[13px] font-medium text-text-primary">
-            {row.siteManager?.name ?? "Belum ditetapkan"}
+            {row._count?.areas ?? 0} area
           </p>
-          <p className="text-xs text-text-muted">
-            {row._count?.areas ?? 0} area terdaftar
-          </p>
+          <p className="text-xs text-text-muted">Supervisor &amp; Site Manager ditugaskan per area</p>
         </div>
       ),
     },

@@ -23,11 +23,12 @@ const WEATHER_OPTIONS: readonly { value: WeatherType; label: string }[] = [
 ];
 
 export function OwnerReviseReportModal({
-  report, open, onOpenChange,
+  report, open, onOpenChange, surface = "office",
 }: {
   report: DailyReportDetail;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  surface?: "field" | "office";
 }) {
   const reviseMutation = useReviseReportMutation();
   const { register, control, setValue, handleSubmit, formState: { errors } } =
@@ -45,6 +46,7 @@ export function OwnerReviseReportModal({
   async function onSubmit(values: ReviseReportFormValues): Promise<void> {
     await reviseMutation.mutateAsync({
       reportId: report.id,
+      surface,
       payload: {
         changeSummary: values.changeSummary, reportType: report.reportType,
         progressText: report.reportType === "WORK" ? values.progressText : undefined,

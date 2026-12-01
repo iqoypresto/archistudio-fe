@@ -10,6 +10,7 @@ interface AreaCardProps {
   area: AreaListItem;
   onEdit: (area: AreaListItem) => void;
   onAssignSupervisor: (area: AreaListItem) => void;
+  onAssignSiteManager: (area: AreaListItem) => void;
   onViewHistory: (area: AreaListItem) => void;
   canEditArea: boolean;
   canViewHistory: boolean;
@@ -19,6 +20,7 @@ export function AreaCard({
   area,
   onEdit,
   onAssignSupervisor,
+  onAssignSiteManager,
   onViewHistory,
   canEditArea,
   canViewHistory,
@@ -73,11 +75,16 @@ export function AreaCard({
             </p>
           )}
         </div>
+        <div className="border-t border-border/70 pt-3">
+          <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Site Manager Area</p>
+          {area.activeSiteManagerAssignment ? <p className="mt-1 truncate text-[13px] font-medium text-text-primary">{area.activeSiteManagerAssignment.siteManager.name}</p> : <p className="mt-1 text-xs text-status-warning-fg">Belum ditugaskan</p>}
+        </div>
       </div>
 
       {showFooter && (
         <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-3">
           {canEditArea ? (
+            <div className="flex flex-1 flex-col gap-2">
             <Button
               type="button"
               size="sm"
@@ -87,6 +94,10 @@ export function AreaCard({
             >
               {active ? "Ganti Pengawas" : "Tugaskan Pengawas"}
             </Button>
+            <Button type="button" size="sm" variant="outline" className="h-10 flex-1 text-xs text-text-primary md:h-8" onClick={() => onAssignSiteManager(area)}>
+              {area.activeSiteManagerAssignment ? "Ganti Site Manager" : "Tugaskan Site Manager"}
+            </Button>
+            </div>
           ) : (
             <span />
           )}

@@ -67,6 +67,7 @@ function readStorage(): StoredAuthPayload | null {
 }
 
 export function getDefaultRouteForRole(role: UserRole): string {
+  if (role === "SITE_MANAGER") return "/site-manager/home";
   return isFieldRole(role) ? "/field/home" : "/office/dashboard";
 }
 

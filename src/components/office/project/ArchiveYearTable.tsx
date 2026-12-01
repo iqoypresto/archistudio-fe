@@ -45,7 +45,6 @@ export function ArchiveYearTable({ year, projects, isOwner, onRestore }: Archive
             </div>
             <div className="space-y-0.5 text-xs text-text-muted">
               <p>
-                SM: <span className="text-text-secondary">{project.siteManager?.name ?? "Belum ditetapkan"}</span> ·{" "}
                 {project._count?.areas ?? 0} area
               </p>
               <p>
@@ -111,10 +110,10 @@ export function ArchiveYearTable({ year, projects, isOwner, onRestore }: Archive
               </TableCell>
               <TableCell className="px-4 py-3">
                 <p className="text-[13px] font-medium text-text-primary">
-                  {project.siteManager?.name ?? "Belum ditetapkan"}
+                  {project._count?.areas ?? 0} area
                 </p>
                 <p className="mt-0.5 text-xs text-text-muted">
-                  {project._count?.areas ?? 0} area · Baca saja
+                  Baca saja
                 </p>
               </TableCell>
               <TableCell className="px-4 py-3">

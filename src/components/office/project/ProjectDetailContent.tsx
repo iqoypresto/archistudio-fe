@@ -7,7 +7,7 @@ import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import {
-  useAssignSupervisorMutation, useCreateAreaMutation, useProjectAreasQuery, useUpdateAreaMutation,
+  useAssignSupervisorMutation, useAssignSiteManagerMutation, useCreateAreaMutation, useProjectAreasQuery, useUpdateAreaMutation,
 } from "@/hooks/area.hooks";
 import {
   useArchiveProjectMutation, useCompleteProjectMutation, useProjectDetailQuery,
@@ -20,6 +20,7 @@ import type { AreaListItem } from "@/types/api/area.types";
 import { AreaCard } from "./AreaCard";
 import { AreaFormModal } from "./AreaFormModal";
 import { AssignSupervisorModal } from "./AssignSupervisorModal";
+import { AssignSiteManagerModal } from "./AssignSiteManagerModal";
 import { AssignmentHistoryDrawer } from "./AssignmentHistoryDrawer";
 import { ProjectDetailHeader } from "./ProjectDetailHeader";
 import { ProjectFormModal } from "./ProjectFormModal";
@@ -31,6 +32,7 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
   const [isAreaModalOpen, setIsAreaModalOpen] = useState(false);
   const [areaToEdit, setAreaToEdit] = useState<AreaListItem | null>(null);
   const [areaToAssign, setAreaToAssign] = useState<AreaListItem | null>(null);
+  const [areaToAssignManager, setAreaToAssignManager] = useState<AreaListItem | null>(null);
   const [areaForHistory, setAreaForHistory] = useState<AreaListItem | null>(null);
   const [lifecycleModal, setLifecycleModal] = useState<"complete" | "archive" | "restore" | null>(null);
 
@@ -48,6 +50,7 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
     setAreaToEdit(null);
   });
   const assignSupervisor = useAssignSupervisorMutation(projectId, () => setAreaToAssign(null));
+  const assignSiteManager = useAssignSiteManagerMutation(() => setAreaToAssignManager(null));
   const completeProject = useCompleteProjectMutation(() => setLifecycleModal(null));
   const archiveProject = useArchiveProjectMutation(() => setLifecycleModal(null));
   const restoreProject = useRestoreProjectMutation(() => setLifecycleModal(null));
@@ -123,6 +126,7 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
                     canViewHistory={canViewHistory}
                     onEdit={(item) => { setAreaToEdit(item); setIsAreaModalOpen(true); }}
                     onAssignSupervisor={setAreaToAssign}
+                    onAssignSiteManager={setAreaToAssignManager}
                     onViewHistory={setAreaForHistory}
                   />
                 ))}
@@ -151,6 +155,7 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
             targetArea={areaToAssign} onSubmit={(id, data) => assignSupervisor.mutate({ areaId: id, payload: data })}
             isSubmitting={assignSupervisor.isPending}
           />
+          <AssignSiteManagerModal isOpen={Boolean(areaToAssignManager)} onClose={() => setAreaToAssignManager(null)} area={areaToAssignManager} onSubmit={(id, payload) => assignSiteManager.mutate({ areaId: id, payload })} isSubmitting={assignSiteManager.isPending} />
         </>
       )}
 

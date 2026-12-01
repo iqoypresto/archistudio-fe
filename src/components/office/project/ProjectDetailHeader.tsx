@@ -102,16 +102,11 @@ export function ProjectDetailHeader({
 
       {project && (
         <>
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
             <div className="bg-surface p-3.5 sm:p-4">
               <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Klien &amp; Lokasi</p>
               <p className="mt-1 text-[13px] font-medium text-text-primary">{project.clientName}</p>
               <p className="mt-0.5 text-xs text-text-secondary">{project.location}</p>
-            </div>
-            <div className="bg-surface p-3.5 sm:p-4">
-              <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Site Manager</p>
-              <p className="mt-1 text-[13px] font-medium text-text-primary">{project.siteManager?.name ?? "Belum ditetapkan"}</p>
-              <p className="mt-0.5 text-xs text-text-secondary">{project.siteManager?.phone ?? "Penanggung jawab proyek"}</p>
             </div>
             <div className="bg-surface p-3.5 sm:p-4">
               <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Jadwal Pelaksanaan</p>

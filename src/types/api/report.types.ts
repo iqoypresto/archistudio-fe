@@ -70,6 +70,7 @@ export interface DailyReportDetail extends DailyReportListItem {
   revisedAt: string | null;
   photos: DailyReportPhotoDto[];
   revisions: DailyReportRevisionDto[];
+  revisionRequests: { id: string; reason: string; createdAt: string; requestedBy: { id: string; name: string; role: UserRole } }[];
 }
 
 export interface ListReportsQuery {

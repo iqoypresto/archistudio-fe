@@ -24,10 +24,13 @@ function computeRedirectPath(
     return getDefaultRouteForRole(role);
   }
   if (scope === "office" && isFieldRole(role)) {
-    return "/field/home";
+    return getDefaultRouteForRole(role);
   }
-  if (scope === "field" && !isFieldRole(role)) {
-    return "/office/dashboard";
+  if (scope === "field" && role !== "SUPERVISOR") {
+    return role === "SITE_MANAGER" ? "/site-manager/home" : "/office/dashboard";
+  }
+  if (scope === "site-manager" && role !== "SITE_MANAGER") {
+    return role === "SUPERVISOR" ? "/field/home" : "/office/dashboard";
   }
   return null;
 }

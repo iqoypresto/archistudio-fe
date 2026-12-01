@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageSquareText,
   ReceiptText,
+  Wallet,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -29,15 +30,30 @@ export interface WorkspaceNavGroup {
 }
 
 export function getGlobalNavGroups(role: UserRole, includeProjects = true): WorkspaceNavGroup[] {
-  if (isFieldRole(role)) {
+  if (role === "SUPERVISOR") {
     return [
       { label: "Lapangan", collapsible: false, items: [
         { href: "/field/home", label: "Home", icon: LayoutDashboard, exact: true },
         { href: "/field/reports", label: "Laporan", icon: ClipboardList },
         { href: "/field/history", label: "Riwayat", icon: FileText },
+        { href: "/field/finance", label: "Laporan Keuangan", icon: Wallet },
       ] },
       ...(includeProjects ? [{ label: "Project", collapsible: false, items: [
         { href: "/field/projects", label: "Semua Project", icon: FolderKanban, exact: true },
+      ] }] : []),
+    ];
+  }
+  if (role === "SITE_MANAGER") {
+    return [
+      { label: "Lapangan", collapsible: false, items: [
+        { href: "/site-manager/home", label: "Home", icon: LayoutDashboard, exact: true },
+        { href: "/site-manager/reports", label: "Laporan Area", icon: ClipboardList },
+        { href: "/site-manager/supervisor-reports", label: "Laporan Supervisor", icon: FileText },
+        { href: "/site-manager/history", label: "Riwayat", icon: FileText },
+        { href: "/site-manager/finance", label: "Laporan Keuangan", icon: Wallet },
+      ] },
+      ...(includeProjects ? [{ label: "Project", collapsible: false, items: [
+        { href: "/site-manager/projects", label: "Project Kelolaan", icon: FolderKanban, exact: true },
       ] }] : []),
     ];
   }
@@ -45,6 +61,8 @@ export function getGlobalNavGroups(role: UserRole, includeProjects = true): Work
   const workspaceItems: WorkspaceNavItem[] = [
     { href: "/office/dashboard", label: "Dashboard", icon: LayoutDashboard, exact: true },
     { href: "/office/reports", label: "Laporan Harian", icon: FileText },
+    { href: "/office/site-manager-reports", label: "Laporan Site Manager", icon: ClipboardList },
+    { href: "/office/finance", label: "Laporan Keuangan", icon: Wallet },
     { href: "/office/members", label: "Anggota Tim", icon: Users },
   ];
   if (includeProjects) {

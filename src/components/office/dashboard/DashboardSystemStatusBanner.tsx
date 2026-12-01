@@ -4,7 +4,7 @@ import type { DashboardSystemOverview } from "@/types/api/dashboard.types";
 export function countDashboardSystemAlerts(overview?: DashboardSystemOverview): number {
   if (!overview) return 0;
   return (
-    overview.projects.withoutSiteManager +
+    overview.projects.areasWithoutSiteManager +
     overview.team.unassignedAreasCount +
     overview.team.areasWithInactiveSupervisorCount +
     (overview.payments?.overdueUnpaidCount ?? 0)

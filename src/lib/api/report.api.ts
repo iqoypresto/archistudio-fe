@@ -59,13 +59,18 @@ export class ReportApi {
 
   async reviseReport(
     reportId: string,
-    payload: ReviseReportPayload
+    payload: ReviseReportPayload,
+    surface: ApiSurface = "office",
   ): Promise<DailyReportDetail> {
     const res = await api.patch<ApiResponse<DailyReportDetail>>(
-      apiSurfacePath("office", `/reports/${reportId}/revise`),
+      apiSurfacePath(surface, `/reports/${reportId}/revise`),
       payload
     );
     return res.data.data;
+  }
+
+  async requestRevision(reportId: string, reason: string, surface: ApiSurface = "field"): Promise<void> {
+    await api.post(apiSurfacePath(surface, `/reports/${reportId}/revision-requests`), { reason });
   }
 }
 

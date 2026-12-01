@@ -24,19 +24,19 @@ export function FieldReportsContent() {
   }
 
   function updateFilter(value: string | null) {
-    if (value !== "ALL" && value !== "LATE" && value !== "OVERDUE") return;
+    if (value !== "ALL" && value !== "LATE" && value !== "MISSING") return;
     setFilter(value);
     setPage(1);
   }
 
   const emptyTitle = filter === "LATE"
     ? "Belum ada laporan terlambat"
-    : filter === "OVERDUE"
-      ? "Belum ada laporan tertunggak"
+    : filter === "MISSING"
+      ? "Belum ada laporan yang belum dikirim"
       : "Tidak ada laporan yang perlu ditindaklanjuti";
   const emptyDescription = filter === "LATE"
     ? "Laporan yang dikirim setelah batas waktu akan muncul di sini."
-    : filter === "OVERDUE"
+    : filter === "MISSING"
       ? "Kewajiban laporan yang tanggalnya sudah lewat akan muncul di sini."
       : "Kewajiban yang belum dikirim dan laporan terlambat akan muncul di sini.";
 
@@ -69,11 +69,11 @@ export function FieldReportsContent() {
             <Button
               type="button"
               variant="ghost"
-              aria-pressed={filter === "OVERDUE"}
-              onClick={() => updateFilter("OVERDUE")}
-              className={`h-9 min-w-0 flex-1 rounded-xl px-1 text-[11px] font-semibold min-[380px]:text-xs ${filter === "OVERDUE" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
+              aria-pressed={filter === "MISSING"}
+              onClick={() => updateFilter("MISSING")}
+              className={`h-9 min-w-0 flex-1 rounded-xl px-1 text-[11px] font-semibold min-[380px]:text-xs ${filter === "MISSING" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
             >
-              Tertunggak
+              Belum dikirim
             </Button>
           </ButtonGroup>
           <ButtonGroupSeparator className="mx-1 h-8 w-px bg-[var(--project-border)]" />

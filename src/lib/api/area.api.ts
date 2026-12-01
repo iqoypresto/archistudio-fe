@@ -5,6 +5,7 @@ import type {
   ActiveAssignmentInfo,
   AreaListItem,
   AssignSupervisorPayload,
+  AssignSiteManagerPayload,
   AssignmentHistoryItem,
   CreateAreaPayload,
   UpdateAreaPayload,
@@ -52,6 +53,11 @@ export const areaApi = {
       `/office/areas/${areaId}/assignments`,
       payload,
     );
+    return response.data.data;
+  },
+
+  async assignSiteManager(areaId: string, payload: AssignSiteManagerPayload) {
+    const response = await api.post<ApiResponse<NonNullable<AreaListItem["activeSiteManagerAssignment"]>>>(`/office/areas/${areaId}/site-manager-assignments`, payload);
     return response.data.data;
   },
 
