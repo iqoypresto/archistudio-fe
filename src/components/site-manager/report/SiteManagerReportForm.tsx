@@ -4,7 +4,8 @@ import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Plus, Trash2, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFieldBootstrapQuery } from "@/hooks/field-bootstrap.hooks";
 import { useCreateSiteManagerReportMutation } from "@/hooks/site-manager-report.hooks";
@@ -103,7 +104,7 @@ export function SiteManagerReportForm({ type, areaId: initialAreaId, weekStart }
       </Card>
       {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800">{error}</p>}
       {progress !== null && <p role="status" aria-live="polite" className="text-sm text-slate-700">Mengunggah foto dan menyimpan laporan: {progress}%</p>}
-      <div className="flex gap-3"><Button asChild type="button" variant="outline" className="min-h-12 flex-1"><Link href="/site-manager/reports">Batal</Link></Button><Button type="submit" disabled={mutation.isPending || progress !== null} className="min-h-12 flex-1 bg-blue-950 hover:bg-blue-900">{progress !== null ? "Mengirim..." : "Kirim Laporan"}</Button></div>
+      <div className="flex gap-3"><Link href="/site-manager/reports" className={cn(buttonVariants({ variant: "outline" }), "min-h-12 flex-1")}>Batal</Link><Button type="submit" disabled={mutation.isPending || progress !== null} className="min-h-12 flex-1 bg-blue-950 hover:bg-blue-900">{progress !== null ? "Mengirim..." : "Kirim Laporan"}</Button></div>
     </form>
   );
 }

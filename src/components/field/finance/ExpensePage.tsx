@@ -7,7 +7,6 @@ import { useFieldBootstrapQuery } from "@/hooks/field-bootstrap.hooks";
 import { useProjectsQuery } from "@/hooks/project.hooks";
 import { useCreateExpenseMutation, useExpenseListQuery, useExpenseSummaryQuery, useReviseExpenseMutation } from "@/hooks/expense.hooks";
 import type { ExpenseCategory, ExpenseItem } from "@/types/api/expense.types";
-import type { ProjectListItem } from "@/types/api/project.types";
 import type { ApiSurface } from "@/lib/api/api-surface";
 import { uploadApi } from "@/lib/api/upload.api";
 import { expenseApi } from "@/lib/api/expense.api";
@@ -50,7 +49,7 @@ export function ExpensePage({ readOnly = false, surface = "field" }: { readOnly?
   const bootstrap = useFieldBootstrapQuery(surface === "field");
   const officeProjects = useProjectsQuery({ status: "BERJALAN", page: 1, pageSize: 100 }, { enabled: surface === "office", surface });
   const areas = bootstrap.data?.areas.filter((item) => item.area.project.status === "BERJALAN") ?? [];
-  const projects = useMemo<ProjectListItem[]>(() => surface === "office"
+  const projects = useMemo<Array<{ id: string; name: string }>>(() => surface === "office"
     ? officeProjects.data?.data ?? []
     : [...new Map(areas.map((item) => [item.area.project.id, item.area.project])).values()], [areas, officeProjects.data?.data, surface]);
   const [projectId, setProjectId] = useState("");

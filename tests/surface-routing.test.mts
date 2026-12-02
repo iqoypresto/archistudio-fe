@@ -18,7 +18,7 @@ describe("TASK-22 frontend route surfaces (AC-23.1, AC-23.2, BR-03, BR-40)", () 
     assert.equal(getDefaultRouteForRole("OWNER"), "/office/dashboard");
     assert.equal(getDefaultRouteForRole("ADMIN"), "/office/dashboard");
     assert.equal(getDefaultRouteForRole("SUPERVISOR"), "/field/home");
-    assert.equal(getDefaultRouteForRole("SITE_MANAGER"), "/field/home");
+    assert.equal(getDefaultRouteForRole("SITE_MANAGER"), "/site-manager/home");
     assert.equal(resolveLegacyProjectPath("OWNER"), "/office/projects");
     assert.equal(resolveLegacyProjectPath("SUPERVISOR"), "/field/projects");
     assert.equal(resolveLegacyProjectPath("ADMIN", "p-1", ["document-out"]), "/office/projects/p-1/document-out");
@@ -27,12 +27,13 @@ describe("TASK-22 frontend route surfaces (AC-23.1, AC-23.2, BR-03, BR-40)", () 
     assert.equal(resolveLegacyProjectPath("SUPERVISOR", "p-1", ["document-out"]), "/field/projects/p-1");
   });
 
-  it("provides four canonical Field bottom-navigation tabs", () => {
+  it("provides five canonical Field bottom-navigation tabs", () => {
     assert.deepEqual(FIELD_BOTTOM_TABS.map(({ href, label }) => [href, label]), [
       ["/field/home", "Beranda"],
       ["/field/reports", "Laporan"],
       ["/field/history", "Riwayat"],
       ["/field/projects", "Project"],
+      ["/field/finance", "Keuangan"],
     ]);
   });
 
