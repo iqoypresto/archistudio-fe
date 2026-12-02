@@ -4,7 +4,8 @@ import Link from "next/link";
 import { useFieldBootstrapQuery } from "@/hooks/field-bootstrap.hooks";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 export function SiteManagerHomeContent() {
   const query = useFieldBootstrapQuery();
@@ -26,9 +27,9 @@ export function SiteManagerHomeContent() {
               <p className="text-sm text-slate-600">Area aktif</p>
               <h2 className="text-xl font-bold">{data.areas.length} area</h2>
             </div>
-            <Button asChild className="min-h-12 rounded-xl bg-blue-950 hover:bg-blue-900">
-              <Link href="/site-manager/reports">Laporan</Link>
-            </Button>
+            <Link href="/site-manager/reports" className={cn(buttonVariants(), "min-h-12 rounded-xl bg-blue-950 hover:bg-blue-900")}>
+              Laporan
+            </Link>
           </div>
           {data.areas.map(({ assignmentId, area, startsOn, supervisor }) => (
             <Card key={assignmentId} className="rounded-2xl border-slate-200 bg-white shadow-sm">

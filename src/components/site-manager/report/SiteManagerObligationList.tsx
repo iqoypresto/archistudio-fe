@@ -4,9 +4,10 @@ import Link from "next/link";
 import { Clock3, FilePlus2 } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useSiteManagerReportObligationsQuery } from "@/hooks/site-manager-report.hooks";
+import { cn } from "@/lib/utils";
 
 const LABELS = { DUE: "Wajib dibuat", LATE: "Terlambat", SUBMITTED: "Terkirim" } as const;
 
@@ -16,7 +17,7 @@ export function SiteManagerObligationList() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <div><p className="text-sm text-slate-600">Laporan rutin · setiap area</p><h2 className="text-xl font-bold">Minggu ini</h2></div>
-        <Button asChild variant="outline" className="min-h-12 rounded-xl border-blue-900 text-blue-950"><Link href="/site-manager/reports/new?type=URGENT"><FilePlus2 className="mr-2 size-4" /> Mendesak</Link></Button>
+        <Link href="/site-manager/reports/new?type=URGENT" className={cn(buttonVariants({ variant: "outline" }), "min-h-12 rounded-xl border-blue-900 text-blue-950")}><FilePlus2 className="mr-2 size-4" /> Mendesak</Link>
       </div>
       <AsyncStateView isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data}
         isEmpty={(items) => items.length === 0} onRetry={() => void query.refetch()}
@@ -28,8 +29,8 @@ export function SiteManagerObligationList() {
             </CardHeader>
             <CardContent className="flex items-center justify-between gap-3">
               <p className="flex items-center gap-1.5 text-xs text-slate-600"><Clock3 className="size-4" />Batas Sabtu, 18.00 WIB</p>
-              {item.reportId ? <Button asChild variant="outline" className="min-h-11"><Link href={`/site-manager/reports/${item.reportId}`}>Lihat laporan</Link></Button>
-                : <Button asChild className="min-h-11 bg-blue-950 hover:bg-blue-900"><Link href={`/site-manager/reports/new?areaId=${item.area.id}&weekStart=${item.weekStart}`}>Buat laporan</Link></Button>}
+              {item.reportId ? <Link href={`/site-manager/reports/${item.reportId}`} className={cn(buttonVariants({ variant: "outline" }), "min-h-11")}>Lihat laporan</Link>
+                : <Link href={`/site-manager/reports/new?areaId=${item.area.id}&weekStart=${item.weekStart}`} className={cn(buttonVariants(), "min-h-11 bg-blue-950 hover:bg-blue-900")}>Buat laporan</Link>}
             </CardContent>
           </Card>
         ))}
