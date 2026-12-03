@@ -137,7 +137,6 @@ export function PeriodDailyPreviewPanel({
       projectId,
       dateFrom: fromDate,
       dateTo: toDate,
-      archiveState: "all",
       page,
       pageSize,
       sortBy: "reportDate",

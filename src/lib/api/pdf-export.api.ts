@@ -82,7 +82,22 @@ async function throwPdfError(blob: Blob, status: number): Promise<never> {
   throw new ApiError(error?.code ?? "UNKNOWN_ERROR", error?.message ?? "Gagal membuat PDF.", status, fields);
 }
 
+function sanitizePdfFallback(reportNumber?: string): string {
+  const clean = reportNumber
+    ?.replaceAll("/", "-")
+    .replace(/[^A-Za-z0-9._-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return `${clean || "laporan-harian"}.pdf`;
+}
+
 export const pdfExportApi = {
+  async fetchSingleReportPdf(reportId: string, reportNumber?: string): Promise<GeneratedPdfFile> {
+    return requestPdfFile(`/office/reports/${reportId}/pdf`, {}, sanitizePdfFallback(reportNumber));
+  },
+  async downloadSingleReportPdf(reportId: string, reportNumber?: string): Promise<void> {
+    await requestPdf(`/office/reports/${reportId}/pdf`, {}, sanitizePdfFallback(reportNumber));
+  },
   async fetchDailyReportPdf(params: ExportPdfParams): Promise<GeneratedPdfFile> {
     return requestPdfFile("/office/exports/daily-report-pdf", { projectId: params.projectId, date: params.date },
       `LH-${params.projectCode ?? "PROJ"}-${params.date.replace(/-/g, "")}.pdf`);

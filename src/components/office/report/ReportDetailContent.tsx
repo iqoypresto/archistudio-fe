@@ -15,6 +15,7 @@ import { FieldReportDetailView } from "./FieldReportDetailView";
 import { ReportDetailSkeleton } from "./ReportDetailSkeleton";
 import { ReportDetailView } from "./ReportDetailView";
 import { ReportRevisionRequestDialog } from "./ReportRevisionRequestDialog";
+import { SingleReportPdfButton } from "./SingleReportPdfButton";
 import type { ApiSurface } from "@/lib/api/api-surface";
 
 export function ReportDetailContent({
@@ -56,17 +57,23 @@ export function ReportDetailContent({
             Kembali ke Daftar
           </Link>
 
-          {canRevise && (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => setReviseOpen(true)}
-              className="h-10 gap-1.5 px-3 text-xs sm:h-9"
-            >
-              <Edit3 className="size-3.5" />
-              Revisi Laporan
-            </Button>
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            {report && (userRole === "OWNER" || userRole === "ADMIN") && (
+              <SingleReportPdfButton reportId={report.id} reportNumber={report.reportNumber} />
+            )}
+
+            {canRevise && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setReviseOpen(true)}
+                className="h-10 gap-1.5 px-3 text-xs sm:h-9"
+              >
+                <Edit3 className="size-3.5" />
+                Revisi Laporan
+              </Button>
+            )}
+          </div>
         </div>
       )}
 

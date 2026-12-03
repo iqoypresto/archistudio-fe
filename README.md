@@ -27,10 +27,12 @@ src/
 │   ├── (auth)/
 │   │   └── login/             # Halaman login nomor HP / username + password
 │   ├── (office)/              # Antarmuka Back-Office (OfficeAppShell: Sidebar + Header)
-│   │   ├── dashboard/         # Dashboard monitoring KPI, status area, & export PDF Opsi A
-│   │   ├── members/           # Manajemen anggota tim, hak akses peran, & dialog reset sandi
-│   │   ├── projects/          # Master project & detail project per area (/projects/[projectId])
-│   │   └── reports/           # Daftar laporan lengkap lintas proyek & detail view (/reports/[reportId])
+│   │   ├── office/
+│   │   │   ├── dashboard/     # Dashboard monitoring KPI, system overview, & export rekap harian proyek
+│   │   │   ├── members/       # Manajemen anggota tim, hak akses peran, & dialog reset sandi
+│   │   │   ├── projects/      # Master project & detail project per area
+│   │   │   ├── reports/       # Daftar tunggal riwayat laporan Office & detail view (+ Unduh PDF Laporan Ini)
+│   │   │   └── hr/            # Pembayaran Freelance (/freelance/payment) & Pembayaran Agent (/agent/payment)
 │   └── (field)/               # Antarmuka Lapangan (FieldAppShell: Header + Bottom Navigation)
 │       └── field/
 │           ├── tasks/         # Antrean tugas harian per area & status kunci bertahap
@@ -39,7 +41,7 @@ src/
 │           └── history/       # Riwayat laporan yang telah dikirim pengawas
 ├── components/
 │   ├── ui/                    # Primitives (button, card, dialog, table, tabs, AsyncStateView)
-│   ├── office/                # Komponen modular back-office (dashboard, member, project, report)
+│   ├── office/                # Komponen modular back-office (dashboard, member, project, report, payment, agent-payment)
 │   └── field/                 # Komponen modular lapangan (task, report form, photo queue)
 ├── hooks/                     # Custom hooks data fetching (TanStack Query) & form backup
 ├── lib/
@@ -68,13 +70,14 @@ src/
 | `npm run build` | Melakukan kompilasi produksi Next.js. |
 | `npm run start` | Menjalankan server Next.js mode produksi. |
 | `npm run typecheck` | Menjalankan validasi tipe TypeScript (`tsc --noEmit`). |
+| `npm run lint` | Menjalankan pemeriksaan ESLint Next.js & React Hooks. |
 | `npm run test` | Menjalankan seluruh test suite unit frontend bawaan Node test runner. |
 
 ---
 
 ## 🧪 Pengujian Otomatis
 
-Seluruh logika komponen kritis dilindungi oleh **8 test suites (25 test cases)**:
+Seluruh logika komponen, validasi, routing, dan klien API dilindungi oleh **20 test suites (75 test cases)**, termasuk:
 - `auth-foundation.test.mts`: Validasi skema login, siklus auth store, dan interceptor auto-refresh.
 - `user-member.test.mts`: Validasi form member dan pemanggilan API user management.
 - `project-management.test.mts`: Validasi skema tanggal project dan pemanggilan API project.
@@ -83,3 +86,4 @@ Seluruh logika komponen kritis dilindungi oleh **8 test suites (25 test cases)**
 - `daily-report-submission.test.mts`: Validasi form discriminated union kerja vs tanpa kerja dan cutoff 17:00.
 - `report-revision.test.mts`: Validasi form revisi Owner dan parser snapshot audit JSON.
 - `dashboard-and-pdf.test.mts`: Validasi form buka kunci manual dan kalkulasi persentase ketepatan waktu.
+- `paket-b-office-and-agent.test.mts`: Sinkronisasi URL Office Reports (default `pageSize=20`, abaikan `?view=archive`), export PDF 1 laporan (`GET /office/reports/:id/pdf`), validasi kontrak/cicilan/void Agent, dan endpoint klien `agentPaymentApi`.

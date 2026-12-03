@@ -28,6 +28,7 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
     {
       key: "area",
       header: "Proyek & Area",
+      cellClassName: "whitespace-normal max-w-[240px]",
       cell: (row) => (
         <div className="space-y-0.5">
           <p className="text-[13px] font-medium text-text-primary">{row.project.name}</p>
@@ -40,6 +41,7 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
     {
       key: "supervisor",
       header: "Pengawas & Tipe",
+      cellClassName: "whitespace-normal max-w-[220px]",
       cell: (row) => (
         <div className="space-y-0.5">
           <p className="text-[13px] font-medium text-text-primary">
@@ -63,10 +65,13 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
       cell: (row) => (
         <div className="space-y-1">
           <StatusIndicator tone={row.isLate ? "warning" : "success"}>
-            {row.isLate ? row.lateLabel ?? "Diunggah Terlambat" : "Tepat Waktu"}
+            {row.isLate ? row.lateLabel ?? "Terlambat" : "Tepat Waktu"}
           </StatusIndicator>
+          {row.hasOpenRevisionRequest && (
+            <StatusIndicator tone="warning">Perlu Revisi</StatusIndicator>
+          )}
           {row.isRevised && (
-            <p className="text-xs text-text-muted">Direvisi Owner</p>
+            <p className="text-xs text-text-muted">Direvisi</p>
           )}
           {showArchivedAt && row.archivedAt && (
             <p className="text-xs text-text-muted">Diarsipkan {formatIdDate(row.archivedAt)}</p>
@@ -124,10 +129,11 @@ function ReportMobileCard({
           {row.supervisor.role === "SITE_MANAGER" ? ` (${getRoleLabel(row.supervisor.role)})` : ""} ·{" "}
           {row.reportType === "WORK" ? "Ada Pekerjaan" : "Tanpa Pekerjaan"} · {row.photoCount} foto
         </p>
-        {(row.isRevised || (showArchivedAt && row.archivedAt)) && (
+        {(row.isRevised || row.hasOpenRevisionRequest || (showArchivedAt && row.archivedAt)) && (
           <p className="text-[11px] text-text-muted">
             {[
-              row.isRevised ? "Direvisi Owner" : null,
+              row.hasOpenRevisionRequest ? "Perlu Revisi" : null,
+              row.isRevised ? "Direvisi" : null,
               showArchivedAt && row.archivedAt ? `Diarsipkan ${formatIdDate(row.archivedAt)}` : null,
             ].filter(Boolean).join(" · ")}
           </p>

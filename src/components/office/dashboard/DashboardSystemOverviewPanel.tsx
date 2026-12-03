@@ -129,14 +129,14 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
             </div>
             <dl className="mt-3 divide-y divide-border/60 text-xs">
               <div className={rowClass}>
-                <dt className="text-text-secondary">Total Nominal Menunggu</dt>
+                <dt className="text-text-secondary">Total Tagihan &amp; Sisa Kontrak</dt>
                 <dd className={`shrink-0 font-semibold ${payments.totalUnpaidAmount > 0 ? "text-status-warning-fg" : "text-text-primary"}`}>
                   {formatCurrencyIdr(payments.totalUnpaidAmount)}
                 </dd>
               </div>
               <div className={rowClass}>
-                <dt className="text-text-secondary">Jumlah Tagihan Belum Lunas</dt>
-                <dd className="shrink-0 font-semibold text-text-primary">{payments.unpaidCount} tagihan</dd>
+                <dt className="text-text-secondary">Belum Lunas (Freelance &amp; Agent)</dt>
+                <dd className="shrink-0 font-semibold text-text-primary">{payments.unpaidCount} item</dd>
               </div>
               <div className={rowClass}>
                 <dt className="text-text-secondary">Melewati Jatuh Tempo</dt>
