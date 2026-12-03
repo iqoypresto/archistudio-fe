@@ -1,13 +1,17 @@
-import Link from "next/link";
-import { SiteManagerReportDetail } from "@/components/site-manager/report/SiteManagerReportDetail";
-import { buttonVariants } from "@/components/ui/button";
+import type { Metadata } from "next";
+import { OfficeSiteManagerReportDetailView } from "@/components/office/report/OfficeSiteManagerReportViews";
 
-export default async function OfficeSiteManagerReportDetailPage({ params }: { params: Promise<{ reportId: string }> }) {
+export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Detail Laporan Site Manager | ArchiStudio Office",
+};
+
+export default async function OfficeSiteManagerReportDetailPage({
+  params,
+}: {
+  params: Promise<{ reportId: string }>;
+}) {
   const { reportId } = await params;
-  return (
-    <section className="mx-auto max-w-4xl space-y-4">
-      <Link href="/office/site-manager-reports" className={buttonVariants({ variant: "outline" })}>Kembali ke daftar</Link>
-      <SiteManagerReportDetail reportId={reportId} surface="office" />
-    </section>
-  );
+  return <OfficeSiteManagerReportDetailView reportId={reportId} />;
 }
