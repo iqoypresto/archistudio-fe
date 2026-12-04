@@ -10,6 +10,7 @@ import type { PaymentProofPayload } from "@/types/api/payment.types";
 import type { ProjectFilePreviewItem } from "@/types/project-file.types";
 
 interface PaymentProofFieldProps {
+  label?: string;
   proof: PaymentProofPayload | null;
   existingContentPath?: string | null;
   isUploading: boolean;
@@ -20,6 +21,7 @@ interface PaymentProofFieldProps {
 }
 
 export function PaymentProofField({
+  label = "Bukti Pembayaran (Opsional — JPG/PNG, maks. 2 MB)",
   proof,
   existingContentPath,
   isUploading,
@@ -51,7 +53,7 @@ export function PaymentProofField({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="payment-proof-input">Bukti Pembayaran (Opsional — JPG/PNG, maks. 2 MB)</Label>
+      <Label htmlFor="payment-proof-input">{label}</Label>
 
       {proof ? (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-input p-2.5 text-xs">

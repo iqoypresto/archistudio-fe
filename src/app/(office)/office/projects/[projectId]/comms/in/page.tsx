@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { CommsContent } from "@/components/project/comms/CommsContent";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Comms In | ArchiStudio Office",
+};
 
 export default async function ProjectCommsInPage({
   params,

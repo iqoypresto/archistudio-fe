@@ -1,40 +1,63 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
+import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
-import { UnderlineTabsBar } from "@/components/ui/UnderlineTabsNav";
 import { useOfficeReportsQuery } from "@/hooks/report.hooks";
+import {
+  DEFAULT_OFFICE_REPORT_FILTERS,
+  hasActiveOfficeReportFilters,
+  parseOfficeReportSearchParams,
+  serializeOfficeReportQuery,
+} from "@/lib/routing/office-report-query";
 import { useAuthStore } from "@/stores/auth.store";
-import type { ListReportsQuery, ReportTabCounts } from "@/types/api/report.types";
-import { ArchivedReportList } from "./ArchivedReportList";
+import type { ListReportsQuery } from "@/types/api/report.types";
 import { OfficeReportFilters } from "./OfficeReportFilters";
 import { OfficeReportTable } from "./OfficeReportTable";
 import { ReportPdfExportControl } from "./ReportPdfExportControl";
 
-const INITIAL_FILTERS: ListReportsQuery = {
-  page: 1,
-  pageSize: 10,
-  archiveState: "active",
-  sortBy: "reportDate",
-  sortOrder: "desc",
-};
-
-export function OfficeReportListContent({ view = "reports" }: { view?: "reports" | "archive" }) {
+export function OfficeReportListContent() {
   const role = useAuthStore((state) => state.user?.role);
-  const canArchive = role === "OWNER" || role === "ADMIN";
-  const showArchive = canArchive && view === "archive";
-  const [filters, setFilters] = useState<ListReportsQuery>(INITIAL_FILTERS);
-  const [archiveTabCounts, setArchiveTabCounts] = useState<ReportTabCounts>();
-  const reportsQuery = useOfficeReportsQuery(filters, !showArchive, { keepPreviousData: true });
-  const tabCounts = showArchive
-    ? (archiveTabCounts ?? reportsQuery.data?.tabCounts)
-    : (reportsQuery.data?.tabCounts ?? archiveTabCounts);
+  const canExport = role === "OWNER" || role === "ADMIN";
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
 
-  const handleFilterPatch = useCallback((patch: Partial<ListReportsQuery>) => {
-    setFilters((prev) => ({ ...prev, ...patch, page: 1 }));
-  }, []);
+  const filters = useMemo(
+    () => parseOfficeReportSearchParams(new URLSearchParams(searchParams.toString())),
+    [searchParams],
+  );
+  const hasFilters = hasActiveOfficeReportFilters(filters);
+
+  useEffect(() => {
+    if (!searchParams.has("view") && !searchParams.has("archiveState")) return;
+    const clean = serializeOfficeReportQuery(filters);
+    router.replace(clean ? `${pathname}?${clean}` : pathname, { scroll: false });
+  }, [filters, pathname, router, searchParams]);
+
+  const updateUrl = useCallback(
+    (next: ListReportsQuery) => {
+      const qs = serializeOfficeReportQuery(next);
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [pathname, router],
+  );
+
+  const handleFilterPatch = useCallback(
+    (patch: Partial<ListReportsQuery>) => {
+      updateUrl({ ...filters, ...patch, page: 1 });
+    },
+    [filters, updateUrl],
+  );
+
+  const handleReset = useCallback(() => {
+    updateUrl(DEFAULT_OFFICE_REPORT_FILTERS);
+  }, [updateUrl]);
+
+  const reportsQuery = useOfficeReportsQuery(filters, true, { keepPreviousData: true });
 
   return (
     <div className="space-y-5">
@@ -43,75 +66,53 @@ export function OfficeReportListContent({ view = "reports" }: { view?: "reports"
         titleSuffix={
           <PageInfoDialog
             title="Tentang Laporan Harian"
-            description="Daftar laporan harian lapangan seluruh proyek beserta dokumentasi foto dan riwayat revisi."
+            description="Satu daftar historis seluruh laporan harian lapangan beserta dokumentasi foto, status keterlambatan, dan riwayat revisi."
           />
         }
-        action={canArchive ? <ReportPdfExportControl /> : undefined}
+        action={canExport ? <ReportPdfExportControl /> : undefined}
       />
 
       <section className="overflow-hidden rounded-xl border border-border bg-surface">
-        {canArchive && (
-          <UnderlineTabsBar
-            ariaLabel="Tampilan laporan"
-            activeValue={showArchive ? "archive" : "reports"}
-            items={[
-              {
-                value: "reports",
-                label: "Laporan Aktif",
-                href: "/office/reports",
-                count: tabCounts?.active,
-              },
-              {
-                value: "archive",
-                label: "Arsip Harian",
-                href: "/office/reports?view=archive",
-                count: tabCounts?.archived,
-              },
-            ]}
-            hideRightSlotOnMobile
-            rightSlot={
-              showArchive
-                ? "Laporan terkirim yang telah melewati tanggal laporan"
-                : "Laporan terkirim otomatis masuk arsip setelah tanggal laporan lewat"
-            }
+        <div className="p-4 sm:px-5">
+          <OfficeReportFilters
+            filters={filters}
+            onChange={handleFilterPatch}
+            onReset={handleReset}
           />
-        )}
+        </div>
 
-        {showArchive ? (
-          <ArchivedReportList onTabCounts={setArchiveTabCounts} />
-        ) : (
-          <div>
-            <div className="p-4 sm:px-5">
-              <OfficeReportFilters
-                filters={filters}
-                onChange={handleFilterPatch}
-                onReset={() => setFilters(INITIAL_FILTERS)}
-              />
-            </div>
-
-            <AsyncStateView
-              isLoading={reportsQuery.isLoading}
-              isError={reportsQuery.isError}
-              error={reportsQuery.error}
-              data={reportsQuery.data}
-              isEmpty={(res) => res.data.length === 0}
-              onRetry={() => reportsQuery.refetch()}
-              emptyTitle="Belum ada laporan sesuai filter"
-              emptyDescription="Coba ubah proyek, rentang tanggal, atau kriteria pencarian laporan."
-            >
-              {(res) => (
-                <OfficeReportTable
-                  data={res.data}
-                  meta={res.meta}
-                  bare
-                  onPageChange={(page) => setFilters((prev) => ({ ...prev, page }))}
-                  onPageSizeChange={(pageSize) => setFilters((prev) => ({ ...prev, pageSize, page: 1 }))}
-                  isUpdating={reportsQuery.isPlaceholderData}
-                />
-              )}
-            </AsyncStateView>
-          </div>
-        )}
+        <AsyncStateView
+          isLoading={reportsQuery.isLoading}
+          isError={reportsQuery.isError}
+          error={reportsQuery.error}
+          data={reportsQuery.data}
+          isEmpty={(res) => res.data.length === 0}
+          onRetry={() => reportsQuery.refetch()}
+          emptyTitle={hasFilters ? "Tidak ada laporan yang cocok dengan filter" : "Belum ada laporan harian"}
+          emptyDescription={
+            hasFilters
+              ? "Coba ubah proyek, area, rentang tanggal, tipe, atau kata kunci pencarian."
+              : "Laporan harian yang dikirim Supervisor dari lapangan akan muncul di sini."
+          }
+          emptyAction={
+            hasFilters ? (
+              <Button type="button" variant="outline" size="sm" onClick={handleReset}>
+                Reset Filter
+              </Button>
+            ) : undefined
+          }
+        >
+          {(res) => (
+            <OfficeReportTable
+              data={res.data}
+              meta={res.meta}
+              bare
+              onPageChange={(page) => updateUrl({ ...filters, page })}
+              onPageSizeChange={(pageSize) => updateUrl({ ...filters, pageSize, page: 1 })}
+              isUpdating={reportsQuery.isPlaceholderData}
+            />
+          )}
+        </AsyncStateView>
       </section>
     </div>
   );

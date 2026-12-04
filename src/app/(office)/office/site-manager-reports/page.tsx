@@ -1,13 +1,12 @@
-import { SiteManagerReportHistory } from "@/components/site-manager/report/SiteManagerReportHistory";
+import type { Metadata } from "next";
+import { OfficeSiteManagerReportListView } from "@/components/office/report/OfficeSiteManagerReportViews";
+
+export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Laporan Site Manager | ArchiStudio Office",
+};
 
 export default function OfficeSiteManagerReportsPage() {
-  return (
-    <section className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-semibold">Laporan Site Manager</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Laporan rutin dan mendesak dari seluruh area.</p>
-      </header>
-      <SiteManagerReportHistory surface="office" />
-    </section>
-  );
+  return <OfficeSiteManagerReportListView />;
 }

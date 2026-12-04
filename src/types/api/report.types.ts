@@ -42,6 +42,7 @@ export interface DailyReportListItem {
   isLate: boolean;
   lateLabel: string | null;
   isRevised: boolean;
+  hasOpenRevisionRequest?: boolean;
   submittedAt: string | null;
   signedByName: string | null;
   signedByTitle: string | null;

@@ -1,6 +1,11 @@
+import type { Metadata } from "next";
 import { DrawingGalleryContent } from "@/components/project/drawing/DrawingGalleryContent";
 
 export const instant = false;
+
+export const metadata: Metadata = {
+  title: "Drawing Proyek | ArchiStudio Office",
+};
 
 export default async function DrawingsPage({
   params,

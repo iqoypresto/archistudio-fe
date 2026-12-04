@@ -1,0 +1,80 @@
+"use client";
+
+import { Ban, Eye } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { StatusIndicator } from "@/components/ui/StatusIndicator";
+import { formatIdDate } from "@/lib/utils/office-format";
+import { openProjectFile } from "@/lib/utils/project-file";
+import { formatRupiahBigInt } from "@/lib/validation/agent-payment.validation";
+import type { AgentPaymentItem } from "@/types/api/agent-payment.types";
+import type { ProjectFilePreviewItem } from "@/types/project-file.types";
+
+interface AgentInstallmentRowProps {
+  payment: AgentPaymentItem;
+  onPreviewFile: (file: ProjectFilePreviewItem) => void;
+  onVoidPayment: (payment: AgentPaymentItem) => void;
+}
+
+export function AgentInstallmentRow({
+  payment,
+  onPreviewFile,
+  onVoidPayment,
+}: AgentInstallmentRowProps) {
+  const isVoided = payment.status === "VOIDED";
+
+  return (
+    <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div className="min-w-0 space-y-1">
+        <div className="flex flex-wrap items-center gap-2">
+          <p className={`text-sm font-semibold ${isVoided ? "text-text-muted line-through" : "text-text-primary"}`}>
+            {formatRupiahBigInt(payment.amount)}
+          </p>
+          <StatusIndicator tone={isVoided ? "muted" : "success"}>
+            {isVoided ? "Dibatalkan (Void)" : "Tercatat"}
+          </StatusIndicator>
+        </div>
+        <p className="text-xs text-text-muted">Tanggal bayar: {formatIdDate(payment.paidAt)}</p>
+        {payment.note && <p className="text-xs text-text-secondary">{payment.note}</p>}
+        {isVoided && payment.voidReason && (
+          <p className="text-xs text-status-danger-fg">Alasan void: {payment.voidReason}</p>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-9 gap-1.5 text-xs"
+          onClick={() =>
+            openProjectFile(
+              {
+                id: payment.proofStoredFileId,
+                fileName: payment.proofFileName ?? "bukti-transfer.jpg",
+                mimeType: payment.proofMimeType ?? "image/jpeg",
+                sizeBytes: payment.proofSizeBytes ?? 0,
+                uploadedAt: null,
+                contentPath: payment.proofContentPath,
+              },
+              onPreviewFile,
+            )
+          }
+        >
+          <Eye className="size-3.5" /> Lihat Bukti
+        </Button>
+
+        {!isVoided && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => onVoidPayment(payment)}
+            className="h-9 gap-1.5 border-status-danger-fg/30 text-xs text-status-danger-fg hover:bg-status-danger-bg"
+          >
+            <Ban className="size-3.5" /> Void
+          </Button>
+        )}
+      </div>
+    </li>
+  );
+}

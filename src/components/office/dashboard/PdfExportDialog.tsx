@@ -89,9 +89,9 @@ export function PdfExportDialog({
         <DialogContent className="sm:max-w-md">
           <form onSubmit={handlePreview} className="space-y-4">
             <DialogHeader>
-              <DialogTitle>Export PDF Laporan Harian</DialogTitle>
+              <DialogTitle>Export Rekap Harian Proyek</DialogTitle>
               <DialogDescription className="text-xs">
-                Lihat pratinjau rekap laporan harian beserta foto 2 kolom dan paraf pengirim sebelum mengunduh.
+                Menggabungkan seluruh area wajib lapor dalam satu proyek &amp; tanggal beserta foto 2 kolom dan paraf. Untuk mengunduh 1 area saja, buka halaman Detail Laporan terkait.
               </DialogDescription>
             </DialogHeader>
 

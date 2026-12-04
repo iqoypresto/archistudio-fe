@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
   dashboardApi,
@@ -82,5 +82,12 @@ export function useExportDailyReportPdfMutation() {
       const message = err instanceof Error ? err.message : "Gagal mengunduh PDF laporan.";
       toast.error(message);
     },
+  });
+}
+
+export function useFetchSingleReportPdfMutation() {
+  return useMutation({
+    mutationFn: (params: { reportId: string; reportNumber: string }) =>
+      pdfExportApi.fetchSingleReportPdf(params.reportId, params.reportNumber),
   });
 }
