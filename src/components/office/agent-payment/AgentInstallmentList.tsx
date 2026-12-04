@@ -1,11 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ArrowLeft, Pencil, Phone, Plus } from "lucide-react";
 import { ProjectFilePreviewDialog } from "@/components/field/project/ProjectFilePreviewDialog";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { ServerDataTable } from "@/components/ui/ServerDataTable";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import {
   formatRupiahBigInt,
@@ -15,7 +16,7 @@ import {
 import type { PaginationMeta } from "@/types/api";
 import type { AgentListItem, AgentPaymentItem } from "@/types/api/agent-payment.types";
 import type { ProjectFilePreviewItem } from "@/types/project-file.types";
-import { AgentInstallmentRow } from "./AgentInstallmentRow";
+import { AgentInstallmentRow, buildAgentInstallmentColumns } from "./AgentInstallmentRow";
 
 const VOID_FILTER_OPTIONS = [
   { value: "ACTIVE_ONLY", label: "Transaksi Aktif" },
@@ -56,6 +57,10 @@ export function AgentInstallmentList({
   onVoidPayment,
 }: AgentInstallmentListProps) {
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
+  const columns = useMemo(
+    () => buildAgentInstallmentColumns({ onPreviewFile: setPreviewFile, onVoidPayment }),
+    [onVoidPayment],
+  );
 
   if (!agent) {
     return (
@@ -144,30 +149,22 @@ export function AgentInstallmentList({
         emptyDescription="Catat cicilan atau pelunasan pertama beserta bukti transfernya."
       >
         {(list) => (
-          <>
-            <ul className="divide-y divide-border/70">
-              {list.map((payment) => (
-                <AgentInstallmentRow
-                  key={payment.id}
-                  payment={payment}
-                  onPreviewFile={setPreviewFile}
-                  onVoidPayment={onVoidPayment}
-                />
-              ))}
-            </ul>
-
-            {meta && meta.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs sm:px-5">
-                <Button type="button" variant="outline" size="sm" disabled={!meta.hasPreviousPage} onClick={() => onPageChange(meta.page - 1)}>
-                  Sebelumnya
-                </Button>
-                <span className="text-text-muted">Hal {meta.page} / {meta.totalPages}</span>
-                <Button type="button" variant="outline" size="sm" disabled={!meta.hasNextPage} onClick={() => onPageChange(meta.page + 1)}>
-                  Berikutnya
-                </Button>
-              </div>
+          <ServerDataTable
+            columns={columns}
+            data={list}
+            getRowKey={(row) => row.id}
+            getRowClassName={(row) => (row.status === "VOIDED" ? "opacity-65" : undefined)}
+            renderMobileCard={(payment) => (
+              <AgentInstallmentRow
+                payment={payment}
+                onPreviewFile={setPreviewFile}
+                onVoidPayment={onVoidPayment}
+              />
             )}
-          </>
+            meta={meta}
+            bare
+            onPageChange={onPageChange}
+          />
         )}
       </AsyncStateView>
 

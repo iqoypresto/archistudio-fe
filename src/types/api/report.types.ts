@@ -5,6 +5,7 @@ import type { ProjectStatus } from "./project.types";
 export type ReportType = "WORK" | "NO_WORK";
 export type ReportStatus = "SUBMITTED";
 export type WeatherType = "CERAH" | "BERAWAN" | "HUJAN";
+export type OfficeReportStatusFilter = "ALL" | "REVISION_REQUESTED" | "LATE" | "ON_TIME";
 
 export interface ReportPhotoInput {
   storedFileId: string;
@@ -87,6 +88,7 @@ export interface ListReportsQuery {
   dateFrom?: string;
   dateTo?: string;
   reportType?: ReportType;
+  statusFilter?: OfficeReportStatusFilter;
   isLate?: boolean;
   sortBy?: "reportDate" | "createdAt" | "submittedAt";
   sortOrder?: "asc" | "desc";

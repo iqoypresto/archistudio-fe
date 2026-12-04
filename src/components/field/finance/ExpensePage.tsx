@@ -4,12 +4,12 @@ import { useMemo, useState, type FormEvent } from "react";
 import { FileDown, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { ProjectFilePreviewDialog } from "@/components/field/project/ProjectFilePreviewDialog";
+import { OfficeFinanceContent } from "@/components/office/finance/OfficeFinanceContent";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
 import { useCreateExpenseMutation, useExpenseListQuery, useExpenseSummaryQuery, useReviseExpenseMutation } from "@/hooks/expense.hooks";
 import { useFieldBootstrapQuery } from "@/hooks/field-bootstrap.hooks";
-import { useProjectsQuery } from "@/hooks/project.hooks";
 import type { ApiSurface } from "@/lib/api/api-surface";
 import { expenseApi } from "@/lib/api/expense.api";
 import { uploadApi } from "@/lib/api/upload.api";
@@ -34,17 +34,19 @@ function shiftDays(dateValue: string, days: number): string {
 }
 
 export function ExpensePage({ readOnly = false, surface = "field" }: { readOnly?: boolean; surface?: ApiSurface }) {
-  const bootstrap = useFieldBootstrapQuery(surface === "field");
-  const officeProjects = useProjectsQuery({ status: "BERJALAN", page: 1, pageSize: 100 }, { enabled: surface === "office", surface });
+  if (surface === "office") return <OfficeFinanceContent />;
+  return <FieldExpensePage readOnly={readOnly} surface={surface} />;
+}
+
+function FieldExpensePage({ readOnly, surface }: { readOnly: boolean; surface: ApiSurface }) {
+  const bootstrap = useFieldBootstrapQuery(true);
   const areas = useMemo(
     () => bootstrap.data?.areas.filter((item) => item.area.project.status === "BERJALAN") ?? [],
     [bootstrap.data?.areas],
   );
   const projects = useMemo<Array<{ id: string; name: string }>>(
-    () => (surface === "office"
-      ? officeProjects.data?.data ?? []
-      : [...new Map(areas.map((item) => [item.area.project.id, item.area.project])).values()]),
-    [areas, officeProjects.data?.data, surface],
+    () => [...new Map(areas.map((item) => [item.area.project.id, item.area.project])).values()],
+    [areas],
   );
 
   const [projectId, setProjectId] = useState("");

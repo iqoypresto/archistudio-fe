@@ -20,6 +20,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import type { DrawingItem } from "@/types/api/drawing.types";
 import { ConfirmArchiveDrawingDialog } from "./ConfirmArchiveDrawingDialog";
 import { DrawingPreviewModal } from "./DrawingPreviewModal";
+import { OfficeDrawingGalleryContent } from "./OfficeDrawingGalleryContent";
 
 type DrawingViewMode = "ACTIVE" | "ARCHIVED";
 
@@ -29,6 +30,11 @@ const DRAWING_VIEW_OPTIONS = [
 ] as const;
 
 export function DrawingGalleryContent({ projectId, surface = "office" }: { projectId: string; surface?: ApiSurface }) {
+  if (surface === "office") return <OfficeDrawingGalleryContent projectId={projectId} />;
+  return <FieldDrawingGalleryContent projectId={projectId} surface={surface} />;
+}
+
+function FieldDrawingGalleryContent({ projectId, surface }: { projectId: string; surface: ApiSurface }) {
   const role = useAuthStore((state) => state.user?.role);
   const isOwnerOffice = role === "OWNER" && surface === "office";
   const [viewMode, setViewMode] = useState<DrawingViewMode>("ACTIVE");

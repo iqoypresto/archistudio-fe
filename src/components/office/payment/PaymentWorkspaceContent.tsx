@@ -13,7 +13,8 @@ import { useDebouncedValue } from "@/hooks/use-debounced-value.hooks";
 import { cn } from "@/lib/utils";
 import { canAccessPayments, getPayeeTypeLabel } from "@/lib/validation/payment.validation";
 import { useAuthStore } from "@/stores/auth.store";
-import type { PayeeType, PaymentRecordItem, PaymentStatus } from "@/types/api/payment.types";
+import type { PayeeType, PaymentRecordItem } from "@/types/api/payment.types";
+import { filterAndSortPeople, type PayeeStatusFilter, type RecordStatusFilter } from "./payment-priority.utils";
 import { PaymentPayeeFormModal } from "./PaymentPayeeFormModal";
 import { PaymentPayeeList } from "./PaymentPayeeList";
 import { PaymentRecordFormModal } from "./PaymentRecordFormModal";
@@ -27,9 +28,10 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search);
+  const [payeeStatusFilter, setPayeeStatusFilter] = useState<PayeeStatusFilter>("ALL");
   const [selectedPersonId, setSelectedPersonId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "detail">("list");
-  const [statusFilter, setStatusFilter] = useState<PaymentStatus | "">("");
+  const [statusFilter, setStatusFilter] = useState<RecordStatusFilter>("ALL");
   const [isPayeeModalOpen, setIsPayeeModalOpen] = useState(false);
   const [isRecordModalOpen, setIsRecordModalOpen] = useState(false);
   const [recordToEdit, setRecordToEdit] = useState<PaymentRecordItem | null>(null);
@@ -41,31 +43,38 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
   );
 
   const allPeople = useMemo(() => allPeopleQuery.data ?? [], [allPeopleQuery.data]);
-  const people = useMemo(() => peopleQuery.data ?? [], [peopleQuery.data]);
+  const visiblePeople = useMemo(
+    () => (peopleQuery.data ? filterAndSortPeople(peopleQuery.data, payeeStatusFilter) : undefined),
+    [peopleQuery.data, payeeStatusFilter],
+  );
   const selectedPayee = useMemo(
-    () => people.find((item) => item.id === selectedPersonId) ?? people[0] ?? null,
-    [people, selectedPersonId],
+    () => visiblePeople?.find((item) => item.id === selectedPersonId) ?? visiblePeople?.[0] ?? null,
+    [visiblePeople, selectedPersonId],
   );
   const activePersonId = selectedPayee?.id ?? null;
 
   const globalTotals = useMemo(
-    () =>
-      allPeople.reduce(
-        (acc, person) => ({
-          totalPaid: acc.totalPaid + person.summary.totalPaid,
-          totalUnpaid: acc.totalUnpaid + person.summary.totalUnpaid,
-          paidCount: acc.paidCount + person.summary.paidCount,
-          unpaidCount: acc.unpaidCount + person.summary.unpaidCount,
-          overdueUnpaidCount: acc.overdueUnpaidCount + (person.summary.overdueUnpaidCount ?? 0),
-        }),
-        { totalPaid: 0, totalUnpaid: 0, paidCount: 0, unpaidCount: 0, overdueUnpaidCount: 0 },
-      ),
+    () => allPeople.reduce(
+      (acc, person) => ({
+        totalPaid: acc.totalPaid + person.summary.totalPaid,
+        totalUnpaid: acc.totalUnpaid + person.summary.totalUnpaid,
+        paidCount: acc.paidCount + person.summary.paidCount,
+        unpaidCount: acc.unpaidCount + person.summary.unpaidCount,
+        overdueUnpaidCount: acc.overdueUnpaidCount + (person.summary.overdueUnpaidCount ?? 0),
+      }),
+      { totalPaid: 0, totalUnpaid: 0, paidCount: 0, unpaidCount: 0, overdueUnpaidCount: 0 },
+    ),
     [allPeople],
   );
 
+  const recordStatusQuery = statusFilter === "PAID"
+    ? { status: "PAID" as const }
+    : statusFilter === "UNPAID" || statusFilter === "OVERDUE"
+      ? { status: "UNPAID" as const }
+      : undefined;
   const recordsQuery = usePayeeRecordsQuery(
     activePersonId,
-    statusFilter ? { status: statusFilter } : undefined,
+    recordStatusQuery,
     { enabled: allowed && Boolean(activePersonId) },
   );
 
@@ -102,8 +111,7 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
         }
         action={
           <Button type="button" onClick={() => setIsPayeeModalOpen(true)} className="h-11 w-full gap-1.5 text-xs sm:h-9 sm:w-auto">
-            <Plus className="size-3.5" />
-            Tambah {label}
+            <Plus className="size-3.5" /> Tambah {label}
           </Button>
         }
       />
@@ -122,8 +130,11 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
         <PaymentPayeeList
           label={label}
           search={search}
+          statusFilter={payeeStatusFilter}
           onSearchChange={setSearch}
-          people={peopleQuery.data}
+          onStatusFilterChange={setPayeeStatusFilter}
+          onResetFilters={() => { setSearch(""); setPayeeStatusFilter("ALL"); }}
+          people={visiblePeople}
           activePersonId={activePersonId}
           isLoading={peopleQuery.isLoading}
           isError={peopleQuery.isError}
@@ -131,11 +142,9 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
           onRetry={() => peopleQuery.refetch()}
           onSelectPerson={(id) => {
             setSelectedPersonId(id);
-            setStatusFilter("");
+            setStatusFilter("ALL");
             setMobileView("detail");
-            if (typeof window !== "undefined" && window.innerWidth < 1024) {
-              window.scrollTo({ top: 0, behavior: "smooth" });
-            }
+            if (typeof window !== "undefined" && window.innerWidth < 1024) window.scrollTo({ top: 0, behavior: "smooth" });
           }}
           onAddPerson={() => setIsPayeeModalOpen(true)}
           className={showMobileDetail ? "hidden lg:block" : undefined}
@@ -153,14 +162,8 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
             onStatusFilterChange={setStatusFilter}
             onRetry={() => recordsQuery.refetch()}
             onBackToList={() => setMobileView("list")}
-            onAddRecord={() => {
-              setRecordToEdit(null);
-              setIsRecordModalOpen(true);
-            }}
-            onEditRecord={(record) => {
-              setRecordToEdit(record);
-              setIsRecordModalOpen(true);
-            }}
+            onAddRecord={() => { setRecordToEdit(null); setIsRecordModalOpen(true); }}
+            onEditRecord={(record) => { setRecordToEdit(record); setIsRecordModalOpen(true); }}
           />
         </section>
       </div>
@@ -177,10 +180,7 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
         <PaymentRecordFormModal
           key={`${selectedPayee.id}-${recordToEdit?.id ?? "new"}`}
           isOpen={isRecordModalOpen}
-          onClose={() => {
-            setIsRecordModalOpen(false);
-            setRecordToEdit(null);
-          }}
+          onClose={() => { setIsRecordModalOpen(false); setRecordToEdit(null); }}
           payeeId={selectedPayee.id}
           payeeName={selectedPayee.name}
           recordToEdit={recordToEdit}

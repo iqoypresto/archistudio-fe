@@ -2,26 +2,31 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Plus } from "lucide-react";
-import { AsyncStateView } from "@/components/ui/AsyncStateView";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import {
-  useAssignSupervisorMutation, useAssignSiteManagerMutation, useCreateAreaMutation, useProjectAreasQuery, useUpdateAreaMutation,
+  useAssignSiteManagerMutation,
+  useAssignSupervisorMutation,
+  useCreateAreaMutation,
+  useProjectAreasQuery,
+  useUpdateAreaMutation,
 } from "@/hooks/area.hooks";
 import {
-  useArchiveProjectMutation, useCompleteProjectMutation, useProjectDetailQuery,
-  useRestoreProjectMutation, useUpdateProjectMutation,
+  useArchiveProjectMutation,
+  useCompleteProjectMutation,
+  useProjectDetailQuery,
+  useRestoreProjectMutation,
+  useUpdateProjectMutation,
 } from "@/hooks/project.hooks";
 import { resolveAreaPermissions } from "@/lib/validation/area-access";
 import { resolveProjectArchiveActions } from "@/lib/validation/project.validation";
 import { useAuthStore } from "@/stores/auth.store";
 import type { AreaListItem } from "@/types/api/area.types";
-import { AreaCard } from "./AreaCard";
 import { AreaFormModal } from "./AreaFormModal";
-import { AssignSupervisorModal } from "./AssignSupervisorModal";
 import { AssignSiteManagerModal } from "./AssignSiteManagerModal";
+import { AssignSupervisorModal } from "./AssignSupervisorModal";
 import { AssignmentHistoryDrawer } from "./AssignmentHistoryDrawer";
+import { ProjectAreasSection } from "./ProjectAreasSection";
 import { ProjectDetailHeader } from "./ProjectDetailHeader";
 import { ProjectFormModal } from "./ProjectFormModal";
 import { ProjectLifecycleDialogs } from "./ProjectLifecycleDialogs";
@@ -83,79 +88,53 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
         onRestoreProject={() => setLifecycleModal("restore")}
       />
 
-      <section className="rounded-xl border border-border bg-surface">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold text-text-primary">Daftar Area &amp; Pengawas Lapangan</h2>
-            <span className="text-xs text-text-muted tabular-nums">({areasQuery.data?.length ?? 0})</span>
-          </div>
-          {canEditArea && (
-            <Button
-              type="button"
-              size="sm"
-              onClick={() => { setAreaToEdit(null); setIsAreaModalOpen(true); }}
-              className="h-8 gap-1.5 px-3 text-xs"
-            >
-              <Plus className="size-3.5" /> Tambah Area
-            </Button>
-          )}
-        </div>
-
-        <div className="p-5">
-          <AsyncStateView
-            isLoading={areasQuery.isLoading}
-            isError={areasQuery.isError}
-            error={areasQuery.error}
-            data={areasQuery.data}
-            isEmpty={(areas) => areas.length === 0}
-            onRetry={() => areasQuery.refetch()}
-            emptyTitle="Project belum memiliki area"
-            emptyDescription={
-              canEditArea
-                ? "Tambahkan area pertama dan tetapkan supervisor aktif untuk memulai pelaporan harian."
-                : "Belum ada area aktif yang tersedia untuk ditampilkan."
-            }
-          >
-            {(areas) => (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {areas.map((area) => (
-                  <AreaCard
-                    key={area.id}
-                    area={area}
-                    canEditArea={canEditArea}
-                    canViewHistory={canViewHistory}
-                    onEdit={(item) => { setAreaToEdit(item); setIsAreaModalOpen(true); }}
-                    onAssignSupervisor={setAreaToAssign}
-                    onAssignSiteManager={setAreaToAssignManager}
-                    onViewHistory={setAreaForHistory}
-                  />
-                ))}
-              </div>
-            )}
-          </AsyncStateView>
-        </div>
-      </section>
+      <ProjectAreasSection
+        areas={areasQuery.data}
+        isLoading={areasQuery.isLoading}
+        isError={areasQuery.isError}
+        error={areasQuery.error}
+        canEditArea={canEditArea}
+        canViewHistory={canViewHistory}
+        onRetry={() => areasQuery.refetch()}
+        onAddArea={() => { setAreaToEdit(null); setIsAreaModalOpen(true); }}
+        onEditArea={(item) => { setAreaToEdit(item); setIsAreaModalOpen(true); }}
+        onAssignSupervisor={setAreaToAssign}
+        onAssignSiteManager={setAreaToAssignManager}
+        onViewHistory={setAreaForHistory}
+      />
 
       {canEditArea && project && (
         <>
           <ProjectFormModal
-            isOpen={isProjectModalOpen} onClose={() => setIsProjectModalOpen(false)}
-            projectToEdit={project} onSubmitCreate={() => undefined}
+            isOpen={isProjectModalOpen}
+            onClose={() => setIsProjectModalOpen(false)}
+            projectToEdit={project}
+            onSubmitCreate={() => undefined}
             onSubmitUpdate={(id, data) => updateProject.mutate({ id, payload: data })}
             isSubmitting={updateProject.isPending}
           />
           <AreaFormModal
-            isOpen={isAreaModalOpen} onClose={() => { setIsAreaModalOpen(false); setAreaToEdit(null); }}
-            areaToEdit={areaToEdit} onSubmitCreate={createArea.mutate}
+            isOpen={isAreaModalOpen}
+            onClose={() => { setIsAreaModalOpen(false); setAreaToEdit(null); }}
+            areaToEdit={areaToEdit}
+            onSubmitCreate={createArea.mutate}
             onSubmitUpdate={(id, data) => updateArea.mutate({ areaId: id, payload: data })}
             isSubmitting={createArea.isPending || updateArea.isPending}
           />
           <AssignSupervisorModal
-            isOpen={Boolean(areaToAssign)} onClose={() => setAreaToAssign(null)}
-            targetArea={areaToAssign} onSubmit={(id, data) => assignSupervisor.mutate({ areaId: id, payload: data })}
+            isOpen={Boolean(areaToAssign)}
+            onClose={() => setAreaToAssign(null)}
+            targetArea={areaToAssign}
+            onSubmit={(id, data) => assignSupervisor.mutate({ areaId: id, payload: data })}
             isSubmitting={assignSupervisor.isPending}
           />
-          <AssignSiteManagerModal isOpen={Boolean(areaToAssignManager)} onClose={() => setAreaToAssignManager(null)} area={areaToAssignManager} onSubmit={(id, payload) => assignSiteManager.mutate({ areaId: id, payload })} isSubmitting={assignSiteManager.isPending} />
+          <AssignSiteManagerModal
+            isOpen={Boolean(areaToAssignManager)}
+            onClose={() => setAreaToAssignManager(null)}
+            area={areaToAssignManager}
+            onSubmit={(id, payload) => assignSiteManager.mutate({ areaId: id, payload })}
+            isSubmitting={assignSiteManager.isPending}
+          />
         </>
       )}
 

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from "react";
 import { Lock, Pencil, Plus, Trash2 } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button } from "@/components/ui/button";
+import { ServerPagination } from "@/components/ui/ServerPagination";
 import { Textarea } from "@/components/ui/textarea";
 import { useAgentNoteMutations, useAgentNotesQuery } from "@/hooks/agent-payment.hooks";
 import { formatIdDate } from "@/lib/utils/office-format";
@@ -147,14 +148,8 @@ export function AgentOwnerNotesPanel({ agentId }: AgentOwnerNotesPanelProps) {
               ))}
 
               {res.meta.totalPages > 1 && (
-                <div className="flex items-center justify-between pt-1 text-xs">
-                  <Button type="button" variant="outline" size="sm" disabled={!res.meta.hasPreviousPage} onClick={() => setPage((p) => p - 1)}>
-                    Sebelumnya
-                  </Button>
-                  <span className="text-text-muted">Hal {res.meta.page} / {res.meta.totalPages}</span>
-                  <Button type="button" variant="outline" size="sm" disabled={!res.meta.hasNextPage} onClick={() => setPage((p) => p + 1)}>
-                    Berikutnya
-                  </Button>
+                <div className="border-t border-border/60 pt-2">
+                  <ServerPagination meta={res.meta} onPageChange={setPage} />
                 </div>
               )}
             </div>

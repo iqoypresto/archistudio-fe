@@ -63,18 +63,18 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
       key: "status",
       header: "Status",
       cell: (row) => (
-        <div className="space-y-1">
+        <div className="flex flex-col items-start gap-1">
+          {row.hasOpenRevisionRequest && (
+            <StatusIndicator tone="danger">Perlu Revisi</StatusIndicator>
+          )}
           <StatusIndicator tone={row.isLate ? "warning" : "success"}>
             {row.isLate ? row.lateLabel ?? "Terlambat" : "Tepat Waktu"}
           </StatusIndicator>
-          {row.hasOpenRevisionRequest && (
-            <StatusIndicator tone="warning">Perlu Revisi</StatusIndicator>
-          )}
           {row.isRevised && (
-            <p className="text-xs text-text-muted">Direvisi</p>
+            <p className="pl-3.5 text-xs text-text-muted">Direvisi</p>
           )}
           {showArchivedAt && row.archivedAt && (
-            <p className="text-xs text-text-muted">Diarsipkan {formatIdDate(row.archivedAt)}</p>
+            <p className="pl-3.5 text-xs text-text-muted">Diarsipkan {formatIdDate(row.archivedAt)}</p>
           )}
         </div>
       ),
@@ -115,9 +115,14 @@ function ReportMobileCard({
             {sentTime ? ` · ${sentTime}` : ""}
           </p>
         </div>
-        <StatusIndicator tone={row.isLate ? "warning" : "success"} className="shrink-0 text-xs">
-          {row.isLate ? row.lateLabel ?? "Terlambat" : "Tepat Waktu"}
-        </StatusIndicator>
+        <div className="flex shrink-0 flex-col items-end gap-1">
+          {row.hasOpenRevisionRequest && (
+            <StatusIndicator tone="danger" className="text-xs">Perlu Revisi</StatusIndicator>
+          )}
+          <StatusIndicator tone={row.isLate ? "warning" : "success"} className="text-xs">
+            {row.isLate ? row.lateLabel ?? "Terlambat" : "Tepat Waktu"}
+          </StatusIndicator>
+        </div>
       </div>
 
       <div className="space-y-0.5 text-xs">
@@ -129,10 +134,9 @@ function ReportMobileCard({
           {row.supervisor.role === "SITE_MANAGER" ? ` (${getRoleLabel(row.supervisor.role)})` : ""} ·{" "}
           {row.reportType === "WORK" ? "Ada Pekerjaan" : "Tanpa Pekerjaan"} · {row.photoCount} foto
         </p>
-        {(row.isRevised || row.hasOpenRevisionRequest || (showArchivedAt && row.archivedAt)) && (
+        {(row.isRevised || (showArchivedAt && row.archivedAt)) && (
           <p className="text-[11px] text-text-muted">
             {[
-              row.hasOpenRevisionRequest ? "Perlu Revisi" : null,
               row.isRevised ? "Direvisi" : null,
               showArchivedAt && row.archivedAt ? `Diarsipkan ${formatIdDate(row.archivedAt)}` : null,
             ].filter(Boolean).join(" · ")}

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { Archive, ArrowRight, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ServerDataTable, type DataColumn } from "@/components/ui/ServerDataTable";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
@@ -58,14 +58,11 @@ export function ProjectTable({
     },
     {
       key: "team",
-      header: "Tim & Area",
+      header: "Area",
       cell: (row) => (
-        <div className="space-y-0.5">
-          <p className="text-[13px] font-medium text-text-primary">
-            {row._count?.areas ?? 0} area
-          </p>
-          <p className="text-xs text-text-muted">Supervisor &amp; Site Manager ditugaskan per area</p>
-        </div>
+        <span className="text-[13px] font-medium text-text-primary">
+          {row._count?.areas ?? 0} area
+        </span>
       ),
     },
     {
@@ -104,30 +101,35 @@ export function ProjectTable({
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
+              size="icon"
+              title={`Ubah proyek ${row.name}`}
+              aria-label={`Ubah proyek ${row.name}`}
+              className="h-8 w-8 p-0 text-text-secondary hover:text-text-primary focus-visible:ring-2"
               onClick={() => onEdit(row)}
             >
-              Ubah
+              <Pencil className="size-4" />
             </Button>
           )}
           {canArchive && (
             <Button
               type="button"
               variant="destructive"
-              size="sm"
-              className="h-8 px-2.5 text-xs"
+              size="icon"
+              title={`Arsipkan proyek ${row.name}`}
+              aria-label={`Arsipkan proyek ${row.name}`}
+              className="h-8 w-8 p-0 focus-visible:ring-2"
               onClick={() => onArchive(row)}
             >
-              Arsipkan
+              <Archive className="size-4" />
             </Button>
           )}
           <Link
             href={`/office/projects/${row.id}`}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface-input px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-active hover:text-text-primary"
+            title={`Buka detail proyek ${row.name}`}
+            aria-label={`Buka detail proyek ${row.name}`}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface-input p-0 text-text-secondary transition-colors hover:bg-surface-active hover:text-text-primary focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
           >
-            Detail
-            <ArrowRight className="size-3" />
+            <ArrowRight className="size-4" />
           </Link>
         </div>
       ),

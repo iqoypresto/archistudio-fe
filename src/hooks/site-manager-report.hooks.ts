@@ -1,7 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { siteManagerReportApi } from "@/lib/api/site-manager-report.api";
-import type { CreateSiteManagerReportPayload } from "@/types/api/site-manager-report.types";
+import type {
+  CreateSiteManagerReportPayload,
+  ListOfficeSiteManagerReportsQuery,
+} from "@/types/api/site-manager-report.types";
 import type { ApiSurface } from "@/lib/api/api-surface";
 
 export const SITE_MANAGER_REPORT_QUERY_KEY = ["site-manager", "reports"] as const;
@@ -18,6 +21,17 @@ export function useSiteManagerReportHistoryQuery(page = 1, pageSize = 20, surfac
   return useQuery({
     queryKey: [...SITE_MANAGER_REPORT_QUERY_KEY, surface, "history", page, pageSize],
     queryFn: ({ signal }) => siteManagerReportApi.list(page, pageSize, signal, surface),
+  });
+}
+
+export function useOfficeSiteManagerReportsQuery(
+  query: ListOfficeSiteManagerReportsQuery,
+  options?: { keepPreviousData?: boolean },
+) {
+  return useQuery({
+    queryKey: [...SITE_MANAGER_REPORT_QUERY_KEY, "office", "list", query],
+    queryFn: ({ signal }) => siteManagerReportApi.listOffice(query, signal),
+    placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
   });
 }
 

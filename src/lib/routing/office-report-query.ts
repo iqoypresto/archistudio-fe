@@ -1,4 +1,4 @@
-import type { ListReportsQuery, ReportType } from "@/types/api/report.types";
+import type { ListReportsQuery, OfficeReportStatusFilter, ReportType } from "@/types/api/report.types";
 
 export const DEFAULT_OFFICE_REPORT_FILTERS: ListReportsQuery = {
   page: 1,
@@ -9,6 +9,11 @@ export const DEFAULT_OFFICE_REPORT_FILTERS: ListReportsQuery = {
 
 const VALID_SORT_BY = new Set(["reportDate", "createdAt", "submittedAt"]);
 const VALID_REPORT_TYPES = new Set<ReportType>(["WORK", "NO_WORK"]);
+const VALID_STATUS_FILTERS = new Set<OfficeReportStatusFilter>([
+  "REVISION_REQUESTED",
+  "LATE",
+  "ON_TIME",
+]);
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function readParam(params: URLSearchParams, key: string): string | undefined {
@@ -31,6 +36,8 @@ export function parseOfficeReportSearchParams(params: URLSearchParams): ListRepo
   const dateTo = dateToRaw && DATE_RE.test(dateToRaw) ? dateToRaw : undefined;
   const typeRaw = readParam(params, "reportType") as ReportType | undefined;
   const reportType = typeRaw && VALID_REPORT_TYPES.has(typeRaw) ? typeRaw : undefined;
+  const statusRaw = readParam(params, "statusFilter") as OfficeReportStatusFilter | undefined;
+  const statusFilter = statusRaw && VALID_STATUS_FILTERS.has(statusRaw) ? statusRaw : undefined;
   const sortByRaw = readParam(params, "sortBy");
   const sortBy = (sortByRaw && VALID_SORT_BY.has(sortByRaw) ? sortByRaw : "reportDate") as ListReportsQuery["sortBy"];
   const sortOrder = readParam(params, "sortOrder") === "asc" ? "asc" : "desc";
@@ -42,6 +49,7 @@ export function parseOfficeReportSearchParams(params: URLSearchParams): ListRepo
   if (dateFrom) query.dateFrom = dateFrom;
   if (dateTo) query.dateTo = dateTo;
   if (reportType) query.reportType = reportType;
+  if (statusFilter) query.statusFilter = statusFilter;
   return query;
 }
 
@@ -55,6 +63,7 @@ export function serializeOfficeReportQuery(filters: ListReportsQuery): string {
   if (filters.dateFrom) params.set("dateFrom", filters.dateFrom);
   if (filters.dateTo) params.set("dateTo", filters.dateTo);
   if (filters.reportType) params.set("reportType", filters.reportType);
+  if (filters.statusFilter && filters.statusFilter !== "ALL") params.set("statusFilter", filters.statusFilter);
   if (filters.sortBy && filters.sortBy !== "reportDate") params.set("sortBy", filters.sortBy);
   if (filters.sortOrder && filters.sortOrder !== "desc") params.set("sortOrder", filters.sortOrder);
   return params.toString();
@@ -67,6 +76,7 @@ export function hasActiveOfficeReportFilters(filters: ListReportsQuery): boolean
     filters.areaId ||
     filters.dateFrom ||
     filters.dateTo ||
-    filters.reportType,
+    filters.reportType ||
+    (filters.statusFilter && filters.statusFilter !== "ALL"),
   );
 }

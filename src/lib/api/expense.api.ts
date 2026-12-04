@@ -1,11 +1,20 @@
 import type { ApiResponse, PaginatedResponse } from "@/types/api";
-import type { CreateExpensePayload, ExpenseItem, ExpenseSummary } from "@/types/api/expense.types";
+import type {
+  CreateExpensePayload,
+  ExpenseItem,
+  ExpenseSummary,
+  ListOfficeExpensesQuery,
+} from "@/types/api/expense.types";
 import { api } from "./axios";
 import { apiSurfacePath, type ApiSurface } from "./api-surface";
 
 export const expenseApi = {
   async list(projectId: string, surface: ApiSurface, signal?: AbortSignal, page = 1) {
     const res = await api.get<PaginatedResponse<ExpenseItem>>(apiSurfacePath(surface, "/expenses"), { params: { projectId, page, pageSize: 30 }, signal });
+    return res.data;
+  },
+  async listOffice(params?: ListOfficeExpensesQuery, signal?: AbortSignal) {
+    const res = await api.get<PaginatedResponse<ExpenseItem>>(apiSurfacePath("office", "/expenses"), { params, signal });
     return res.data;
   },
   async summary(projectId: string, weekStart: string, surface: ApiSurface, signal?: AbortSignal) {

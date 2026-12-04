@@ -17,6 +17,7 @@ function countActiveExtraFilters(filters: ListReportsQuery): number {
     Boolean(filters.areaId),
     Boolean(filters.dateFrom || filters.dateTo),
     Boolean(filters.reportType),
+    Boolean(filters.statusFilter && filters.statusFilter !== "ALL"),
     filters.sortOrder === "asc",
   ].filter(Boolean).length;
 }
@@ -131,12 +132,14 @@ export function OfficeReportFilters({
           dateFrom={filters.dateFrom}
           dateTo={filters.dateTo}
           reportType={filters.reportType}
+          statusFilter={filters.statusFilter}
           sortOrder={sortOrder}
           typeAriaLabel="Filter tipe laporan"
           sortAriaLabel="Urutan laporan"
           onDateFromChange={(dateFrom) => onChange({ dateFrom })}
           onDateToChange={(dateTo) => onChange({ dateTo })}
           onReportTypeChange={(reportType) => onChange({ reportType })}
+          onStatusFilterChange={(statusFilter) => onChange({ statusFilter })}
           onSortOrderChange={(nextOrder) => onChange({ sortOrder: nextOrder })}
           onReset={() => {
             setSearchInput("");

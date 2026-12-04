@@ -1,5 +1,6 @@
 "use client";
 
+import { KeyRound, Pencil, UserCheck, UserX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ServerDataTable, type DataColumn } from "@/components/ui/ServerDataTable";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
@@ -95,35 +96,45 @@ export function MemberTable({
           return <span className="text-xs text-text-muted">Dikelola Owner</span>;
         }
 
+        const toggleLabel = row.isActive
+          ? `Nonaktifkan akun ${row.name}`
+          : `Aktifkan akun ${row.name}`;
+
         return (
           <div className="flex items-center justify-end gap-1.5">
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
+              size="icon"
+              title={`Ubah anggota ${row.name}`}
+              aria-label={`Ubah anggota ${row.name}`}
+              className="h-8 w-8 p-0 text-text-secondary hover:text-text-primary focus-visible:ring-2"
               onClick={() => onEdit(row)}
             >
-              Ubah
+              <Pencil className="size-4" />
             </Button>
             <Button
               type="button"
               variant="outline"
-              size="sm"
-              className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
+              size="icon"
+              title={`Reset kata sandi ${row.name}`}
+              aria-label={`Reset kata sandi ${row.name}`}
+              className="h-8 w-8 p-0 text-text-secondary hover:text-text-primary focus-visible:ring-2"
               onClick={() => onResetPassword(row)}
             >
-              Reset Sandi
+              <KeyRound className="size-4" />
             </Button>
             {!isSelf && (
               <Button
                 type="button"
                 variant={row.isActive ? "destructive" : "outline"}
-                size="sm"
-                className="h-8 px-2.5 text-xs"
+                size="icon"
+                title={toggleLabel}
+                aria-label={toggleLabel}
+                className="h-8 w-8 p-0 focus-visible:ring-2"
                 onClick={() => onToggleStatus(row)}
               >
-                {row.isActive ? "Nonaktifkan" : "Aktifkan"}
+                {row.isActive ? <UserX className="size-4" /> : <UserCheck className="size-4" />}
               </Button>
             )}
           </div>

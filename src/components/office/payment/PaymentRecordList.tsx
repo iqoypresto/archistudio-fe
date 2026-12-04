@@ -1,17 +1,23 @@
 "use client";
 
-import { ArrowLeft, Plus } from "lucide-react";
+import { useMemo } from "react";
+import { ArrowLeft, Plus, RotateCcw } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button } from "@/components/ui/button";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { getTodayInJakarta } from "@/lib/utils/office-format";
 import { formatCurrencyIdr } from "@/lib/validation/payment.validation";
-import type { PaymentPayeeItem, PaymentRecordItem, PaymentStatus } from "@/types/api/payment.types";
+import type { PaymentPayeeItem, PaymentRecordItem } from "@/types/api/payment.types";
+import {
+  isPaymentRecordOverdue,
+  sortRecordsByPriority,
+  type RecordStatusFilter,
+} from "./payment-priority.utils";
 import { PaymentRecordRows } from "./PaymentRecordRows";
-
-type StatusSegment = "ALL" | PaymentStatus;
 
 const STATUS_OPTIONS = [
   { value: "ALL", label: "Semua" },
+  { value: "OVERDUE", label: "Jatuh Tempo" },
   { value: "UNPAID", label: "Belum Dibayar" },
   { value: "PAID", label: "Sudah Dibayar" },
 ] as const;
@@ -23,8 +29,8 @@ interface PaymentRecordListProps {
   isLoading: boolean;
   isError: boolean;
   error: unknown;
-  statusFilter: PaymentStatus | "";
-  onStatusFilterChange: (value: PaymentStatus | "") => void;
+  statusFilter: RecordStatusFilter;
+  onStatusFilterChange: (value: RecordStatusFilter) => void;
   onRetry: () => void;
   onAddRecord: () => void;
   onEditRecord: (record: PaymentRecordItem) => void;
@@ -45,6 +51,15 @@ export function PaymentRecordList({
   onEditRecord,
   onBackToList,
 }: PaymentRecordListProps) {
+  const today = getTodayInJakarta();
+  const visibleRecords = useMemo(() => {
+    if (!records) return undefined;
+    const filtered = statusFilter === "OVERDUE"
+      ? records.filter((item) => isPaymentRecordOverdue(item, today))
+      : records;
+    return sortRecordsByPriority(filtered, today);
+  }, [records, statusFilter, today]);
+
   if (!selectedPayee) {
     return (
       <div className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-border bg-surface p-6 text-center text-sm text-text-secondary">
@@ -53,7 +68,7 @@ export function PaymentRecordList({
     );
   }
 
-  const segmentValue: StatusSegment = statusFilter || "ALL";
+  const isFiltered = statusFilter !== "ALL";
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -74,33 +89,25 @@ export function PaymentRecordList({
 
       <div className="flex flex-col gap-3 border-b border-border px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
         <div>
-          <h2 className="text-base font-semibold tracking-tight text-text-primary">
-            {selectedPayee.name}
-          </h2>
+          <h2 className="text-base font-semibold tracking-tight text-text-primary">{selectedPayee.name}</h2>
           <p className="mt-0.5 text-xs text-text-muted">
-            {selectedPayee.phone ?? "Nomor HP belum diisi"} · {selectedPayee.summary.recordCount}{" "}
-            transaksi tercatat
+            {selectedPayee.phone ?? "Nomor HP belum diisi"} · {selectedPayee.summary.recordCount} transaksi tercatat
           </p>
         </div>
         <Button type="button" size="sm" onClick={onAddRecord} className="h-11 w-full gap-1.5 text-xs sm:h-9 sm:w-auto">
-          <Plus className="size-3.5" />
-          Tambah Catatan
+          <Plus className="size-3.5" /> Tambah Catatan
         </Button>
       </div>
 
       <div className="grid grid-cols-2 divide-x divide-border border-b border-border bg-canvas/40">
         <div className="px-4 py-3 sm:px-5 sm:py-3.5">
-          <p className="text-xs text-text-muted">
-            Sudah Dibayar ({selectedPayee.summary.paidCount})
-          </p>
+          <p className="text-xs text-text-muted">Sudah Dibayar ({selectedPayee.summary.paidCount})</p>
           <p className="mt-1 truncate text-base font-semibold text-text-primary sm:text-lg">
             {formatCurrencyIdr(selectedPayee.summary.totalPaid)}
           </p>
         </div>
         <div className="px-4 py-3 sm:px-5 sm:py-3.5">
-          <p className="text-xs text-text-muted">
-            Belum Dibayar ({selectedPayee.summary.unpaidCount})
-          </p>
+          <p className="text-xs text-text-muted">Belum Dibayar ({selectedPayee.summary.unpaidCount})</p>
           <p
             className={`mt-1 truncate text-base font-semibold sm:text-lg ${
               selectedPayee.summary.totalUnpaid > 0 ? "text-status-warning-fg" : "text-text-primary"
@@ -111,30 +118,58 @@ export function PaymentRecordList({
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
-        <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
-          Riwayat Transaksi
-        </h3>
-        <SegmentedControl
-          ariaLabel="Filter status pembayaran"
-          options={STATUS_OPTIONS}
-          value={segmentValue}
-          onChange={(val) => onStatusFilterChange(val === "ALL" ? "" : val)}
-          className="grid w-full auto-cols-fr grid-flow-col sm:inline-flex sm:w-auto"
-        />
+      <div className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
+        <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Riwayat Transaksi</h3>
+        <div className="flex flex-wrap items-center gap-2">
+          <SegmentedControl
+            ariaLabel="Filter status pembayaran"
+            options={STATUS_OPTIONS}
+            value={statusFilter}
+            onChange={(val) => onStatusFilterChange(val)}
+            className="grid w-full grid-cols-2 sm:inline-flex sm:w-auto"
+          />
+          {isFiltered && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => onStatusFilterChange("ALL")}
+              className="h-9 gap-1.5 px-2.5 text-xs text-text-secondary"
+            >
+              <RotateCcw className="size-3.5" /> Reset Filter
+            </Button>
+          )}
+        </div>
       </div>
 
       <AsyncStateView
         isLoading={isLoading}
         isError={isError}
         error={error}
-        data={records}
+        data={visibleRecords}
         isEmpty={(items) => items.length === 0}
         onRetry={onRetry}
-        emptyTitle="Belum ada catatan pembayaran"
-        emptyDescription="Tambahkan catatan pembayaran pertama untuk orang ini."
+        emptyTitle={isFiltered ? "Tidak ada catatan sesuai filter" : "Belum ada catatan pembayaran"}
+        emptyDescription={
+          isFiltered
+            ? "Ubah filter status untuk melihat seluruh catatan pembayaran orang ini."
+            : "Tambahkan catatan pembayaran pertama untuk orang ini."
+        }
+        emptyAction={
+          isFiltered ? (
+            <Button type="button" variant="outline" size="sm" onClick={() => onStatusFilterChange("ALL")}>
+              Reset Filter
+            </Button>
+          ) : undefined
+        }
       >
-        {(items) => <PaymentRecordRows items={items} onEditRecord={onEditRecord} />}
+        {(items) => (
+          <PaymentRecordRows
+            key={`${selectedPayee.id}-${statusFilter}`}
+            items={items}
+            onEditRecord={onEditRecord}
+          />
+        )}
       </AsyncStateView>
     </div>
   );

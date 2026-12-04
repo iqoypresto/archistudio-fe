@@ -17,8 +17,16 @@ import type { ApiSurface } from "@/lib/api/api-surface";
 import { CommsEntryRow } from "./CommsEntryRow";
 import { CommsFiltersBar } from "./CommsFiltersBar";
 import { CommsFormModal } from "./CommsFormModal";
+import { OfficeCommsContent } from "./OfficeCommsContent";
 
 export function CommsContent({ projectId, fixedDirection, surface = "office" }: { projectId: string; fixedDirection?: CommsDirection; surface?: ApiSurface }) {
+  if (surface === "office") {
+    return <OfficeCommsContent projectId={projectId} fixedDirection={fixedDirection} />;
+  }
+  return <FieldCommsContent projectId={projectId} fixedDirection={fixedDirection} surface={surface} />;
+}
+
+function FieldCommsContent({ projectId, fixedDirection, surface }: { projectId: string; fixedDirection?: CommsDirection; surface: ApiSurface }) {
   const user = useAuthStore((state) => state.user);
   const role = user?.role;
   const [search, setSearch] = useState("");

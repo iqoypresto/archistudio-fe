@@ -21,7 +21,7 @@ import type { AgentContractStatus, AgentListItem, AgentPaymentItem } from "@/typ
 import { AgentContractFormModal } from "./AgentContractFormModal";
 import { AgentInstallmentFormModal } from "./AgentInstallmentFormModal";
 import { AgentInstallmentList } from "./AgentInstallmentList";
-import { AgentListPanel } from "./AgentListPanel";
+import { AgentListPanel, type AgentSortOption } from "./AgentListPanel";
 import { AgentOwnerNotesPanel } from "./AgentOwnerNotesPanel";
 import { AgentSummaryCards } from "./AgentSummaryCards";
 import { AgentVoidPaymentDialog } from "./AgentVoidPaymentDialog";
@@ -33,6 +33,7 @@ export function AgentPaymentWorkspace() {
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [statusFilter, setStatusFilter] = useState<AgentContractStatus | "ALL">("ALL");
+  const [sortOption, setSortOption] = useState<AgentSortOption>("remaining:desc");
   const [agentPage, setAgentPage] = useState(1);
   const [paymentPage, setPaymentPage] = useState(1);
   const [includeVoided, setIncludeVoided] = useState(false);
@@ -44,12 +45,15 @@ export function AgentPaymentWorkspace() {
   const [installmentModalOpen, setInstallmentModalOpen] = useState(false);
   const [paymentToVoid, setPaymentToVoid] = useState<AgentPaymentItem | null>(null);
 
+  const [sortBy, sortOrder] = sortOption.split(":") as ["remaining" | "createdAt" | "name", "asc" | "desc"];
   const agentsQuery = useAgentListQuery(
     {
       page: agentPage,
       pageSize: 20,
       search: debouncedSearch.trim() || undefined,
       status: statusFilter === "ALL" ? undefined : statusFilter,
+      sortBy,
+      sortOrder,
     },
     allowed,
   );
@@ -117,8 +121,11 @@ export function AgentPaymentWorkspace() {
         <AgentListPanel
           search={search}
           statusFilter={statusFilter}
+          sortOption={sortOption}
           onSearchChange={(val) => { setSearch(val); setAgentPage(1); }}
           onStatusFilterChange={(val) => { setStatusFilter(val); setAgentPage(1); }}
+          onSortOptionChange={(val) => { setSortOption(val); setAgentPage(1); }}
+          onResetFilters={() => { setSearch(""); setStatusFilter("ALL"); setSortOption("remaining:desc"); setAgentPage(1); }}
           agents={agentsQuery.data?.data}
           meta={agentsQuery.data?.meta}
           activeAgentId={activeAgentId}
@@ -127,11 +134,7 @@ export function AgentPaymentWorkspace() {
           error={agentsQuery.error}
           onRetry={() => agentsQuery.refetch()}
           onPageChange={setAgentPage}
-          onSelectAgent={(id) => {
-            setSelectedAgentId(id);
-            setPaymentPage(1);
-            setMobileView("detail");
-          }}
+          onSelectAgent={(id) => { setSelectedAgentId(id); setPaymentPage(1); setMobileView("detail"); }}
           onAddAgent={() => { setAgentToEdit(null); setAgentModalOpen(true); }}
           className={showMobileDetail ? "hidden lg:block" : undefined}
         />

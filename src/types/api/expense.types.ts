@@ -36,3 +36,14 @@ export interface CreateExpensePayload {
   description: string;
   proofStoredFileId: string;
 }
+
+export interface ListOfficeExpensesQuery {
+  page?: number;
+  pageSize?: number;
+  projectId?: string;
+  areaId?: string;
+  category?: ExpenseCategory;
+  dateFrom?: string;
+  dateTo?: string;
+  search?: string;
+}

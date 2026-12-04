@@ -56,3 +56,10 @@ export interface CommsFilterParams {
   direction?: CommsDirection;
   search?: string;
 }
+
+export interface OfficeCommsFilterParams extends CommsFilterParams {
+  page?: number;
+  pageSize?: number;
+  sortOrder?: "asc" | "desc";
+  hasAttachment?: "true" | "false";
+}

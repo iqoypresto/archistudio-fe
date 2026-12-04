@@ -1,17 +1,29 @@
 "use client";
 
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, RotateCcw, Search } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatCurrencyIdr } from "@/lib/validation/payment.validation";
 import { cn } from "@/lib/utils";
 import type { PaymentPayeeItem } from "@/types/api/payment.types";
+import type { PayeeStatusFilter } from "./payment-priority.utils";
+
+const PAYEE_STATUS_LABELS: Record<PayeeStatusFilter, string> = {
+  ALL: "Semua Status",
+  OVERDUE: "Jatuh Tempo",
+  UNPAID: "Belum Dibayar",
+  PAID: "Lunas",
+};
 
 interface PaymentPayeeListProps {
   label: string;
   search: string;
+  statusFilter: PayeeStatusFilter;
   onSearchChange: (value: string) => void;
+  onStatusFilterChange: (value: PayeeStatusFilter) => void;
+  onResetFilters: () => void;
   people: PaymentPayeeItem[] | undefined;
   activePersonId: string | null;
   isLoading: boolean;
@@ -23,20 +35,13 @@ interface PaymentPayeeListProps {
   className?: string;
 }
 
-export function PaymentPayeeList({
-  label,
-  search,
-  onSearchChange,
-  people,
-  activePersonId,
-  isLoading,
-  isError,
-  error,
-  onRetry,
-  onSelectPerson,
-  onAddPerson,
-  className,
-}: PaymentPayeeListProps) {
+export function PaymentPayeeList(props: PaymentPayeeListProps) {
+  const {
+    label, search, statusFilter, onSearchChange, onStatusFilterChange, onResetFilters,
+    people, activePersonId, isLoading, isError, error, onRetry, onSelectPerson, onAddPerson, className,
+  } = props;
+  const hasFilter = Boolean(search.trim() || statusFilter !== "ALL");
+
   return (
     <section className={cn("overflow-hidden rounded-xl border border-border bg-surface lg:col-span-4", className)}>
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
@@ -44,7 +49,7 @@ export function PaymentPayeeList({
         <span className="text-xs text-text-muted">{people?.length ?? 0} orang</span>
       </div>
 
-      <div className="border-b border-border p-3.5">
+      <div className="space-y-2.5 border-b border-border p-3.5">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
           <Input
@@ -53,6 +58,38 @@ export function PaymentPayeeList({
             placeholder={`Cari nama atau HP ${label.toLowerCase()}...`}
             className="h-11 pl-8 lg:h-9 lg:text-xs"
           />
+        </div>
+
+        <div className="flex items-center gap-2">
+          <div className="flex-1">
+            <Select
+              value={statusFilter}
+              onValueChange={(val: string | null) =>
+                onStatusFilterChange((val as PayeeStatusFilter) ?? "ALL")
+              }
+            >
+              <SelectTrigger aria-label={`Filter status ${label}`} className="h-11 text-xs lg:h-9">
+                <SelectValue>{PAYEE_STATUS_LABELS[statusFilter]}</SelectValue>
+              </SelectTrigger>
+              <SelectContent alignItemWithTrigger={false}>
+                <SelectItem value="ALL">Semua Status</SelectItem>
+                <SelectItem value="OVERDUE">Jatuh Tempo</SelectItem>
+                <SelectItem value="UNPAID">Belum Dibayar</SelectItem>
+                <SelectItem value="PAID">Lunas</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          {hasFilter && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={onResetFilters}
+              className="h-11 shrink-0 gap-1 px-2.5 text-xs text-text-secondary lg:h-9"
+            >
+              <RotateCcw className="size-3.5" /> Reset
+            </Button>
+          )}
         </div>
       </div>
 
@@ -63,13 +100,23 @@ export function PaymentPayeeList({
         data={people}
         isEmpty={(items) => items.length === 0}
         onRetry={onRetry}
-        emptyTitle={`Belum ada data ${label.toLowerCase()}`}
-        emptyDescription={`Tambahkan ${label.toLowerCase()} pertama untuk mulai mencatat riwayat pembayaran.`}
+        emptyTitle={hasFilter ? `Tidak ada ${label.toLowerCase()} sesuai filter` : `Belum ada data ${label.toLowerCase()}`}
+        emptyDescription={
+          hasFilter
+            ? "Ubah kata kunci pencarian atau filter status untuk melihat daftar lainnya."
+            : `Tambahkan ${label.toLowerCase()} pertama untuk mulai mencatat riwayat pembayaran.`
+        }
         emptyAction={
-          <Button type="button" onClick={onAddPerson} className="h-9 gap-1.5 text-xs">
-            <Plus className="size-3.5" />
-            Tambah {label}
-          </Button>
+          hasFilter ? (
+            <Button type="button" variant="outline" size="sm" onClick={onResetFilters} className="h-9 text-xs">
+              Reset Filter
+            </Button>
+          ) : (
+            <Button type="button" onClick={onAddPerson} className="h-9 gap-1.5 text-xs">
+              <Plus className="size-3.5" />
+              Tambah {label}
+            </Button>
+          )
         }
       >
         {(items) => (
@@ -86,21 +133,14 @@ export function PaymentPayeeList({
                   onClick={() => onSelectPerson(person.id)}
                   className={cn(
                     "relative flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors",
-                    isActive
-                      ? "bg-surface-active/70"
-                      : "hover:bg-surface-input/50",
+                    isActive ? "bg-surface-active/70" : "hover:bg-surface-input/50",
                   )}
                 >
                   {isActive && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-y-2.5 left-0 w-0.5 rounded-r bg-text-primary"
-                    />
+                    <span aria-hidden="true" className="absolute inset-y-2.5 left-0 w-0.5 rounded-r bg-text-primary" />
                   )}
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[13px] font-semibold text-text-primary">
-                      {person.name}
-                    </span>
+                    <span className="truncate text-[13px] font-semibold text-text-primary">{person.name}</span>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <span
                         className={cn(
@@ -124,12 +164,7 @@ export function PaymentPayeeList({
                   <p className="text-xs text-text-muted">{person.phone ?? "Tanpa nomor HP"}</p>
                   <p className="pt-0.5 text-xs text-text-secondary">
                     Belum dibayar:{" "}
-                    <span
-                      className={cn(
-                        "font-medium",
-                        hasUnpaid ? "text-text-primary" : "text-text-muted",
-                      )}
-                    >
+                    <span className={cn("font-medium", hasUnpaid ? "text-text-primary" : "text-text-muted")}>
                       {formatCurrencyIdr(person.summary.totalUnpaid)}
                     </span>
                   </p>

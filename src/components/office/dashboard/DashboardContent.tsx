@@ -6,11 +6,17 @@ import { DashboardFilterBar } from "@/components/office/dashboard/DashboardFilte
 import { DashboardInfoDialog } from "@/components/office/dashboard/DashboardInfoDialog";
 import { DashboardKpiCards } from "@/components/office/dashboard/DashboardKpiCards";
 import {
-  DashboardAreaToolbar, DashboardSupervisorToolbar, type DisciplineTier,
+  DashboardAreaToolbar,
+  DashboardSupervisorToolbar,
+  filterDashboardAreas,
+  filterDashboardSupervisors,
+  type DashboardAreaFilter,
+  type DisciplineTier,
 } from "@/components/office/dashboard/DashboardPanelToolbars";
 import { DashboardSystemOverviewPanel } from "@/components/office/dashboard/DashboardSystemOverviewPanel";
 import {
-  countDashboardSystemAlerts, DashboardSystemStatusBanner,
+  countDashboardSystemAlerts,
+  DashboardSystemStatusBanner,
 } from "@/components/office/dashboard/DashboardSystemStatusBanner";
 import { PdfExportDialog } from "@/components/office/dashboard/PdfExportDialog";
 import { SupervisorLatenessTable } from "@/components/office/dashboard/SupervisorLatenessTable";
@@ -19,29 +25,16 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { UnderlineTabsBar } from "@/components/ui/UnderlineTabsNav";
 import { useDashboardSummary, useSupervisorLateness } from "@/hooks/dashboard.hooks";
 import { getTodayInJakarta } from "@/lib/utils/office-format";
-import type { DashboardAreaStatusItem, DashboardStatusFilter, SupervisorLatenessItem } from "@/types/api/dashboard.types";
 
 type DashboardTab = "areas" | "supervisors" | "system";
-
-function filterAreas(areas: DashboardAreaStatusItem[], statusFilter: DashboardStatusFilter, query: string): DashboardAreaStatusItem[] {
-  const q = query.trim().toLowerCase();
-  return areas.filter((area) => {
-    if (statusFilter === "UNREPORTED" && area.status !== "BELUM_LAPOR") return false;
-    if (statusFilter === "LATE" && area.status !== "TERLAMBAT") return false;
-    return !q || `${area.areaCode} ${area.areaName} ${area.projectCode} ${area.projectName} ${area.supervisor?.name ?? ""}`.toLowerCase().includes(q);
-  });
-}
-
-function filterSupervisors(items: SupervisorLatenessItem[], tier: DisciplineTier): SupervisorLatenessItem[] {
-  return tier === "GOOD" ? items.filter((i) => i.onTimePercentage >= 80) : tier === "LOW" ? items.filter((i) => i.onTimePercentage < 60) : items;
-}
 
 export function DashboardContent() {
   const [projectId, setProjectId] = useState("");
   const [targetDate, setTargetDate] = useState(getTodayInJakarta);
-  const [statusFilter, setStatusFilter] = useState<DashboardStatusFilter>("ALL");
+  const [statusFilter, setStatusFilter] = useState<DashboardAreaFilter>("ALL");
   const [areaSearch, setAreaSearch] = useState("");
   const [activeTab, setActiveTab] = useState<DashboardTab>("areas");
+  const [supervisorSearch, setSupervisorSearch] = useState("");
   const [tierFilter, setTierFilter] = useState<DisciplineTier>("ALL");
   const [dateFrom, setDateFrom] = useState("");
   const [dateTo, setDateTo] = useState("");
@@ -57,14 +50,18 @@ export function DashboardContent() {
   );
 
   const filteredAreas = useMemo(
-    () => filterAreas(summaryQuery.data?.areas ?? [], statusFilter, areaSearch),
+    () => filterDashboardAreas(summaryQuery.data?.areas ?? [], statusFilter, areaSearch),
     [summaryQuery.data?.areas, statusFilter, areaSearch],
   );
   const filteredSupervisors = useMemo(
-    () => filterSupervisors(latenessQuery.data ?? [], tierFilter),
-    [latenessQuery.data, tierFilter],
+    () => filterDashboardSupervisors(latenessQuery.data ?? [], tierFilter, supervisorSearch),
+    [latenessQuery.data, tierFilter, supervisorSearch],
   );
 
+  const hasAreaFilters = Boolean(areaSearch.trim() || statusFilter !== "ALL");
+  const hasSupervisorFilters = Boolean(supervisorSearch.trim() || dateFrom || dateTo || tierFilter !== "ALL");
+  const resetAreaFilters = () => { setAreaSearch(""); setStatusFilter("ALL"); };
+  const resetSupervisorFilters = () => { setSupervisorSearch(""); setDateFrom(""); setDateTo(""); setTierFilter("ALL"); };
 
   return (
     <div className="space-y-5">
@@ -92,7 +89,6 @@ export function DashboardContent() {
         {(summary) => {
           const overview = summary.systemOverview;
           const systemAlertCount = countDashboardSystemAlerts(overview);
-
           return (
             <div className="space-y-5">
               {(summaryQuery.isFetching || summaryQuery.isError) && (
@@ -103,11 +99,7 @@ export function DashboardContent() {
                 </p>
               )}
 
-              <DashboardKpiCards
-                metrics={summary.metrics}
-                areas={summary.areas}
-                systemOverview={overview}
-              />
+              <DashboardKpiCards metrics={summary.metrics} areas={summary.areas} systemOverview={overview} />
 
               {overview && (
                 <DashboardSystemStatusBanner
@@ -138,20 +130,26 @@ export function DashboardContent() {
                       onSearchChange={setAreaSearch}
                       statusFilter={statusFilter}
                       onStatusFilterChange={setStatusFilter}
+                      onReset={resetAreaFilters}
                     />
                     <DashboardAreaTable
                       areas={filteredAreas}
+                      hasFilters={hasAreaFilters}
+                      onResetFilters={resetAreaFilters}
                     />
                   </div>
                 ) : activeTab === "supervisors" ? (
                   <div>
                     <DashboardSupervisorToolbar
+                      search={supervisorSearch}
+                      onSearchChange={setSupervisorSearch}
                       dateFrom={dateFrom}
                       dateTo={dateTo}
                       onDateFromChange={setDateFrom}
                       onDateToChange={setDateTo}
                       tierFilter={tierFilter}
                       onTierFilterChange={setTierFilter}
+                      onReset={resetSupervisorFilters}
                     />
                     <AsyncStateView
                       data={latenessQuery.data}
@@ -160,7 +158,13 @@ export function DashboardContent() {
                       error={latenessQuery.error as Error | null}
                       onRetry={() => latenessQuery.refetch()}
                     >
-                      {() => <SupervisorLatenessTable items={filteredSupervisors} />}
+                      {() => (
+                        <SupervisorLatenessTable
+                          items={filteredSupervisors}
+                          hasFilters={hasSupervisorFilters}
+                          onResetFilters={resetSupervisorFilters}
+                        />
+                      )}
                     </AsyncStateView>
                   </div>
                 ) : overview ? (

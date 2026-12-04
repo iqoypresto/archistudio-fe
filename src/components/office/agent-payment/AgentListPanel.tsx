@@ -1,10 +1,11 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Phone, Plus, Search } from "lucide-react";
+import { Phone, Plus, Search } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ServerPagination } from "@/components/ui/ServerPagination";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { cn } from "@/lib/utils";
 import {
@@ -15,11 +16,22 @@ import {
 import type { PaginationMeta } from "@/types/api";
 import type { AgentContractStatus, AgentListItem } from "@/types/api/agent-payment.types";
 
+export type AgentSortOption = "remaining:desc" | "createdAt:desc" | "name:asc";
+
+const SORT_LABELS: Record<AgentSortOption, string> = {
+  "remaining:desc": "Sisa Terbesar",
+  "createdAt:desc": "Terbaru",
+  "name:asc": "Nama A–Z",
+};
+
 interface AgentListPanelProps {
   search: string;
   statusFilter: AgentContractStatus | "ALL";
+  sortOption: AgentSortOption;
   onSearchChange: (value: string) => void;
   onStatusFilterChange: (value: AgentContractStatus | "ALL") => void;
+  onSortOptionChange: (value: AgentSortOption) => void;
+  onResetFilters: () => void;
   agents?: AgentListItem[];
   meta?: PaginationMeta;
   activeAgentId: string | null;
@@ -33,24 +45,14 @@ interface AgentListPanelProps {
   className?: string;
 }
 
-export function AgentListPanel({
-  search,
-  statusFilter,
-  onSearchChange,
-  onStatusFilterChange,
-  agents,
-  meta,
-  activeAgentId,
-  isLoading,
-  isError,
-  error,
-  onRetry,
-  onSelectAgent,
-  onPageChange,
-  onAddAgent,
-  className,
-}: AgentListPanelProps) {
+export function AgentListPanel(props: AgentListPanelProps) {
+  const {
+    search, statusFilter, sortOption, onSearchChange, onStatusFilterChange,
+    onSortOptionChange, onResetFilters, agents, meta, activeAgentId,
+    isLoading, isError, error, onRetry, onSelectAgent, onPageChange, onAddAgent, className,
+  } = props;
   const totalCount = meta?.totalItems ?? agents?.length ?? 0;
+  const hasFilter = Boolean(search.trim() || statusFilter !== "ALL");
 
   return (
     <section className={cn("overflow-hidden rounded-xl border border-border bg-surface lg:col-span-4", className)}>
@@ -72,24 +74,42 @@ export function AgentListPanel({
           />
         </div>
 
-        <Select
-          value={statusFilter}
-          onValueChange={(val: string | null) =>
-            onStatusFilterChange((val as AgentContractStatus | "ALL") ?? "ALL")
-          }
-        >
-          <SelectTrigger aria-label="Filter status kontrak Agent" className="h-11 text-xs lg:h-9">
-            <SelectValue placeholder="Semua Status">
-              {statusFilter === "ALL" ? "Semua Status" : getAgentStatusLabel(statusFilter)}
-            </SelectValue>
-          </SelectTrigger>
-          <SelectContent alignItemWithTrigger={false}>
-            <SelectItem value="ALL">Semua Status</SelectItem>
-            <SelectItem value="UNPAID">Belum Dibayar</SelectItem>
-            <SelectItem value="PARTIALLY_PAID">Sebagian Dibayar</SelectItem>
-            <SelectItem value="PAID">Lunas</SelectItem>
-          </SelectContent>
-        </Select>
+        <div className="grid grid-cols-2 gap-2">
+          <Select
+            value={statusFilter}
+            onValueChange={(val: string | null) =>
+              onStatusFilterChange((val as AgentContractStatus | "ALL") ?? "ALL")
+            }
+          >
+            <SelectTrigger aria-label="Filter status kontrak Agent" className="h-11 text-xs lg:h-9">
+              <SelectValue placeholder="Semua Status">
+                {statusFilter === "ALL" ? "Semua Status" : getAgentStatusLabel(statusFilter)}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              <SelectItem value="ALL">Semua Status</SelectItem>
+              <SelectItem value="UNPAID">Belum Dibayar</SelectItem>
+              <SelectItem value="PARTIALLY_PAID">Sebagian Dibayar</SelectItem>
+              <SelectItem value="PAID">Lunas</SelectItem>
+            </SelectContent>
+          </Select>
+
+          <Select
+            value={sortOption}
+            onValueChange={(val: string | null) =>
+              onSortOptionChange((val as AgentSortOption) ?? "remaining:desc")
+            }
+          >
+            <SelectTrigger aria-label="Urutan daftar Agent" className="h-11 text-xs lg:h-9">
+              <SelectValue>{SORT_LABELS[sortOption]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              <SelectItem value="remaining:desc">Sisa Terbesar</SelectItem>
+              <SelectItem value="createdAt:desc">Terbaru</SelectItem>
+              <SelectItem value="name:asc">Nama A–Z</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
       </div>
 
       <AsyncStateView
@@ -101,16 +121,20 @@ export function AgentListPanel({
         onRetry={onRetry}
         emptyTitle="Belum ada data Agent"
         emptyDescription={
-          search || statusFilter !== "ALL"
+          hasFilter
             ? "Tidak ada Agent yang cocok dengan pencarian atau filter status."
             : "Tambahkan Agent beserta nilai kontraknya untuk mulai mencatat pembayaran cicilan."
         }
         emptyAction={
-          !search && statusFilter === "ALL" ? (
+          hasFilter ? (
+            <Button type="button" variant="outline" size="sm" onClick={onResetFilters} className="h-9 text-xs">
+              Reset Filter
+            </Button>
+          ) : (
             <Button type="button" size="sm" onClick={onAddAgent} className="h-9 gap-1.5 text-xs">
               <Plus className="size-3.5" /> Tambah Agent
             </Button>
-          ) : undefined
+          )
         }
       >
         {(list) => (
@@ -157,30 +181,8 @@ export function AgentListPanel({
             </ul>
 
             {meta && meta.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-border px-3.5 py-2.5 text-xs">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!meta.hasPreviousPage}
-                  onClick={() => onPageChange(meta.page - 1)}
-                  className="h-9 gap-1 px-2.5 text-xs"
-                >
-                  <ChevronLeft className="size-3.5" /> Sebelumnya
-                </Button>
-                <span className="text-text-muted">
-                  Hal {meta.page} / {meta.totalPages}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!meta.hasNextPage}
-                  onClick={() => onPageChange(meta.page + 1)}
-                  className="h-9 gap-1 px-2.5 text-xs"
-                >
-                  Berikutnya <ChevronRight className="size-3.5" />
-                </Button>
+              <div className="border-t border-border bg-canvas/30 px-3 py-2">
+                <ServerPagination meta={meta} onPageChange={onPageChange} />
               </div>
             )}
           </>

@@ -4,12 +4,19 @@ import { RotateCcw, Search, SlidersHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { ReportType } from "@/types/api/report.types";
+import type { OfficeReportStatusFilter, ReportType } from "@/types/api/report.types";
 
 const TYPE_LABELS: Record<string, string> = {
   ALL: "Semua Tipe",
   WORK: "Ada Pekerjaan",
   NO_WORK: "Tanpa Pekerjaan",
+};
+
+const STATUS_LABELS: Record<OfficeReportStatusFilter, string> = {
+  ALL: "Semua Status",
+  REVISION_REQUESTED: "Perlu Revisi",
+  LATE: "Terlambat",
+  ON_TIME: "Tepat Waktu",
 };
 
 export function ReportMobileSearchBar({
@@ -65,28 +72,33 @@ export function ReportSecondaryFilterRow({
   dateFrom,
   dateTo,
   reportType,
+  statusFilter,
   sortOrder,
   typeAriaLabel,
   sortAriaLabel,
   onDateFromChange,
   onDateToChange,
   onReportTypeChange,
+  onStatusFilterChange,
   onSortOrderChange,
   onReset,
 }: {
   dateFrom?: string;
   dateTo?: string;
   reportType?: ReportType;
+  statusFilter?: OfficeReportStatusFilter;
   sortOrder: "asc" | "desc";
   typeAriaLabel: string;
   sortAriaLabel: string;
   onDateFromChange: (val?: string) => void;
   onDateToChange: (val?: string) => void;
   onReportTypeChange: (val?: ReportType) => void;
+  onStatusFilterChange: (val?: OfficeReportStatusFilter) => void;
   onSortOrderChange: (val: "asc" | "desc") => void;
   onReset: () => void;
 }) {
   const typeVal = reportType ?? "ALL";
+  const statusVal: OfficeReportStatusFilter = statusFilter ?? "ALL";
 
   return (
     <div className="flex flex-col gap-2.5 border-t border-border/60 pt-3 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between">
@@ -118,6 +130,25 @@ export function ReportSecondaryFilterRow({
       </div>
 
       <div className="grid grid-cols-2 gap-2 lg:flex lg:flex-wrap lg:items-center">
+        <div className="w-full lg:w-38">
+          <Select
+            value={statusVal}
+            onValueChange={(val: string | null) =>
+              onStatusFilterChange(!val || val === "ALL" ? undefined : (val as OfficeReportStatusFilter))
+            }
+          >
+            <SelectTrigger aria-label="Filter status laporan" className="h-11 text-sm lg:h-9 lg:text-xs">
+              <SelectValue placeholder="Semua Status">{STATUS_LABELS[statusVal]}</SelectValue>
+            </SelectTrigger>
+            <SelectContent alignItemWithTrigger={false}>
+              <SelectItem value="ALL">Semua</SelectItem>
+              <SelectItem value="REVISION_REQUESTED">Perlu Revisi</SelectItem>
+              <SelectItem value="LATE">Terlambat</SelectItem>
+              <SelectItem value="ON_TIME">Tepat Waktu</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="w-full lg:w-40">
           <Select
             value={typeVal}
