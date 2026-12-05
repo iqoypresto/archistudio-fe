@@ -92,17 +92,17 @@ function SupervisorMobileCard({ spv }: { spv: SupervisorLatenessItem }) {
         </div>
         <StatusIndicator tone={tone} className="shrink-0 text-xs">{label}</StatusIndicator>
       </div>
-      <div className="grid grid-cols-3 gap-2 rounded-lg border border-border/70 bg-canvas/50 p-2.5 text-center text-xs">
+      <div className="grid grid-cols-3 gap-2 rounded-lg border border-border/70 bg-surface-elevated/50 p-2.5 text-center text-xs">
         <div>
-          <p className="text-[11px] text-text-muted">Total</p>
+          <p className="text-xs text-text-muted">Total</p>
           <p className="mt-0.5 font-semibold text-text-primary">{spv.totalReports}</p>
         </div>
         <div>
-          <p className="text-[11px] text-text-muted">Tepat</p>
+          <p className="text-xs text-text-muted">Tepat</p>
           <p className="mt-0.5 font-semibold text-status-success-fg">{spv.onTimeCount}</p>
         </div>
         <div>
-          <p className="text-[11px] text-text-muted">Terlambat</p>
+          <p className="text-xs text-text-muted">Terlambat</p>
           <p className="mt-0.5 font-semibold text-status-warning-fg">{spv.lateCount}</p>
         </div>
       </div>
@@ -129,8 +129,9 @@ export function SupervisorLatenessTable({
 }: SupervisorLatenessTableProps) {
   if (items.length === 0) {
     return (
-      <div className="border-t border-border p-4 sm:p-5">
+      <div className="border-t border-border">
         <EmptyState
+          bare
           title={hasFilters ? "Tidak ada pengawas yang cocok dengan filter" : "Belum ada data kedisiplinan supervisor"}
           description={
             hasFilters
@@ -156,7 +157,7 @@ export function SupervisorLatenessTable({
 
   return (
     <div className="border-t border-border tabular-nums">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-canvas/40 px-4 py-2.5 text-xs text-text-secondary sm:px-5">
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 bg-surface-elevated/40 px-4 py-2.5 text-xs text-text-secondary sm:px-5">
         <span>
           Rata-rata Ketepatan Tim: <strong className="font-semibold text-text-primary">{avgRate}%</strong>
         </span>

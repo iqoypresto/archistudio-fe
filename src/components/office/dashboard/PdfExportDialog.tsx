@@ -164,7 +164,7 @@ export function PdfExportDialog({
                 className="h-11 gap-1.5 sm:h-9"
               >
                 <Eye className="size-3.5" />
-                {exportMutation.isPending ? "Menyiapkan PDF..." : "Pratinjau & Unduh PDF"}
+                {exportMutation.isPending ? "Menyiapkan PDF…" : "Pratinjau & Unduh PDF"}
               </Button>
             </DialogFooter>
           </form>

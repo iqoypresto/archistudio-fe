@@ -125,7 +125,7 @@ export function AreaFormModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="code" className="text-xs font-medium">Kode Area</Label>
-              <Input id="code" placeholder="AR-01" className="h-9 text-xs uppercase" {...register("code")} />
+              <Input id="code" placeholder="AR-01" className="h-9 text-xs" {...register("code")} />
               {errors.code && <p className="text-xs text-status-danger-fg">{errors.code.message}</p>}
             </div>
             <div className="space-y-1.5">
@@ -154,7 +154,7 @@ export function AreaFormModal({
                         onValueChange={(val: string | null) => field.onChange(val ?? "")}
                       >
                         <SelectTrigger id="initialSupervisorId" className="h-9 text-xs">
-                          <SelectValue placeholder={isLoading ? "Memuat supervisor..." : "Pilih supervisor aktif"}>
+                          <SelectValue placeholder={isLoading ? "Memuat supervisor…" : "Pilih supervisor aktif"}>
                             {label}
                           </SelectValue>
                         </SelectTrigger>
@@ -169,7 +169,7 @@ export function AreaFormModal({
                     );
                   }}
                 />
-                <p className="text-[11px] text-text-muted">
+                <p className="text-xs text-text-muted">
                   Supervisor yang sedang bertugas di area atau proyek lain tetap dapat dipilih.
                 </p>
                 {errors.initialSupervisorId && (
@@ -186,11 +186,11 @@ export function AreaFormModal({
           )}
 
           <DialogFooter className="gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting} className="h-9">
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               Batal
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="h-9">
-              {isSubmitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Tambah Area"}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Menyimpan…" : isEditing ? "Simpan Perubahan" : "Tambah Area"}
             </Button>
           </DialogFooter>
         </form>

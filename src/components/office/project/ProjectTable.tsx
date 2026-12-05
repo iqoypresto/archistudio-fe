@@ -47,9 +47,12 @@ export function ProjectTable({
       header: "Proyek & Klien",
       cell: (row) => (
         <div className="space-y-0.5">
-          <p className="text-[13px] font-medium text-text-primary">
-            <span className="text-text-muted">{row.code}</span> {row.name}
-          </p>
+          <Link
+            href={`/office/projects/${row.id}`}
+            className="inline-block rounded text-[13px] font-medium text-text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="font-mono text-xs text-text-muted">{row.code}</span> {row.name}
+          </Link>
           <p className="text-xs text-text-secondary">
             {row.clientName} · {row.location}
           </p>
@@ -73,7 +76,7 @@ export function ProjectTable({
         return (
           <div className="space-y-0.5">
             <p className="text-[13px] text-text-primary">
-              {formatIdDate(row.startDate)} — {row.endDate ? formatIdDate(row.endDate) : "Fleksibel"}
+              {formatIdDate(row.startDate)} - {row.endDate ? formatIdDate(row.endDate) : "Fleksibel"}
             </p>
             <p className="text-xs text-text-muted">
               {formatShortTimezone(row.timezone)} · Libur: {holidays}

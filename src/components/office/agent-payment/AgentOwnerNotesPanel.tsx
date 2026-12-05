@@ -69,19 +69,20 @@ export function AgentOwnerNotesPanel({ agentId }: AgentOwnerNotesPanelProps) {
           maxLength={2000}
           value={newContent}
           onChange={(e) => setNewContent(e.target.value)}
-          placeholder="Tulis catatan rekam jejak pribadi untuk Agent ini..."
+          placeholder="Tulis catatan rekam jejak pribadi untuk Agent ini…"
           className="text-sm sm:text-xs"
         />
         {formError && <p className="text-xs text-status-danger-fg">{formError}</p>}
         <div className="flex justify-end">
           <Button type="submit" size="sm" disabled={createNote.isPending || !newContent.trim()} className="h-9 gap-1.5 text-xs">
-            <Plus className="size-3.5" /> {createNote.isPending ? "Menyimpan..." : "Tambah Catatan"}
+            <Plus className="size-3.5" /> {createNote.isPending ? "Menyimpan…" : "Tambah Catatan"}
           </Button>
         </div>
       </form>
 
       <div className="mt-4">
         <AsyncStateView
+          bare
           isLoading={notesQuery.isLoading}
           isError={notesQuery.isError}
           error={notesQuery.error}
@@ -92,9 +93,9 @@ export function AgentOwnerNotesPanel({ agentId }: AgentOwnerNotesPanelProps) {
           emptyDescription="Tambahkan catatan pengingat atau kesepakatan internal kapan saja."
         >
           {(res) => (
-            <div className="space-y-2.5">
+            <div className="divide-y divide-border/70 border-t border-border">
               {res.data.map((note) => (
-                <div key={note.id} className="rounded-lg border border-border bg-canvas/40 p-3">
+                <div key={note.id} className="py-3">
                   {editingNote?.id === note.id ? (
                     <form onSubmit={handleSaveEdit} className="space-y-2">
                       <Textarea
@@ -116,7 +117,7 @@ export function AgentOwnerNotesPanel({ agentId }: AgentOwnerNotesPanelProps) {
                   ) : (
                     <>
                       <p className="whitespace-pre-wrap text-xs leading-relaxed text-text-primary">{note.content}</p>
-                      <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-text-muted">
+                      <div className="mt-2 flex items-center justify-between gap-2 text-xs text-text-muted">
                         <span>{formatIdDate(note.updatedAt)}</span>
                         <div className="flex items-center gap-1">
                           <Button

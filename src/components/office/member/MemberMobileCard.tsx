@@ -43,18 +43,18 @@ export function MemberMobileCard({
 
       <p className="text-xs text-text-secondary">
         <strong className="font-medium text-text-primary">{getRoleLabel(row.role)}</strong>
-        {row.jobTitle ? ` · ${row.jobTitle}` : ""}
-        {workloadParts.length > 0 ? ` · ${workloadParts.join(" · ")}` : ""}
+        {row.jobTitle ? `, ${row.jobTitle}` : ""}
+        {workloadParts.length > 0 ? `, ${workloadParts.join(", ")}` : ""}
       </p>
 
       {isProtectedFromAdmin ? (
         <p className="text-xs text-text-muted">Dikelola Owner</p>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" size="sm" className="h-10 text-xs" onClick={() => onEdit(row)}>
+          <Button type="button" variant="outline" size="sm" className="h-11 text-xs" onClick={() => onEdit(row)}>
             Ubah
           </Button>
-          <Button type="button" variant="outline" size="sm" className="h-10 text-xs" onClick={() => onResetPassword(row)}>
+          <Button type="button" variant="outline" size="sm" className="h-11 text-xs" onClick={() => onResetPassword(row)}>
             Reset Sandi
           </Button>
           {!isSelf && (
@@ -62,7 +62,7 @@ export function MemberMobileCard({
               type="button"
               variant={row.isActive ? "destructive" : "outline"}
               size="sm"
-              className="col-span-2 h-10 text-xs"
+              className="col-span-2 h-11 text-xs"
               onClick={() => onToggleStatus(row)}
             >
               {row.isActive ? "Nonaktifkan Akun" : "Aktifkan Akun"}

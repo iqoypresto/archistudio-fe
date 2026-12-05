@@ -40,6 +40,7 @@ export function AssignmentHistoryDrawer({
 
         <div className="py-1 tabular-nums">
           <AsyncStateView
+            bare
             isLoading={historyQuery.isLoading}
             isError={historyQuery.isError}
             error={historyQuery.error}
@@ -79,7 +80,7 @@ export function AssignmentHistoryDrawer({
                         {item.supervisor.jobTitle} · {item.supervisor.phone}
                       </p>
                       <p className="text-xs text-text-muted">
-                        {formatIdDate(item.startDate)} —{" "}
+                        {formatIdDate(item.startDate)} -{" "}
                         {item.endDate ? formatIdDate(item.endDate) : "Sekarang"} · Ditetapkan oleh{" "}
                         {item.assignedBy.name}
                       </p>

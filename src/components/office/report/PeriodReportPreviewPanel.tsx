@@ -49,6 +49,7 @@ export function PeriodDailyPreviewPanel({
       </div>
 
       <AsyncStateView
+        bare
         isLoading={reportsQuery.isLoading}
         isError={reportsQuery.isError}
         error={reportsQuery.error}

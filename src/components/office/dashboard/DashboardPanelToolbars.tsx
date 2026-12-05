@@ -69,7 +69,7 @@ export function DashboardAreaToolbar({
         <Input
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder="Cari kode area, proyek, atau supervisor..."
+          placeholder="Cari kode area, proyek, atau supervisor…"
           className="h-11 pl-8 lg:h-9 lg:text-xs"
         />
       </div>
@@ -129,7 +129,7 @@ export function DashboardSupervisorToolbar({
           <Input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari nama atau username..."
+            placeholder="Cari nama atau username…"
             className="h-11 pl-8 sm:h-9 sm:text-xs"
           />
         </div>
@@ -144,7 +144,7 @@ export function DashboardSupervisorToolbar({
             onChange={(e) => onDateFromChange(e.target.value)}
             className="h-11 w-full tabular-nums sm:h-9 sm:w-36 sm:text-xs"
           />
-          <span className="hidden text-text-muted sm:inline">—</span>
+          <span className="hidden text-text-muted sm:inline">s.d.</span>
           <Input
             type="date"
             aria-label="Sampai tanggal"

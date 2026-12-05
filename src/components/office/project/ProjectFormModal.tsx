@@ -68,11 +68,11 @@ export function ProjectFormModal({
 
         <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
           <div className="space-y-3">
-            <p className="text-[11px] font-semibold tracking-wider text-text-muted uppercase">Identitas Proyek</p>
+            <p className="text-xs font-semibold text-text-secondary">Identitas Proyek</p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1">
                 <Label htmlFor="code" className="text-xs font-medium">Kode Project</Label>
-                <Input id="code" placeholder="PRJ-01" className="h-9 text-xs uppercase" {...register("code")} />
+                <Input id="code" placeholder="PRJ-01" className="h-9 text-xs" {...register("code")} />
                 {errors.code && <p className="text-xs text-status-danger-fg">{errors.code.message}</p>}
               </div>
               <div className="space-y-1">
@@ -97,11 +97,11 @@ export function ProjectFormModal({
           <ProjectScheduleSection register={register} control={control} errors={errors} />
 
           <DialogFooter className="gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting} className="h-9">
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               Batal
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="h-9">
-              {isSubmitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Buat Project"}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Menyimpan…" : isEditing ? "Simpan Perubahan" : "Buat Project"}
             </Button>
           </DialogFooter>
         </form>

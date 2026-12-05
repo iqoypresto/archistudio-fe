@@ -51,13 +51,13 @@ export function SegmentedControl<T extends string>({
               "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors tabular-nums md:h-8 md:px-2.5",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50",
               active
-                ? "bg-primary text-text-primary shadow-2xs ring-1 ring-white/15"
+                ? "bg-primary font-semibold text-primary-foreground"
                 : "text-text-secondary hover:text-text-primary",
             )}
           >
             <span>{option.label}</span>
             {option.count !== undefined && (
-              <span className={cn("text-[11px]", active ? "text-text-secondary" : "text-text-muted")}>
+              <span className={cn("text-xs", active ? "text-primary-foreground/75" : "text-text-muted")}>
                 {option.count}
               </span>
             )}

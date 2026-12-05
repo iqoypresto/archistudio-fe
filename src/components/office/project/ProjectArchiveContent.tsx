@@ -24,7 +24,7 @@ type ArchiveSort = "actionDesc" | "actionAsc" | "nameAsc";
 const SORT_LABELS: Record<ArchiveSort, string> = {
   actionDesc: "Tindakan Terbaru",
   actionAsc: "Tindakan Terlama",
-  nameAsc: "Nama A–Z",
+  nameAsc: "Nama (A-Z)",
 };
 
 const ARCHIVE_TYPE_OPTIONS = [
@@ -105,7 +105,7 @@ export function ProjectArchiveContent() {
             { value: "ALL", label: "Semua Tahun", count: allItems.length },
             ...allGroups.map((g) => ({ value: String(g.year), label: String(g.year), count: g.projects.length })),
           ]}
-          rightSlot={`${completedCount} selesai · ${manualCount} arsip manual · Mode baca saja`}
+          rightSlot={`${completedCount} selesai, ${manualCount} arsip manual (baca saja)`}
         />
 
         <div className="flex flex-col gap-3 p-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:px-5">
@@ -114,7 +114,7 @@ export function ProjectArchiveContent() {
             <Input
               value={search}
               onChange={(event) => setSearch(event.target.value)}
-              placeholder="Cari kode, nama proyek, klien, atau lokasi..."
+              placeholder="Cari kode, nama proyek, klien, atau lokasi…"
               className="h-11 pl-8 lg:h-9 lg:text-xs"
             />
           </div>
@@ -135,7 +135,7 @@ export function ProjectArchiveContent() {
                 <SelectContent alignItemWithTrigger={false}>
                   <SelectItem value="actionDesc">Tindakan Terbaru</SelectItem>
                   <SelectItem value="actionAsc">Tindakan Terlama</SelectItem>
-                  <SelectItem value="nameAsc">Nama A–Z</SelectItem>
+                  <SelectItem value="nameAsc">Nama (A-Z)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -148,6 +148,7 @@ export function ProjectArchiveContent() {
         </div>
 
         <AsyncStateView
+          bare
           isLoading={archiveQuery.isLoading}
           isError={archiveQuery.isError}
           error={archiveQuery.error}

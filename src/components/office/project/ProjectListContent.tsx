@@ -64,8 +64,12 @@ export function ProjectListContent() {
   const handleFilterChange = (updates: Partial<ProjectFilterParams>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
   };
+  const handleResetFilters = () => {
+    setFilters({ page: 1, pageSize: 10, sortBy: "createdAt", sortOrder: "desc" });
+  };
 
   const activeTab: ProjectStatusTab = filters.status ?? "ALL";
+  const hasFilters = Boolean(filters.search || filters.status);
   const statusCounts = projectsQuery.data?.statusCounts;
 
   return (
@@ -82,11 +86,8 @@ export function ProjectListContent() {
           canManage ? (
             <Button
               type="button"
-              onClick={() => {
-                setProjectToEdit(null);
-                setIsFormModalOpen(true);
-              }}
-              className="h-9 gap-1.5 text-xs"
+              onClick={() => { setProjectToEdit(null); setIsFormModalOpen(true); }}
+              className="gap-1.5 text-xs"
             >
               <FolderPlus className="size-3.5" />
               Tambah Project
@@ -99,21 +100,12 @@ export function ProjectListContent() {
         <UnderlineTabsBar
           ariaLabel="Filter status proyek aktif"
           activeValue={activeTab}
-          onChange={(tab) =>
-            handleFilterChange({
-              status: tab === "ALL" ? undefined : tab,
-              page: 1,
-            })
-          }
+          onChange={(tab) => handleFilterChange({ status: tab === "ALL" ? undefined : tab, page: 1 })}
           items={STATUS_TABS.map((t) => ({
             ...t,
             count: statusCounts
-              ? t.value === "ALL"
-                ? statusCounts.all
-                : statusCounts[t.value]
-              : t.value === activeTab
-                ? projectsQuery.data?.meta.totalItems
-                : undefined,
+              ? t.value === "ALL" ? statusCounts.all : statusCounts[t.value]
+              : t.value === activeTab ? projectsQuery.data?.meta.totalItems : undefined,
           }))}
           rightSlot={
             <span>
@@ -126,24 +118,34 @@ export function ProjectListContent() {
         />
 
         <div className="p-4 sm:px-5">
-          <ProjectFilters
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            onReset={() =>
-              setFilters({ page: 1, pageSize: 10, sortBy: "createdAt", sortOrder: "desc" })
-            }
-          />
+          <ProjectFilters filters={filters} onFilterChange={handleFilterChange} onReset={handleResetFilters} />
         </div>
 
         <AsyncStateView
+          bare
           isLoading={projectsQuery.isLoading}
           isError={projectsQuery.isError}
           error={projectsQuery.error}
           data={projectsQuery.data}
           isEmpty={(res) => res.data.length === 0}
           onRetry={() => projectsQuery.refetch()}
-          emptyTitle="Belum ada proyek"
-          emptyDescription="Tidak ada data proyek aktif yang sesuai dengan kriteria pencarian."
+          emptyTitle={hasFilters ? "Tidak ada proyek yang cocok" : "Belum ada proyek"}
+          emptyDescription={
+            hasFilters
+              ? "Coba ubah status proyek atau kata kunci pencarian."
+              : "Tambahkan proyek aktif pertama untuk mulai mengelola area dan laporan lapangan."
+          }
+          emptyAction={
+            hasFilters ? (
+              <Button type="button" variant="outline" size="sm" onClick={handleResetFilters}>
+                Reset Filter
+              </Button>
+            ) : canManage ? (
+              <Button type="button" size="sm" onClick={() => { setProjectToEdit(null); setIsFormModalOpen(true); }}>
+                <FolderPlus className="mr-1.5 size-3.5" /> Tambah Project
+              </Button>
+            ) : undefined
+          }
         >
           {(result) => (
             <ProjectTable

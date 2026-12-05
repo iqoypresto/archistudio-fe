@@ -67,6 +67,7 @@ export function MemberContent() {
   };
 
   const activeRoleTab: RoleTab = filters.role ?? "ALL";
+  const hasFilters = Boolean(filters.search || filters.role || filters.isActive !== undefined);
 
   return (
     <div className="space-y-5">
@@ -85,7 +86,7 @@ export function MemberContent() {
               setUserToEdit(null);
               setIsFormModalOpen(true);
             }}
-            className="h-9 gap-1.5 text-xs"
+            className="gap-1.5 text-xs"
           >
             <UserPlus className="size-3.5" />
             Tambah Anggota
@@ -97,12 +98,7 @@ export function MemberContent() {
         <UnderlineTabsBar
           ariaLabel="Filter peran anggota"
           activeValue={activeRoleTab}
-          onChange={(tab) =>
-            handleFilterChange({
-              role: tab === "ALL" ? undefined : tab,
-              page: 1,
-            })
-          }
+          onChange={(tab) => handleFilterChange({ role: tab === "ALL" ? undefined : tab, page: 1 })}
           items={ROLE_TABS.map((t) => ({
             ...t,
             count: summary
@@ -115,28 +111,36 @@ export function MemberContent() {
           }))}
           rightSlot={
             usersQuery.data
-              ? `${activeCount} aktif · ${inactiveCount} nonaktif${summary ? "" : " (halaman ini)"}`
+              ? `${activeCount} aktif, ${inactiveCount} nonaktif${summary ? "" : " (halaman ini)"}`
               : undefined
           }
         />
 
         <div className="p-4 sm:px-5">
-          <MemberFilters
-            filters={filters}
-            onFilterChange={handleFilterChange}
-            onReset={handleResetFilters}
-          />
+          <MemberFilters filters={filters} onFilterChange={handleFilterChange} onReset={handleResetFilters} />
         </div>
 
         <AsyncStateView
+          bare
           isLoading={usersQuery.isLoading}
           isError={usersQuery.isError}
           error={usersQuery.error}
           data={usersQuery.data}
           isEmpty={(res) => res.data.length === 0}
           onRetry={() => usersQuery.refetch()}
-          emptyTitle="Belum ada anggota"
-          emptyDescription="Tidak ada data anggota tim yang sesuai dengan kriteria filter."
+          emptyTitle={hasFilters ? "Tidak ada anggota yang cocok" : "Belum ada anggota"}
+          emptyDescription={
+            hasFilters
+              ? "Coba ubah kata kunci pencarian, peran, atau status aktif."
+              : "Tambahkan akun anggota tim internal untuk mulai mengelola operasional."
+          }
+          emptyAction={
+            hasFilters ? (
+              <Button type="button" variant="outline" size="sm" onClick={handleResetFilters}>
+                Reset Filter
+              </Button>
+            ) : undefined
+          }
         >
           {(result) => (
             <MemberTable

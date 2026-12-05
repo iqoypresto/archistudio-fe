@@ -3,7 +3,7 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import { Loader2, RotateCcw, Search, Upload } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UnderlineTabsBar } from "@/components/ui/UnderlineTabsNav";
 import { useDeleteProjectDocumentMutation, useProjectDocumentsQuery, useProjectDocumentUpload } from "@/hooks/project-document.hooks";
 import { useProjectDetailQuery } from "@/hooks/project.hooks";
+import { cn } from "@/lib/utils";
 import { getDocumentTypeLabel, PROJECT_DOCUMENT_ACCEPT, resolveProjectDocumentPermissions } from "@/lib/validation/project-document.validation";
 import { useAuthStore } from "@/stores/auth.store";
 import type { ProjectDocumentItem, ProjectDocumentType } from "@/types/api/project-document.types";
@@ -19,7 +20,7 @@ import { DocumentOutList } from "./DocumentOutList";
 
 type DocumentSort = "newest" | "oldest" | "name";
 
-const SORT_LABELS: Record<DocumentSort, string> = { newest: "Terbaru", oldest: "Terlama", name: "Nama A–Z" };
+const SORT_LABELS: Record<DocumentSort, string> = { newest: "Terbaru", oldest: "Terlama", name: "Nama (A-Z)" };
 const DOC_TABS: readonly { value: ProjectDocumentType; label: string }[] = [
   { value: "QUOTATION", label: "Quotation" },
   { value: "BAST", label: "BAST" },
@@ -79,6 +80,12 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
   const activeLabel = getDocumentTypeLabel(activeType);
   const hasFilters = Boolean(search.trim() || sortBy !== "newest");
   const handleReset = () => { setSearch(""); setSortBy("newest"); };
+  const uploadControl = (
+    <label className={cn(buttonVariants({ variant: "default" }), "w-full cursor-pointer gap-1.5 text-xs focus-within:ring-2 focus-within:ring-ring sm:w-auto")}>
+      {isUploading ? <><Loader2 className="size-3.5 motion-safe:animate-spin motion-reduce:animate-none" /> Mengunggah…</> : <><Upload className="size-3.5" /> Unggah {activeLabel}</>}
+      <Input type="file" multiple accept={PROJECT_DOCUMENT_ACCEPT} onChange={handleFileChange} disabled={isUploading} className="sr-only" />
+    </label>
+  );
 
   return (
     <div className="space-y-5">
@@ -95,14 +102,7 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
             }
           />
         }
-        action={
-          canMutate ? (
-            <label className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-within:ring-2 focus-within:ring-ring sm:h-9 sm:w-auto">
-              {isUploading ? <><Loader2 className="size-3.5 animate-spin" /> Mengunggah...</> : <><Upload className="size-3.5" /> Unggah {activeLabel}</>}
-              <Input type="file" multiple accept={PROJECT_DOCUMENT_ACCEPT} onChange={handleFileChange} disabled={isUploading} className="sr-only" />
-            </label>
-          ) : undefined
-        }
+        action={canMutate ? uploadControl : undefined}
       />
 
       <section className="overflow-hidden rounded-xl border border-border bg-surface tabular-nums">
@@ -121,7 +121,7 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder={`Cari nama file ${activeLabel}...`}
+                placeholder={`Cari nama file ${activeLabel}…`}
                 className="h-10 pl-8 text-xs sm:h-9"
               />
             </div>
@@ -135,7 +135,7 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
                   <SelectContent alignItemWithTrigger={false}>
                     <SelectItem value="newest">Terbaru</SelectItem>
                     <SelectItem value="oldest">Terlama</SelectItem>
-                    <SelectItem value="name">Nama A–Z</SelectItem>
+                    <SelectItem value="name">Nama (A-Z)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -149,6 +149,7 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
         )}
 
         <AsyncStateView
+          bare
           isLoading={docsQuery.isLoading}
           isError={docsQuery.isError}
           error={docsQuery.error}
@@ -168,6 +169,8 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
               <Button type="button" variant="outline" size="sm" onClick={handleReset}>
                 Reset Filter
               </Button>
+            ) : canMutate ? (
+              uploadControl
             ) : undefined
           }
         >

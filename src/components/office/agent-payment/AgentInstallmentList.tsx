@@ -71,16 +71,22 @@ export function AgentInstallmentList({
   }
 
   const isPaidOff = agent.contractStatus === "PAID";
+  const contractBig = BigInt(agent.contractAmount);
+  const paidBig = BigInt(agent.totalPaid);
+  const paidPct =
+    contractBig > BigInt(0)
+      ? Math.min(100, Number((paidBig * BigInt(100)) / contractBig))
+      : 0;
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
-      <div className="border-b border-border bg-canvas/40 px-4 py-2.5 lg:hidden">
+      <div className="border-b border-border bg-surface-elevated/40 px-4 py-2.5 lg:hidden">
         <Button
           type="button"
           variant="outline"
           size="sm"
           onClick={onBackToList}
-          className="h-10 gap-1.5 px-3 text-xs text-text-secondary hover:text-text-primary"
+          className="h-11 gap-1.5 px-3 text-xs text-text-secondary hover:text-text-primary"
         >
           <ArrowLeft className="size-3.5" /> Kembali ke Daftar Agent
         </Button>
@@ -110,20 +116,30 @@ export function AgentInstallmentList({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
-          <div className="rounded-lg border border-border bg-canvas/40 p-3">
-            <p className="text-[11px] text-text-muted">Nilai Kontrak</p>
+        <div className="grid grid-cols-1 divide-y divide-border border-t border-border pt-3 tabular-nums sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          <div className="py-2 sm:py-0 sm:pr-4">
+            <p className="text-xs text-text-muted">Nilai Kontrak</p>
             <p className="mt-1 text-sm font-semibold text-text-primary">{formatRupiahBigInt(agent.contractAmount)}</p>
           </div>
-          <div className="rounded-lg border border-border bg-canvas/40 p-3">
-            <p className="text-[11px] text-text-muted">Total Sudah Dibayar ({agent.activePaymentCount}×)</p>
+          <div className="py-2 sm:px-4 sm:py-0">
+            <p className="text-xs text-text-muted">Total Sudah Dibayar ({agent.activePaymentCount}×)</p>
             <p className="mt-1 text-sm font-semibold text-text-primary">{formatRupiahBigInt(agent.totalPaid)}</p>
           </div>
-          <div className="rounded-lg border border-border bg-canvas/40 p-3">
-            <p className="text-[11px] text-text-muted">Sisa Kontrak</p>
+          <div className="py-2 sm:py-0 sm:pl-4">
+            <p className="text-xs text-text-muted">Sisa Kontrak</p>
             <p className={`mt-1 text-sm font-semibold ${BigInt(agent.remaining) > BigInt(0) ? "text-status-warning-fg" : "text-text-primary"}`}>
               {formatRupiahBigInt(agent.remaining)}
             </p>
+          </div>
+        </div>
+
+        <div className="space-y-1.5 tabular-nums">
+          <div className="flex items-center justify-between text-xs">
+            <span className="text-text-muted">Progres Pelunasan</span>
+            <span className="font-semibold text-text-primary">{paidPct}%</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-active">
+            <div className="h-full rounded-full bg-primary" style={{ width: `${paidPct}%` }} />
           </div>
         </div>
 
@@ -139,6 +155,7 @@ export function AgentInstallmentList({
       </div>
 
       <AsyncStateView
+        bare
         isLoading={isLoading}
         isError={isError}
         error={error}

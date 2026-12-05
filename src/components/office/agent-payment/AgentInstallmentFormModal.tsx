@@ -148,7 +148,7 @@ export function AgentInstallmentFormModal({
               </div>
 
               <PaymentProofField
-                label="Bukti Transfer (Wajib — JPG/PNG, maks. 2 MB) *"
+                label="Bukti Transfer (Wajib, JPG/PNG, maks. 2 MB) *"
                 proof={proof}
                 isUploading={uploadMutation.isPending}
                 errorMessage={proofError ?? errors.proofStoredFileId?.message ?? null}
@@ -161,7 +161,7 @@ export function AgentInstallmentFormModal({
             <DialogFooter className="gap-2">
               <Button type="button" variant="outline" size="sm" onClick={onClose} className="h-11 sm:h-9">Batal</Button>
               <Button type="submit" size="sm" disabled={isSubmitting || uploadMutation.isPending || !proof} className="h-11 sm:h-9">
-                {isSubmitting ? "Menyimpan..." : "Simpan Pembayaran"}
+                {isSubmitting ? "Menyimpan…" : "Simpan Pembayaran"}
               </Button>
             </DialogFooter>
           </form>

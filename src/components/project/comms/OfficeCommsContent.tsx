@@ -110,7 +110,7 @@ export function OfficeCommsContent({
         titleSuffix={<PageInfoDialog title={`Tentang ${pageTitle}`} description={pageDescription} />}
         action={
           canMutate ? (
-            <Button type="button" onClick={openCreateModal} className="h-9 gap-1.5 text-xs">
+            <Button type="button" onClick={openCreateModal} className="gap-1.5 text-xs">
               <Plus className="size-3.5" /> Tambah Catatan
             </Button>
           ) : undefined
@@ -138,6 +138,7 @@ export function OfficeCommsContent({
         </div>
 
         <AsyncStateView
+          bare
           isLoading={commsQuery.isLoading}
           isError={commsQuery.isError}
           error={commsQuery.error}
@@ -156,7 +157,7 @@ export function OfficeCommsContent({
                 Reset Filter
               </Button>
             ) : canMutate ? (
-              <Button type="button" onClick={openCreateModal} className="h-9 gap-1.5 text-xs">
+              <Button type="button" onClick={openCreateModal} className="gap-1.5 text-xs">
                 <Plus className="size-3.5" /> Tambah Catatan
               </Button>
             ) : undefined

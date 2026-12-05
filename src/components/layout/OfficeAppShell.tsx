@@ -13,6 +13,7 @@ import { useAuthStore } from "@/stores/auth.store";
 import { useSidebarNavStore } from "@/stores/sidebar-nav.store";
 import type { AuthUserProfile, UserRole } from "@/types/api/auth.types";
 import { FloatingAddProjectButton } from "./FloatingAddProjectButton";
+import { OfficeDesktopTopbar } from "./OfficeDesktopTopbar";
 import { OfficeSidebar } from "./OfficeSidebar";
 import { WorkspaceBreadcrumbs } from "./WorkspaceBreadcrumbs";
 import { getGlobalNavGroups, getProjectNavGroups } from "./workspace-nav.config";
@@ -57,7 +58,7 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
 
   return (
     <SidebarProvider defaultOpen>
-      <div className="flex min-h-dvh bg-canvas lg:items-start lg:gap-4 lg:p-4">
+      <div className="flex min-h-dvh bg-canvas lg:items-start">
         <OfficeSidebar
           role={role}
           projectId={activeProjectId}
@@ -69,7 +70,13 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
         />
         <SidebarInset>
           <OfficeMobileTopbar role={role} projectTitle={projectTitle} user={user} />
-          <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-24 lg:px-6 lg:pt-3 lg:pb-24">
+          <OfficeDesktopTopbar
+            role={user?.role}
+            breadcrumbGroups={breadcrumbGroups}
+            projectTitle={activeProjectId ? projectTitle : undefined}
+            projectHref={activeProjectId ? `/office/projects/${activeProjectId}` : undefined}
+          />
+          <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-24 lg:px-6 lg:pt-5 lg:pb-10">
             {showMobileBreadcrumbs && (
               <WorkspaceBreadcrumbs
                 groups={breadcrumbGroups}
@@ -119,7 +126,7 @@ function OfficeMobileTopbar({
               <p className="text-[13px] font-semibold leading-tight tracking-tight text-text-primary">
                 ArchiStudio
               </p>
-              <p className="truncate text-[11px] leading-tight text-text-muted">
+              <p className="truncate text-xs leading-tight text-text-muted">
                 {projectTitle}
               </p>
             </div>

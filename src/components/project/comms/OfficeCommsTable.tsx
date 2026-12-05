@@ -105,7 +105,7 @@ export function OfficeCommsTable({
             <span className="truncate">{row.attachmentName ?? "Lampiran"}</span>
           </button>
         ) : (
-          <span className="text-xs text-text-muted">—</span>
+          <span className="text-xs text-text-muted">-</span>
         ),
     },
     {

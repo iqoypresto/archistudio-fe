@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ServerDataTable, type DataColumn } from "@/components/ui/ServerDataTable";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
+import { cn } from "@/lib/utils";
 import { formatTimeInTimezone } from "@/lib/utils/office-format";
 import { getRoleLabel } from "@/lib/utils/role";
 import { resolveAreaStatusBadgeTone } from "@/lib/validation/dashboard.validation";
@@ -61,7 +62,7 @@ function renderAreaNote(area: DashboardAreaStatusItem) {
   if (area.isLate) {
     return <span className="text-[13px] text-text-muted">Dikirim setelah batas waktu</span>;
   }
-  return <span className="text-[13px] text-text-muted">—</span>;
+  return <span className="text-[13px] text-text-muted">-</span>;
 }
 
 const COLUMNS: DataColumn<DashboardAreaStatusItem>[] = [
@@ -129,10 +130,14 @@ const COLUMNS: DataColumn<DashboardAreaStatusItem>[] = [
         <div className="flex items-center justify-end">
           <Link
             href={`/office/reports/${area.reportId}`}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface-input px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-active hover:text-text-primary"
+            title="Buka detail laporan"
+            aria-label={`Buka detail laporan area ${area.areaName}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon" }),
+              "h-8 w-8 p-0 text-text-secondary hover:text-text-primary focus-visible:ring-2",
+            )}
           >
-            Detail
-            <ArrowRight className="size-3" />
+            <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
       ) : null,
@@ -146,8 +151,9 @@ export function DashboardAreaTable({
 }: DashboardAreaTableProps) {
   if (areas.length === 0) {
     return (
-      <div className="border-t border-border p-4 sm:p-5">
+      <div className="border-t border-border">
         <EmptyState
+          bare
           title={hasFilters ? "Tidak ada area yang cocok dengan filter" : "Belum ada area aktif"}
           description={
             hasFilters

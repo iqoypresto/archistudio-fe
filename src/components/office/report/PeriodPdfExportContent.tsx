@@ -149,7 +149,7 @@ export function PeriodPdfExportContent({ projectId, mode }: { projectId: string;
             </p>
           )}
           {!isMonthly && validRange && (
-            <div className="rounded-lg border border-border bg-canvas/60 px-3.5 py-2.5 text-xs text-text-secondary">
+            <div className="rounded-lg border border-border bg-surface-elevated/50 px-3.5 py-2.5 text-xs text-text-secondary">
               Periode terpilih: <strong className="text-text-primary">{rangeDays} hari kalender</strong> (maks. 7 hari).
             </div>
           )}
@@ -157,7 +157,7 @@ export function PeriodPdfExportContent({ projectId, mode }: { projectId: string;
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <Button type="submit" disabled={isPending || (isMonthly ? !month : !validRange)} className="h-11 w-full gap-1.5 text-xs sm:h-9 sm:w-auto">
               <Eye className="size-3.5" />
-              {isPending ? "Menyiapkan Pratinjau PDF..." : isMonthly ? "Pratinjau & Unduh PDF Bulanan" : "Pratinjau & Unduh PDF Rentang"}
+              {isPending ? "Menyiapkan Pratinjau PDF…" : isMonthly ? "Pratinjau & Unduh PDF Bulanan" : "Pratinjau & Unduh PDF Rentang"}
             </Button>
           </div>
         </form>

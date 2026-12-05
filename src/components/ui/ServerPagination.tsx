@@ -14,9 +14,9 @@ import { PaginationPageSizeSelect } from "./PaginationPageSizeSelect";
 export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 
 const paginationButtonTheme =
-  "border-[var(--project-border,rgba(255,255,255,0.12))] bg-[var(--project-surface,var(--surface-input))] text-[var(--project-action,var(--secondary-foreground))] hover:border-[var(--project-action,rgba(255,255,255,0.24))] hover:bg-[var(--project-canvas,var(--surface-active))] hover:text-[var(--project-action-hover,var(--text-primary))]";
+  "border-[var(--project-border,var(--border))] bg-[var(--project-surface,var(--surface-input))] text-[var(--project-action,var(--text-secondary))] hover:border-[var(--project-action,var(--ring))] hover:bg-[var(--project-canvas,var(--surface-active))] hover:text-[var(--project-action-hover,var(--text-primary))]";
 const activePaginationButtonTheme =
-  "border-[var(--project-action,rgba(255,255,255,0.38))] bg-[var(--project-action,var(--primary))] text-white shadow-[0_0_0_1px_rgba(255,255,255,0.08)] hover:bg-[var(--project-action-hover,var(--primary-hover))] hover:text-white";
+  "border-[var(--project-action,var(--primary))] bg-[var(--project-action,var(--primary))] text-primary-foreground hover:bg-[var(--project-action-hover,var(--primary-hover))] hover:text-primary-foreground";
 
 export interface ServerPaginationProps {
   meta: PaginationMeta;
@@ -75,7 +75,7 @@ export function ServerPagination({
       aria-busy={isUpdating || undefined}
     >
       <p className="text-xs text-text-secondary">
-        Menampilkan <span className="font-semibold text-text-primary">{startItem}–{endItem}</span>{" "}
+        Menampilkan <span className="font-semibold text-text-primary">{startItem}-{endItem}</span>{" "}
         dari <span className="font-semibold text-text-primary">{meta.totalItems}</span> data
       </p>
 

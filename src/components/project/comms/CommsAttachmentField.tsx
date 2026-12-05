@@ -53,7 +53,7 @@ export function CommsAttachmentField({
   return (
     <div className="space-y-1.5">
       <Label htmlFor="comms-attachment-input">
-        Lampiran (Opsional — 1 file PDF/Word/Excel, maks. 5 MB)
+        Lampiran (Opsional, 1 file PDF/Word/Excel, maks. 5 MB)
       </Label>
 
       {attachment ? (
@@ -97,8 +97,8 @@ export function CommsAttachmentField({
         >
           {isUploading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Mengunggah lampiran...
+              <Loader2 className="h-4 w-4 motion-safe:animate-spin motion-reduce:animate-none" />
+              Mengunggah lampiran…
             </>
           ) : (
             <>

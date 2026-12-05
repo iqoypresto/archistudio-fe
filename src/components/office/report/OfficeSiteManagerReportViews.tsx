@@ -3,7 +3,6 @@
 import { useCallback, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { SiteManagerReportDetail } from "@/components/site-manager/report/SiteManagerReportDetail";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/PageHeader";
@@ -11,6 +10,7 @@ import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
 import { useOfficeSiteManagerReportsQuery } from "@/hooks/site-manager-report.hooks";
 import { cn } from "@/lib/utils";
 import type { ListOfficeSiteManagerReportsQuery } from "@/types/api/site-manager-report.types";
+import { OfficeSiteManagerReportDetail } from "./OfficeSiteManagerReportDetail";
 import { OfficeSiteManagerReportFilters } from "./OfficeSiteManagerReportFilters";
 import { OfficeSiteManagerReportTable } from "./OfficeSiteManagerReportTable";
 
@@ -67,6 +67,7 @@ export function OfficeSiteManagerReportListView() {
         </div>
 
         <AsyncStateView
+          bare
           isLoading={query.isLoading}
           isError={query.isError}
           error={query.error}
@@ -116,7 +117,7 @@ export function OfficeSiteManagerReportDetailView({ reportId }: { reportId: stri
           </Link>
         }
       />
-      <SiteManagerReportDetail reportId={reportId} surface="office" />
+      <OfficeSiteManagerReportDetail reportId={reportId} />
     </div>
   );
 }

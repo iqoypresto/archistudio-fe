@@ -21,7 +21,7 @@ interface PaymentProofFieldProps {
 }
 
 export function PaymentProofField({
-  label = "Bukti Pembayaran (Opsional — JPG/PNG, maks. 2 MB)",
+  label = "Bukti Pembayaran (Opsional, JPG/PNG, maks. 2 MB)",
   proof,
   existingContentPath,
   isUploading,
@@ -96,8 +96,8 @@ export function PaymentProofField({
         >
           {isUploading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Mengunggah bukti ke storage...
+              <Loader2 className="h-4 w-4 motion-safe:animate-spin motion-reduce:animate-none" />
+              Mengunggah bukti ke storage…
             </>
           ) : (
             <>

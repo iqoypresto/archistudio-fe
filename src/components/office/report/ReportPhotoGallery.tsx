@@ -63,14 +63,14 @@ export function ReportPhotoGallery({
               type="button"
               aria-label={`Buka foto ${photo.caption ?? index + 1}`}
               onClick={() => setActiveIndex(index)}
-              className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-input/50 text-left transition-colors hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-input/50 text-left transition-colors hover:border-white/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="overflow-hidden bg-canvas">
                 <StoredFileImage
                   contentPath={photo.contentPath}
                   alt={photo.caption ?? `Foto ${index + 1}`}
                   variant="thumb"
-                  className="aspect-4/3 w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+                  className="aspect-4/3 w-full object-cover"
                   fallbackClassName="aspect-4/3 w-full"
                 />
               </div>
@@ -78,7 +78,7 @@ export function ReportPhotoGallery({
                 <p className="truncate text-xs font-medium text-text-primary">
                   {photo.caption || `Foto #${index + 1}`}
                 </p>
-                <div className="space-y-0.5 text-[11px] text-text-muted">
+                <div className="space-y-0.5 text-xs text-text-muted">
                   <p>
                     Diambil:{" "}
                     <span className="text-text-secondary">

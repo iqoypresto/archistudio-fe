@@ -23,7 +23,7 @@ interface ProjectScheduleSectionProps {
 export function ProjectScheduleSection({ register, control, errors }: ProjectScheduleSectionProps) {
   return (
     <div className="space-y-3 border-t border-border pt-3.5">
-      <p className="text-[11px] font-semibold tracking-wider text-text-muted uppercase">
+      <p className="text-xs font-semibold text-text-secondary">
         Jadwal &amp; Operasional
       </p>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -35,7 +35,7 @@ export function ProjectScheduleSection({ register, control, errors }: ProjectSch
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <Label htmlFor="endDate" className="text-xs font-medium">Target Selesai</Label>
-            <span className="text-[11px] text-text-muted">Opsional</span>
+            <span className="text-xs text-text-muted">Opsional</span>
           </div>
           <Input id="endDate" type="date" className="h-9 text-xs tabular-nums" {...register("endDate")} />
           {errors.endDate && <p className="text-xs text-status-danger-fg">{errors.endDate.message}</p>}

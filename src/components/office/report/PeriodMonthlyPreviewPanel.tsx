@@ -15,7 +15,7 @@ type MonthlyAreaSort = "missingDesc" | "lateDesc" | "codeAsc";
 const SORT_LABELS: Record<MonthlyAreaSort, string> = {
   missingDesc: "Belum Lapor Terbanyak",
   lateDesc: "Terlambat Terbanyak",
-  codeAsc: "Kode Area A–Z",
+  codeAsc: "Kode Area (A-Z)",
 };
 
 const MONTHLY_COLUMNS: DataColumn<MonthlyAreaMetricsItem>[] = [
@@ -107,7 +107,7 @@ export function PeriodMonthlyPreviewPanel({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama atau kode area..."
+              placeholder="Cari nama atau kode area…"
               className="h-10 pl-8 text-xs sm:h-9"
             />
           </div>
@@ -121,7 +121,7 @@ export function PeriodMonthlyPreviewPanel({
                 <SelectContent alignItemWithTrigger={false}>
                   <SelectItem value="missingDesc">Belum Lapor Terbanyak</SelectItem>
                   <SelectItem value="lateDesc">Terlambat Terbanyak</SelectItem>
-                  <SelectItem value="codeAsc">Kode Area A–Z</SelectItem>
+                  <SelectItem value="codeAsc">Kode Area (A-Z)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -135,6 +135,7 @@ export function PeriodMonthlyPreviewPanel({
       )}
 
       <AsyncStateView
+        bare
         isLoading={summaryQuery.isLoading}
         isError={summaryQuery.isError}
         error={summaryQuery.error}
@@ -160,21 +161,21 @@ export function PeriodMonthlyPreviewPanel({
                 <p className="text-[13px] font-semibold text-text-primary">
                   <span className="text-text-muted">{area.areaCode}</span> {area.areaName}
                 </p>
-                <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-border/70 bg-canvas/50 p-2 text-center text-xs">
+                <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-border/70 bg-surface-elevated/50 p-2 text-center text-xs">
                   <div>
-                    <p className="text-[10px] text-text-muted">Wajib</p>
+                    <p className="text-xs text-text-muted">Wajib</p>
                     <p className="mt-0.5 font-semibold text-text-primary">{area.requiredDays}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-text-muted">Tepat</p>
+                    <p className="text-xs text-text-muted">Tepat</p>
                     <p className="mt-0.5 font-semibold text-status-success-fg">{area.onTime}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-text-muted">Telat</p>
+                    <p className="text-xs text-text-muted">Telat</p>
                     <p className="mt-0.5 font-semibold text-status-warning-fg">{area.late}</p>
                   </div>
                   <div>
-                    <p className="text-[10px] text-text-muted">Belum</p>
+                    <p className="text-xs text-text-muted">Belum</p>
                     <p className={`mt-0.5 font-semibold ${area.missing > 0 ? "text-status-danger-fg" : "text-text-muted"}`}>
                       {area.missing}
                     </p>

@@ -60,7 +60,7 @@ export function OfficeExpenseFilters({
     <div className="space-y-3">
       <ReportMobileSearchBar
         value={searchInput}
-        placeholder="Cari keterangan, pengawas, proyek, atau area..."
+        placeholder="Cari keterangan, pengawas, proyek, atau area…"
         panelId="office-expense-filter-panel"
         mobileOpen={mobileOpen}
         activeCount={countActiveExtraFilters(filters)}
@@ -77,7 +77,7 @@ export function OfficeExpenseFilters({
               maxLength={100}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari keterangan, pengawas, proyek, atau area..."
+              placeholder="Cari keterangan, pengawas, proyek, atau area…"
               className="h-9 pl-8 text-xs"
             />
           </div>
@@ -135,7 +135,7 @@ export function OfficeExpenseFilters({
               onChange={(e) => onChange({ dateFrom: e.target.value || undefined })}
               className="h-11 w-full tabular-nums lg:h-9 lg:w-38 lg:text-xs"
             />
-            <span className="hidden text-text-muted lg:inline">—</span>
+            <span className="hidden text-text-muted lg:inline">s.d.</span>
             <Input
               type="date"
               aria-label="Sampai tanggal pengeluaran"

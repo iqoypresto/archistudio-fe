@@ -42,7 +42,7 @@ export function MemberTable({
         const isSelf = row.id === currentActor?.id;
         return (
           <div className="space-y-0.5">
-            <p className="text-[13px] font-medium text-text-primary">
+            <p className={`text-[13px] font-medium ${row.isActive ? "text-text-primary" : "text-text-muted"}`}>
               {row.name}
               {isSelf && <span className="ml-1.5 text-xs font-normal text-text-muted">(Anda)</span>}
             </p>
@@ -60,10 +60,12 @@ export function MemberTable({
         if (row.activeAreaCount) workloadParts.push(`${row.activeAreaCount} area aktif`);
         return (
           <div className="space-y-0.5">
-            <p className="text-[13px] font-medium text-text-primary">{getRoleLabel(row.role)}</p>
+            <p className={`text-[13px] font-medium ${row.isActive ? "text-text-primary" : "text-text-muted"}`}>
+              {getRoleLabel(row.role)}
+            </p>
             <p className="text-xs text-text-muted">
               {row.jobTitle || "-"}
-              {workloadParts.length > 0 ? ` · ${workloadParts.join(" · ")}` : ""}
+              {workloadParts.length > 0 ? `, ${workloadParts.join(", ")}` : ""}
             </p>
           </div>
         );
@@ -148,7 +150,6 @@ export function MemberTable({
       columns={columns}
       data={users}
       getRowKey={(row) => row.id}
-      getRowClassName={(row) => (!row.isActive ? "opacity-60" : undefined)}
       renderMobileCard={(row) => (
         <MemberMobileCard
           row={row}

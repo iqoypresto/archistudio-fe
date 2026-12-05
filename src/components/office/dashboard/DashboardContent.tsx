@@ -94,7 +94,7 @@ export function DashboardContent() {
               {(summaryQuery.isFetching || summaryQuery.isError) && (
                 <p role="status" aria-live="polite" className="text-xs text-text-muted">
                   {summaryQuery.isFetching
-                    ? "Memperbarui ringkasan pemantauan..."
+                    ? "Memperbarui ringkasan pemantauan…"
                     : "Ringkasan belum berhasil diperbarui. Data sebelumnya tetap ditampilkan."}
                 </p>
               )}
@@ -152,6 +152,7 @@ export function DashboardContent() {
                       onReset={resetSupervisorFilters}
                     />
                     <AsyncStateView
+                      bare
                       data={latenessQuery.data}
                       isLoading={latenessQuery.isLoading}
                       isError={latenessQuery.isError}

@@ -59,7 +59,7 @@ export function ReportMobileSearchBar({
         <SlidersHorizontal className="size-3.5" aria-hidden="true" />
         <span>Filter</span>
         {activeCount > 0 && (
-          <span className="inline-flex size-5 items-center justify-center rounded-full bg-white/15 text-[11px] font-semibold tabular-nums">
+          <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary-foreground/15 text-xs font-semibold tabular-nums">
             {activeCount}
           </span>
         )}
@@ -105,7 +105,7 @@ export function ReportSecondaryFilterRow({
       <div className="grid grid-cols-2 gap-2 text-xs text-text-secondary lg:flex lg:items-center">
         <span className="hidden lg:inline">Periode:</span>
         <label className="space-y-1 lg:space-y-0">
-          <span className="block text-[11px] text-text-muted lg:hidden">Dari tanggal</span>
+          <span className="block text-xs text-text-muted lg:hidden">Dari tanggal</span>
           <Input
             type="date"
             aria-label="Dari tanggal"
@@ -115,9 +115,9 @@ export function ReportSecondaryFilterRow({
             className="h-11 w-full tabular-nums lg:h-9 lg:w-38 lg:text-xs"
           />
         </label>
-        <span className="hidden text-text-muted lg:inline">—</span>
+        <span className="hidden text-text-muted lg:inline">s.d.</span>
         <label className="space-y-1 lg:space-y-0">
-          <span className="block text-[11px] text-text-muted lg:hidden">Sampai tanggal</span>
+          <span className="block text-xs text-text-muted lg:hidden">Sampai tanggal</span>
           <Input
             type="date"
             aria-label="Sampai tanggal"

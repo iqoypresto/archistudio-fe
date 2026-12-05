@@ -18,8 +18,8 @@ type ProjectSortPreset = "createdAt_desc" | "name_asc" | "code_asc" | "startDate
 
 const SORT_LABELS: Record<ProjectSortPreset, string> = {
   createdAt_desc: "Terbaru ditambahkan",
-  name_asc: "Nama A–Z",
-  code_asc: "Kode A–Z",
+  name_asc: "Nama (A-Z)",
+  code_asc: "Kode (A-Z)",
   startDate_desc: "Tanggal mulai terbaru",
 };
 
@@ -65,7 +65,7 @@ export function ProjectFilters({ filters, onFilterChange, onReset }: ProjectFilt
         <Input
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Cari kode, nama proyek, klien, atau lokasi..."
+          placeholder="Cari kode, nama proyek, klien, atau lokasi…"
           className="h-11 pl-8 sm:h-9 sm:text-xs"
         />
       </div>
@@ -78,8 +78,8 @@ export function ProjectFilters({ filters, onFilterChange, onReset }: ProjectFilt
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
               <SelectItem value="createdAt_desc">Terbaru ditambahkan</SelectItem>
-              <SelectItem value="name_asc">Nama A–Z</SelectItem>
-              <SelectItem value="code_asc">Kode A–Z</SelectItem>
+              <SelectItem value="name_asc">Nama (A-Z)</SelectItem>
+              <SelectItem value="code_asc">Kode (A-Z)</SelectItem>
               <SelectItem value="startDate_desc">Tanggal mulai terbaru</SelectItem>
             </SelectContent>
           </Select>

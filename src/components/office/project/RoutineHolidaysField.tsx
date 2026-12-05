@@ -30,7 +30,7 @@ export function RoutineHolidaysField({ value, onChange }: RoutineHolidaysFieldPr
               className={cn(
                 "h-11 rounded-lg border text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:h-9",
                 isSelected
-                  ? "border-white/25 bg-primary text-text-primary"
+                  ? "border-transparent bg-primary font-semibold text-primary-foreground"
                   : "border-border bg-surface-input text-text-secondary hover:text-text-primary",
               )}
             >

@@ -84,7 +84,7 @@ export function MemberFormModal({
 
         <form onSubmit={handleSubmit(onFormSubmit)} className="space-y-4">
           <div className="space-y-3">
-            <p className="text-[11px] font-semibold tracking-wider text-text-muted uppercase">
+            <p className="text-xs font-semibold text-text-secondary">
               Identitas &amp; Akses Login
             </p>
             <div className="space-y-1.5">
@@ -121,7 +121,7 @@ export function MemberFormModal({
           </div>
 
           <div className="space-y-3 border-t border-border pt-3.5">
-            <p className="text-[11px] font-semibold tracking-wider text-text-muted uppercase">
+            <p className="text-xs font-semibold text-text-secondary">
               Peran &amp; Paraf Laporan
             </p>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -153,27 +153,27 @@ export function MemberFormModal({
                   )}
                 />
                 {isTargetOwner ? (
-                  <p className="text-[11px] text-text-muted">Peran akun Owner terkunci dan tidak dapat diturunkan.</p>
+                  <p className="text-xs text-text-muted">Peran akun Owner terkunci dan tidak dapat diturunkan.</p>
                 ) : isEditingSelf ? (
-                  <p className="text-[11px] text-text-muted">Anda tidak dapat mengubah peran akun Anda sendiri.</p>
+                  <p className="text-xs text-text-muted">Anda tidak dapat mengubah peran akun Anda sendiri.</p>
                 ) : isAdminActor ? (
-                  <p className="text-[11px] text-text-muted">Admin hanya dapat mengelola Supervisor.</p>
+                  <p className="text-xs text-text-muted">Admin hanya dapat mengelola Supervisor.</p>
                 ) : null}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="jobTitle" className="text-xs font-medium">Jabatan Paraf</Label>
                 <Input id="jobTitle" placeholder="Supervisor Lapangan" className="h-9 text-xs" {...register("jobTitle")} />
-                <p className="text-[11px] text-text-muted">Tampil pada blok paraf laporan &amp; PDF.</p>
+                <p className="text-xs text-text-muted">Tampil pada blok paraf laporan &amp; PDF.</p>
               </div>
             </div>
           </div>
 
           <DialogFooter className="gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting} className="h-9">
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               Batal
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="h-9">
-              {isSubmitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Buat Akun"}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Menyimpan…" : isEditing ? "Simpan Perubahan" : "Buat Akun"}
             </Button>
           </DialogFooter>
         </form>

@@ -106,7 +106,7 @@ export function ProjectAreasSection({
           </span>
         </div>
         {canEditArea && (
-          <Button type="button" size="sm" onClick={onAddArea} className="h-8 gap-1.5 px-3 text-xs">
+          <Button type="button" size="sm" onClick={onAddArea} className="h-11 gap-1.5 px-3 text-xs md:h-8">
             <Plus className="size-3.5" /> Tambah Area
           </Button>
         )}
@@ -121,7 +121,7 @@ export function ProjectAreasSection({
               maxLength={100}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Cari nama, kode area, atau pengawas..."
+              placeholder="Cari nama, kode area, atau pengawas…"
               className="h-10 pl-8 text-xs md:h-9"
             />
           </div>
@@ -151,6 +151,7 @@ export function ProjectAreasSection({
 
       <div className="p-5">
         <AsyncStateView
+          bare
           isLoading={isLoading}
           isError={isError}
           error={error}

@@ -63,7 +63,7 @@ export function AreaCard({
         </div>
 
         <div className="border-t border-border/70 pt-3">
-          <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">
+          <p className="text-xs font-medium text-text-muted">
             Pengawas Aktif
           </p>
           {active ? (
@@ -74,13 +74,13 @@ export function AreaCard({
               </p>
               <p className="truncate text-xs text-text-secondary">
                 {active.supervisor.role
-                  ? `${getRoleLabel(active.supervisor.role)} · ${active.supervisor.jobTitle}`
-                  : active.supervisor.jobTitle}{" "}
-                · Sejak {formatIdDate(active.startDate)}
+                  ? `${getRoleLabel(active.supervisor.role)}, ${active.supervisor.jobTitle}`
+                  : active.supervisor.jobTitle}
+                , sejak {formatIdDate(active.startDate)}
               </p>
               {isSupervisorInactive && (
-                <p className="pt-0.5 text-[11px] font-medium text-status-danger-fg">
-                  Akun pengawas sedang nonaktif — segera ganti pengawas area ini.
+                <p className="pt-0.5 text-xs font-medium text-status-danger-fg">
+                  Akun pengawas sedang nonaktif, segera ganti pengawas area ini.
                 </p>
               )}
             </div>
@@ -92,7 +92,7 @@ export function AreaCard({
         </div>
 
         <div className="border-t border-border/70 pt-3">
-          <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">
+          <p className="text-xs font-medium text-text-muted">
             Site Manager Area
           </p>
           {area.activeSiteManagerAssignment ? (
@@ -113,7 +113,7 @@ export function AreaCard({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-10 flex-1 text-xs text-text-primary md:h-8"
+                className="h-11 flex-1 text-xs text-text-primary md:h-8"
                 onClick={() => onAssignSupervisor(area)}
               >
                 {active ? "Ganti Pengawas" : "Tugaskan Pengawas"}
@@ -122,7 +122,7 @@ export function AreaCard({
                 type="button"
                 size="sm"
                 variant="outline"
-                className="h-10 flex-1 text-xs text-text-primary md:h-8"
+                className="h-11 flex-1 text-xs text-text-primary md:h-8"
                 onClick={() => onAssignSiteManager(area)}
               >
                 {area.activeSiteManagerAssignment ? "Ganti Site Manager" : "Tugaskan Site Manager"}
@@ -139,7 +139,7 @@ export function AreaCard({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-10 gap-1.5 text-xs text-text-secondary hover:text-text-primary md:hidden"
+                  className="h-11 gap-1.5 text-xs text-text-secondary hover:text-text-primary md:hidden"
                   onClick={() => onViewHistory(area)}
                 >
                   <History className="size-3.5" /> Riwayat
@@ -163,7 +163,7 @@ export function AreaCard({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-10 gap-1.5 text-xs text-text-secondary hover:text-text-primary md:hidden"
+                  className="h-11 gap-1.5 text-xs text-text-secondary hover:text-text-primary md:hidden"
                   onClick={() => onEdit(area)}
                 >
                   <Pencil className="size-3.5" /> Ubah

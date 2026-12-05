@@ -61,8 +61,14 @@ export function ProjectNavList({
                         <motion.span
                           layoutId={`active-nav-${layoutGroupId}`}
                           transition={{ type: "spring", bounce: 0.18, duration: reduceMotion ? 0 : 0.3 }}
-                          className="absolute inset-0 rounded-lg bg-primary-soft"
+                          className="absolute inset-0 rounded-lg bg-surface-active"
                           aria-hidden="true"
+                        />
+                      )}
+                      {isActive && isOpen && !isCollapsed && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute left-0 top-1.5 bottom-1.5 z-20 w-0.5 rounded-full bg-primary"
                         />
                       )}
                       <SidebarMenuButton
@@ -99,10 +105,10 @@ export function ProjectNavList({
                     }}
                     title={isCollapsed ? group.label : undefined}
                     className={cn(
-                      "flex min-h-11 w-full items-center justify-start gap-3 rounded-lg px-3 text-left text-xs font-semibold uppercase tracking-wide text-text-muted hover:bg-surface-active hover:text-text-primary",
+                      "flex min-h-11 w-full items-center justify-start gap-3 rounded-lg px-3 text-left text-xs font-medium text-text-muted hover:bg-surface-active hover:text-text-primary",
                       largeTouchTarget && "min-h-12",
                       isCollapsed && "justify-center px-0",
-                      isCollapsed && Boolean(activeItem) && "bg-primary-soft text-text-primary",
+                      isCollapsed && Boolean(activeItem) && "bg-surface-active text-text-primary",
                     )}
                   >
                     {GroupIcon && <GroupIcon className="size-5 shrink-0" aria-hidden="true" />}

@@ -26,7 +26,7 @@ export function PdfExportReadinessPanel({ projectId, date }: PdfExportReadinessP
 
   if (!ready) {
     return (
-      <div className="rounded-lg border border-border bg-canvas/60 px-3.5 py-3 text-xs text-text-muted">
+      <div className="rounded-lg border border-border bg-surface-elevated/50 px-3.5 py-3 text-xs text-text-muted">
         Pilih proyek dan tanggal terlebih dahulu untuk mengecek kelengkapan laporan tiap area.
       </div>
     );
@@ -34,8 +34,8 @@ export function PdfExportReadinessPanel({ projectId, date }: PdfExportReadinessP
 
   if (isLoading && !data) {
     return (
-      <div className="rounded-lg border border-border bg-canvas/60 px-3.5 py-3 text-xs text-text-muted">
-        Memeriksa kelengkapan laporan area...
+      <div className="rounded-lg border border-border bg-surface-elevated/50 px-3.5 py-3 text-xs text-text-muted">
+        Memeriksa kelengkapan laporan area…
       </div>
     );
   }
@@ -53,7 +53,7 @@ export function PdfExportReadinessPanel({ projectId, date }: PdfExportReadinessP
   const missing = required.filter((a) => a.status === "BELUM_LAPOR");
 
   return (
-    <div className="space-y-2 rounded-lg border border-border bg-canvas/60 p-3 tabular-nums">
+    <div className="space-y-2 rounded-lg border border-border bg-surface-elevated/50 p-3 tabular-nums">
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium text-text-primary">Kelengkapan Area</span>
         <span
@@ -76,7 +76,7 @@ export function PdfExportReadinessPanel({ projectId, date }: PdfExportReadinessP
               </span>
               <StatusIndicator
                 tone={resolveAreaStatusBadgeTone(area.status)}
-                className="shrink-0 text-[11px]"
+                className="shrink-0 text-xs"
               >
                 {SHORT_STATUS[area.status]}
               </StatusIndicator>

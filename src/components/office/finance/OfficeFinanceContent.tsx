@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { ProjectFilePreviewDialog } from "@/components/field/project/ProjectFilePreviewDialog";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
@@ -97,18 +96,6 @@ export function OfficeFinanceContent() {
             description="Ringkasan mingguan per proyek dan riwayat pengeluaran lapangan lintas proyek beserta bukti fotonya."
           />
         }
-        action={
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => void exportWeek()}
-            disabled={!summaryProjectId}
-            className="h-10 w-full gap-1.5 text-xs sm:h-9 sm:w-auto"
-          >
-            <FileDown className="size-3.5" /> Ekspor Excel (CSV)
-          </Button>
-        }
       />
 
       <OfficeFinanceSummaryCard
@@ -119,6 +106,8 @@ export function OfficeFinanceContent() {
         summary={summaryQuery.data}
         onProjectChange={setSummaryProjectOverride}
         onShiftWeek={(days) => setWeekStart((d) => shiftDays(d, days))}
+        onExportCsv={() => void exportWeek()}
+        isExportDisabled={!summaryProjectId}
       />
 
       <section className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -136,6 +125,7 @@ export function OfficeFinanceContent() {
         </div>
 
         <AsyncStateView
+          bare
           isLoading={listQuery.isLoading}
           isError={listQuery.isError}
           error={listQuery.error}

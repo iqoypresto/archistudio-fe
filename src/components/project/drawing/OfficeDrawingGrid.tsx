@@ -29,19 +29,19 @@ export function OfficeDrawingGrid({
       {items.map((item, index) => (
         <article
           key={item.id}
-          className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-input/40 transition-colors hover:border-white/20"
+          className="flex flex-col overflow-hidden rounded-xl border border-border bg-surface-input/40 transition-colors hover:border-white/25"
         >
           <button
             type="button"
             aria-label={`Pratinjau ${item.fileName}`}
             onClick={() => onPreview(pageOffset + index)}
-            className="group relative aspect-4/3 w-full overflow-hidden bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative aspect-4/3 w-full overflow-hidden bg-canvas focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <StoredFileImage
               contentPath={item.contentPath}
               alt={item.fileName}
               variant="thumb"
-              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
+              className="h-full w-full object-cover"
               fallbackClassName="h-full w-full"
             />
           </button>
@@ -53,14 +53,14 @@ export function OfficeDrawingGrid({
               </p>
             </div>
             {item.archivedAt ? (
-              <StatusIndicator tone="muted" className="shrink-0 text-[11px]">Diarsipkan</StatusIndicator>
+              <StatusIndicator tone="muted" className="shrink-0 text-xs">Diarsipkan</StatusIndicator>
             ) : canManage ? (
               <>
                 <Button
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="h-10 shrink-0 px-3 text-xs text-text-secondary hover:text-text-primary md:hidden"
+                  className="h-11 shrink-0 px-3 text-xs text-text-secondary hover:text-text-primary md:hidden"
                   onClick={() => onArchive(item)}
                   disabled={isArchiving}
                 >

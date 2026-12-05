@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { formatCurrencyIdr } from "@/lib/validation/payment.validation";
 import type { DashboardSystemOverview } from "@/types/api/dashboard.types";
 
@@ -9,7 +8,7 @@ interface DashboardSystemOverviewPanelProps {
 
 const rowClass = "flex items-center justify-between gap-3 py-2";
 const headerLinkClass =
-  "inline-flex min-h-9 items-center gap-1 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary sm:min-h-0";
+  "inline-flex min-h-9 items-center text-xs font-medium text-text-secondary underline-offset-4 transition-colors hover:text-text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded sm:min-h-0";
 
 export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOverviewPanelProps) {
   const { projects, team, recentActivity, payments } = overview;
@@ -21,13 +20,13 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
     (payments ? payments.overdueUnpaidCount > 0 : false);
 
   return (
-    <div className="border-t border-border p-4 sm:p-5 tabular-nums">
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-canvas/40 p-4">
+    <div className="border-t border-border tabular-nums">
+      <div className="grid grid-cols-1 gap-px bg-border lg:grid-cols-2">
+        <section className="bg-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Portofolio Proyek</h3>
+            <h3 className="text-xs font-semibold text-text-primary">Portofolio Proyek</h3>
             <Link href="/office/projects" className={headerLinkClass}>
-              Kelola Proyek <ArrowRight className="size-3" />
+              Kelola Proyek
             </Link>
           </div>
           <dl className="mt-3 divide-y divide-border/60 text-xs">
@@ -43,7 +42,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
               <dt className="text-text-secondary">Selesai &amp; Arsip Manual</dt>
               <dd className="text-right font-semibold text-text-primary">
                 <Link href="/office/archive" className="underline-offset-4 hover:underline">
-                  {totalArchived} proyek ({projects.completed} selesai · {projects.archivedManual} manual)
+                  {totalArchived} proyek ({projects.completed} selesai, {projects.archivedManual} manual)
                 </Link>
               </dd>
             </div>
@@ -56,22 +55,22 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
           </dl>
         </section>
 
-        <section className="rounded-xl border border-border bg-canvas/40 p-4">
+        <section className="bg-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Tim Internal &amp; Kesehatan Penugasan</h3>
+            <h3 className="text-xs font-semibold text-text-primary">Tim Internal &amp; Kesehatan Penugasan</h3>
             <Link href="/office/members" className={headerLinkClass}>
-              Anggota Tim <ArrowRight className="size-3" />
+              Anggota Tim
             </Link>
           </div>
           <dl className="mt-3 divide-y divide-border/60 text-xs">
             <div className={rowClass}>
               <dt className="text-text-secondary">Akun Aktif / Nonaktif</dt>
-              <dd className="shrink-0 font-semibold text-text-primary">{team.totalActive} aktif · {team.inactiveCount} nonaktif</dd>
+              <dd className="shrink-0 font-semibold text-text-primary">{team.totalActive} aktif, {team.inactiveCount} nonaktif</dd>
             </div>
             <div className={rowClass}>
               <dt className="text-text-secondary">Komposisi Peran Aktif</dt>
               <dd className="text-right font-medium text-text-secondary">
-                {team.ownerCount} Owner · {team.adminCount} Admin · {team.siteManagerCount} SM · {team.supervisorCount} SPV
+                {team.ownerCount} Owner, {team.adminCount} Admin, {team.siteManagerCount} SM, {team.supervisorCount} SPV
               </dd>
             </div>
             <div className={rowClass}>
@@ -89,12 +88,12 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
           </dl>
         </section>
 
-        <section className="rounded-xl border border-border bg-canvas/40 p-4">
+        <section className="bg-surface p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
+            <h3 className="text-xs font-semibold text-text-primary">
               Aktivitas Proyek ({recentActivity.days} Hari Terakhir)
             </h3>
-            <span className="shrink-0 text-[11px] text-text-muted">Seluruh proyek</span>
+            <span className="shrink-0 text-xs text-text-muted">Seluruh proyek</span>
           </div>
           <dl className="mt-3 divide-y divide-border/60 text-xs">
             <div className={rowClass}>
@@ -119,9 +118,9 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
         </section>
 
         {payments && (
-          <section className="rounded-xl border border-border bg-canvas/40 p-4">
+          <section className="bg-surface p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Pembayaran HR Belum Dibayar</h3>
+              <h3 className="text-xs font-semibold text-text-primary">Pembayaran HR Belum Dibayar</h3>
               <div className="flex items-center gap-3">
                 <Link href="/office/hr/freelance/payment" className={headerLinkClass}>Freelance</Link>
                 <Link href="/office/hr/agent/payment" className={headerLinkClass}>Agent</Link>
@@ -147,7 +146,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
               <div className="flex items-center justify-between gap-3 pt-2">
                 <dt className="text-text-secondary">Rincian Kategori</dt>
                 <dd className="text-right font-medium text-text-secondary">
-                  {payments.freelanceUnpaidCount} Freelance · {payments.agentUnpaidCount} Agent
+                  {payments.freelanceUnpaidCount} Freelance, {payments.agentUnpaidCount} Agent
                 </dd>
               </div>
             </dl>
@@ -156,7 +155,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
       </div>
 
       {!hasAttention && (
-        <p className="mt-3 text-xs text-text-muted">
+        <p className="border-t border-border px-4 py-3 text-xs text-text-muted sm:px-5">
           Tidak ada temuan konfigurasi proyek, penugasan pengawas, atau tagihan jatuh tempo yang perlu segera ditangani.
         </p>
       )}

@@ -21,7 +21,7 @@ export function ModalContextStrip({
         className,
       )}
     >
-      {kicker && <p className="text-[11px] font-medium text-text-muted">{kicker}</p>}
+      {kicker && <p className="text-xs font-medium text-text-muted">{kicker}</p>}
       <p className="mt-0.5 text-sm font-semibold text-text-primary">{title}</p>
       {meta && <p className="mt-0.5 text-xs text-text-secondary">{meta}</p>}
     </div>
@@ -45,7 +45,7 @@ export function ModalNoteBox({
         "rounded-lg border px-3.5 py-2.5 text-xs leading-relaxed",
         tone === "danger"
           ? "border-status-danger-fg/20 bg-status-danger-bg text-status-danger-fg"
-          : "border-border bg-canvas/70 text-text-secondary",
+          : "border-border bg-surface-input/70 text-text-secondary",
         className,
       )}
     >
@@ -67,13 +67,13 @@ export function ModalMetricStrip({ items, className }: ModalMetricStripProps) {
   return (
     <div
       className={cn(
-        "grid grid-cols-2 divide-x divide-border rounded-lg border border-border bg-canvas/70 tabular-nums",
+        "grid grid-cols-2 divide-x divide-border rounded-lg border border-border bg-surface-input/70 tabular-nums",
         className,
       )}
     >
       {items.map((item) => (
         <div key={item.label} className="px-3.5 py-2.5">
-          <p className="text-[11px] text-text-muted">{item.label}</p>
+          <p className="text-xs text-text-muted">{item.label}</p>
           <p
             className={cn(
               "mt-0.5 text-sm font-semibold",

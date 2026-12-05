@@ -8,6 +8,7 @@ interface ErrorStateProps {
   description?: string;
   onRetry?: () => void;
   retryLabel?: string;
+  bare?: boolean;
   className?: string;
 }
 
@@ -16,16 +17,11 @@ export function ErrorState({
   description = "Terjadi kendala saat mengambil data dari server.",
   onRetry,
   retryLabel = "Coba Lagi",
+  bare = false,
   className,
 }: ErrorStateProps) {
-  return (
-    <Card
-      role="alert"
-      className={cn(
-        "flex flex-col items-center justify-center gap-0 rounded-xl border border-status-danger-fg/25 bg-status-danger-bg px-6 py-8 text-center shadow-none ring-0",
-        className
-      )}
-    >
+  const content = (
+    <>
       <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-surface text-status-danger-fg shadow-xs">
         <AlertCircle className="size-6" />
       </div>
@@ -42,6 +38,29 @@ export function ErrorState({
           {retryLabel}
         </Button>
       )}
+    </>
+  );
+
+  if (bare) {
+    return (
+      <div
+        role="alert"
+        className={cn("flex flex-col items-center justify-center px-6 py-8 text-center", className)}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Card
+      role="alert"
+      className={cn(
+        "flex flex-col items-center justify-center gap-0 rounded-xl border border-status-danger-fg/25 bg-status-danger-bg px-6 py-8 text-center shadow-none ring-0",
+        className
+      )}
+    >
+      {content}
     </Card>
   );
 }

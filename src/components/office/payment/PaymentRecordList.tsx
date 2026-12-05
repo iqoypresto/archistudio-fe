@@ -73,13 +73,13 @@ export function PaymentRecordList({
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
       {onBackToList && (
-        <div className="border-b border-border bg-canvas/40 px-4 py-2.5 lg:hidden">
+        <div className="border-b border-border bg-surface-elevated/40 px-4 py-2.5 lg:hidden">
           <Button
             type="button"
             variant="outline"
             size="sm"
             onClick={onBackToList}
-            className="h-10 gap-1.5 px-3 text-xs text-text-secondary hover:text-text-primary"
+            className="h-11 gap-1.5 px-3 text-xs text-text-secondary hover:text-text-primary"
           >
             <ArrowLeft className="size-3.5" />
             Kembali ke Daftar {payeeLabel}
@@ -99,7 +99,7 @@ export function PaymentRecordList({
         </Button>
       </div>
 
-      <div className="grid grid-cols-2 divide-x divide-border border-b border-border bg-canvas/40">
+      <div className="grid grid-cols-2 divide-x divide-border border-b border-border bg-surface-elevated/40">
         <div className="px-4 py-3 sm:px-5 sm:py-3.5">
           <p className="text-xs text-text-muted">Sudah Dibayar ({selectedPayee.summary.paidCount})</p>
           <p className="mt-1 truncate text-base font-semibold text-text-primary sm:text-lg">
@@ -119,7 +119,7 @@ export function PaymentRecordList({
       </div>
 
       <div className="flex flex-col gap-3 p-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
-        <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Riwayat Transaksi</h3>
+        <h3 className="text-sm font-semibold text-text-primary">Riwayat Transaksi</h3>
         <div className="flex flex-wrap items-center gap-2">
           <SegmentedControl
             ariaLabel="Filter status pembayaran"
@@ -143,6 +143,7 @@ export function PaymentRecordList({
       </div>
 
       <AsyncStateView
+        bare
         isLoading={isLoading}
         isError={isError}
         error={error}

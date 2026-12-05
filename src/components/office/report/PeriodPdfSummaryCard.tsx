@@ -9,7 +9,7 @@ interface PeriodPdfSummaryCardProps {
 export function PeriodPdfSummaryCard({ project, isMonthly }: PeriodPdfSummaryCardProps) {
   return (
     <aside className="rounded-xl border border-border bg-surface p-5">
-      <h2 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
+      <h2 className="text-xs font-semibold text-text-primary">
         Ringkasan Isi Dokumen PDF
       </h2>
       <dl className="mt-3.5 divide-y divide-border/70 text-xs">

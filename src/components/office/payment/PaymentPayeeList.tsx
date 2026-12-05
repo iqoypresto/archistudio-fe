@@ -43,19 +43,24 @@ export function PaymentPayeeList(props: PaymentPayeeListProps) {
   const hasFilter = Boolean(search.trim() || statusFilter !== "ALL");
 
   return (
-    <section className={cn("overflow-hidden rounded-xl border border-border bg-surface lg:col-span-4", className)}>
-      <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+    <section
+      className={cn(
+        "overflow-hidden rounded-xl border border-border bg-surface lg:sticky lg:top-16 lg:col-span-4 lg:flex lg:max-h-[calc(100dvh-5rem)] lg:flex-col",
+        className,
+      )}
+    >
+      <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3.5">
         <h2 className="text-sm font-semibold text-text-primary">Daftar {label}</h2>
         <span className="text-xs text-text-muted">{people?.length ?? 0} orang</span>
       </div>
 
-      <div className="space-y-2.5 border-b border-border p-3.5">
+      <div className="shrink-0 space-y-2.5 border-b border-border p-3.5">
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
           <Input
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder={`Cari nama atau HP ${label.toLowerCase()}...`}
+            placeholder={`Cari nama atau HP ${label.toLowerCase()}…`}
             className="h-11 pl-8 lg:h-9 lg:text-xs"
           />
         </div>
@@ -93,87 +98,90 @@ export function PaymentPayeeList(props: PaymentPayeeListProps) {
         </div>
       </div>
 
-      <AsyncStateView
-        isLoading={isLoading}
-        isError={isError}
-        error={error}
-        data={people}
-        isEmpty={(items) => items.length === 0}
-        onRetry={onRetry}
-        emptyTitle={hasFilter ? `Tidak ada ${label.toLowerCase()} sesuai filter` : `Belum ada data ${label.toLowerCase()}`}
-        emptyDescription={
-          hasFilter
-            ? "Ubah kata kunci pencarian atau filter status untuk melihat daftar lainnya."
-            : `Tambahkan ${label.toLowerCase()} pertama untuk mulai mencatat riwayat pembayaran.`
-        }
-        emptyAction={
-          hasFilter ? (
-            <Button type="button" variant="outline" size="sm" onClick={onResetFilters} className="h-9 text-xs">
-              Reset Filter
-            </Button>
-          ) : (
-            <Button type="button" onClick={onAddPerson} className="h-9 gap-1.5 text-xs">
-              <Plus className="size-3.5" />
-              Tambah {label}
-            </Button>
-          )
-        }
-      >
-        {(items) => (
-          <div className="divide-y divide-border/70">
-            {items.map((person) => {
-              const isActive = person.id === activePersonId;
-              const hasUnpaid = person.summary.unpaidCount > 0;
-              const overdueCount = person.summary.overdueUnpaidCount ?? 0;
-              return (
-                <button
-                  key={person.id}
-                  type="button"
-                  aria-pressed={isActive}
-                  onClick={() => onSelectPerson(person.id)}
-                  className={cn(
-                    "relative flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors",
-                    isActive ? "bg-surface-active/70" : "hover:bg-surface-input/50",
-                  )}
-                >
-                  {isActive && (
-                    <span aria-hidden="true" className="absolute inset-y-2.5 left-0 w-0.5 rounded-r bg-text-primary" />
-                  )}
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-[13px] font-semibold text-text-primary">{person.name}</span>
-                    <div className="flex shrink-0 items-center gap-1.5">
-                      <span
-                        className={cn(
-                          "text-[11px] font-medium",
-                          overdueCount > 0
-                            ? "text-status-danger-fg"
+      <div className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto">
+        <AsyncStateView
+          bare
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          data={people}
+          isEmpty={(items) => items.length === 0}
+          onRetry={onRetry}
+          emptyTitle={hasFilter ? `Tidak ada ${label.toLowerCase()} sesuai filter` : `Belum ada data ${label.toLowerCase()}`}
+          emptyDescription={
+            hasFilter
+              ? "Ubah kata kunci pencarian atau filter status untuk melihat daftar lainnya."
+              : `Tambahkan ${label.toLowerCase()} pertama untuk mulai mencatat riwayat pembayaran.`
+          }
+          emptyAction={
+            hasFilter ? (
+              <Button type="button" variant="outline" size="sm" onClick={onResetFilters} className="h-9 text-xs">
+                Reset Filter
+              </Button>
+            ) : (
+              <Button type="button" onClick={onAddPerson} className="h-9 gap-1.5 text-xs">
+                <Plus className="size-3.5" />
+                Tambah {label}
+              </Button>
+            )
+          }
+        >
+          {(items) => (
+            <div className="divide-y divide-border/70">
+              {items.map((person) => {
+                const isActive = person.id === activePersonId;
+                const hasUnpaid = person.summary.unpaidCount > 0;
+                const overdueCount = person.summary.overdueUnpaidCount ?? 0;
+                return (
+                  <button
+                    key={person.id}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => onSelectPerson(person.id)}
+                    className={cn(
+                      "relative flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors",
+                      isActive ? "bg-surface-active/70" : "hover:bg-surface-input/50",
+                    )}
+                  >
+                    {isActive && (
+                      <span aria-hidden="true" className="absolute top-0 bottom-0 left-0 w-0.5 bg-primary" />
+                    )}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="truncate text-[13px] font-semibold text-text-primary">{person.name}</span>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <span
+                          className={cn(
+                            "text-xs font-medium",
+                            overdueCount > 0
+                              ? "text-status-danger-fg"
+                              : hasUnpaid
+                                ? "text-status-warning-fg"
+                                : "text-text-muted",
+                          )}
+                        >
+                          {overdueCount > 0
+                            ? `${overdueCount} jatuh tempo`
                             : hasUnpaid
-                              ? "text-status-warning-fg"
-                              : "text-text-muted",
-                        )}
-                      >
-                        {overdueCount > 0
-                          ? `${overdueCount} jatuh tempo`
-                          : hasUnpaid
-                            ? `${person.summary.unpaidCount} belum lunas`
-                            : `${person.summary.recordCount} lunas`}
-                      </span>
-                      <ChevronRight className="size-4 text-text-muted lg:hidden" aria-hidden="true" />
+                              ? `${person.summary.unpaidCount} belum lunas`
+                              : `${person.summary.recordCount} lunas`}
+                        </span>
+                        <ChevronRight className="size-4 text-text-muted lg:hidden" aria-hidden="true" />
+                      </div>
                     </div>
-                  </div>
-                  <p className="text-xs text-text-muted">{person.phone ?? "Tanpa nomor HP"}</p>
-                  <p className="pt-0.5 text-xs text-text-secondary">
-                    Belum dibayar:{" "}
-                    <span className={cn("font-medium", hasUnpaid ? "text-text-primary" : "text-text-muted")}>
-                      {formatCurrencyIdr(person.summary.totalUnpaid)}
-                    </span>
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </AsyncStateView>
+                    <p className="text-xs text-text-muted">{person.phone ?? "Tanpa nomor HP"}</p>
+                    <p className="pt-0.5 text-xs text-text-secondary">
+                      Belum dibayar:{" "}
+                      <span className={cn("font-medium", hasUnpaid ? "text-text-primary" : "text-text-muted")}>
+                        {formatCurrencyIdr(person.summary.totalUnpaid)}
+                      </span>
+                    </p>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </AsyncStateView>
+      </div>
     </section>
   );
 }

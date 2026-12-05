@@ -3,7 +3,7 @@
 import { useMemo, useState, type ChangeEvent } from "react";
 import { Loader2, RotateCcw, Search, Upload } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ServerPagination } from "@/components/ui/ServerPagination";
 import { useArchiveDrawingMutation, useDrawingUpload, useProjectDrawingsQuery } from "@/hooks/drawing.hooks";
 import { useProjectDetailQuery } from "@/hooks/project.hooks";
+import { cn } from "@/lib/utils";
 import { resolveDrawingPermissions } from "@/lib/validation/drawing.validation";
 import { useAuthStore } from "@/stores/auth.store";
 import type { PaginationMeta } from "@/types/api";
@@ -24,7 +25,7 @@ type DrawingViewMode = "ACTIVE" | "ARCHIVED";
 type DrawingSort = "newest" | "oldest" | "name";
 
 const PAGE_SIZE_OPTIONS = [12, 24, 48] as const;
-const SORT_LABELS: Record<DrawingSort, string> = { newest: "Terbaru", oldest: "Terlama", name: "Nama A–Z" };
+const SORT_LABELS: Record<DrawingSort, string> = { newest: "Terbaru", oldest: "Terlama", name: "Nama (A-Z)" };
 const DRAWING_VIEW_OPTIONS = [{ value: "ACTIVE", label: "Aktif" }, { value: "ARCHIVED", label: "Diarsipkan" }] as const;
 
 function buildMeta(totalItems: number, page: number, pageSize: number): PaginationMeta {
@@ -106,8 +107,13 @@ export function OfficeDrawingGalleryContent({ projectId }: { projectId: string }
         }
         action={
           canManage ? (
-            <label className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-white/15 bg-primary px-3.5 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-within:ring-2 focus-within:ring-ring sm:h-9 sm:w-auto">
-              {isUploading ? <><Loader2 className="size-3.5 animate-spin" /> Mengunggah...</> : <><Upload className="size-3.5" /> Unggah Drawing</>}
+            <label
+              className={cn(
+                buttonVariants({ variant: "default" }),
+                "w-full cursor-pointer gap-1.5 text-xs focus-within:ring-2 focus-within:ring-ring sm:w-auto",
+              )}
+            >
+              {isUploading ? <><Loader2 className="size-3.5 motion-safe:animate-spin motion-reduce:animate-none" /> Mengunggah…</> : <><Upload className="size-3.5" /> Unggah Drawing</>}
               <Input type="file" accept="image/jpeg,image/png,image/webp" onChange={handleFileChange} disabled={isUploading} className="sr-only" />
             </label>
           ) : undefined
@@ -121,7 +127,7 @@ export function OfficeDrawingGalleryContent({ projectId }: { projectId: string }
             <Input
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-              placeholder="Cari nama file drawing..."
+              placeholder="Cari nama file drawing…"
               className="h-11 pl-8 lg:h-9 lg:text-xs"
             />
           </div>
@@ -143,7 +149,7 @@ export function OfficeDrawingGalleryContent({ projectId }: { projectId: string }
                 <SelectContent alignItemWithTrigger={false}>
                   <SelectItem value="newest">Terbaru</SelectItem>
                   <SelectItem value="oldest">Terlama</SelectItem>
-                  <SelectItem value="name">Nama A–Z</SelectItem>
+                  <SelectItem value="name">Nama (A-Z)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -157,6 +163,7 @@ export function OfficeDrawingGalleryContent({ projectId }: { projectId: string }
 
         <div className="p-4 sm:p-5">
           <AsyncStateView
+            bare
             isLoading={drawingsQuery.isLoading}
             isError={drawingsQuery.isError}
             error={drawingsQuery.error}
@@ -172,7 +179,7 @@ export function OfficeDrawingGalleryContent({ projectId }: { projectId: string }
         </div>
 
         {meta.totalItems > 0 && (
-          <div className="border-t border-border bg-canvas/30 px-4 py-3 sm:px-5">
+          <div className="border-t border-border bg-surface px-4 py-3 sm:px-5">
             <ServerPagination meta={meta} showSummary pageSizeOptions={PAGE_SIZE_OPTIONS} onPageChange={setPage} onPageSizeChange={(nextSize) => { setPageSize(nextSize); setPage(1); }} />
           </div>
         )}

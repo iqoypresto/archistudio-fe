@@ -35,9 +35,9 @@ export function DashboardAreaMobileCard({
       <div className="space-y-0.5 text-xs">
         {area.supervisor ? (
           <p className="text-text-secondary">
-            <span className="font-medium text-text-primary">{area.supervisor.name}</span> ·{" "}
+            <span className="font-medium text-text-primary">{area.supervisor.name}</span>,{" "}
             {area.supervisor.role
-              ? `${getRoleLabel(area.supervisor.role)} · ${area.supervisor.jobTitle}`
+              ? `${getRoleLabel(area.supervisor.role)}, ${area.supervisor.jobTitle}`
               : area.supervisor.jobTitle}
           </p>
         ) : (
@@ -60,7 +60,7 @@ export function DashboardAreaMobileCard({
         <div className="flex items-center gap-2 pt-0.5">
           <Link
             href={`/office/reports/${area.reportId}`}
-            className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
+            className="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
           >
             Lihat Detail
             <ArrowRight className="size-3.5" />

@@ -75,13 +75,13 @@ export function ServerDataTable<T>({
 
       <div className={cn(bare && "border-t border-border", renderMobileCard && "hidden md:block")}>
         <Table className="tabular-nums">
-          <TableHeader className="bg-surface-input/50">
+          <TableHeader className="bg-surface-input/60">
             <TableRow className="border-border/80 hover:bg-transparent">
               {columns.map((column) => (
                 <TableHead
                   key={column.key}
                   className={cn(
-                    "h-10 px-4 text-[11px] font-medium tracking-wider text-text-muted uppercase",
+                    "h-10 px-4 text-xs font-medium text-text-muted",
                     column.headerClassName,
                   )}
                 >
@@ -117,7 +117,7 @@ export function ServerDataTable<T>({
       </div>
 
       {hasFooter && meta && onPageChange && (
-        <div className="border-t border-border bg-canvas/30 px-4 py-3 sm:px-5">
+        <div className="border-t border-border bg-surface px-4 py-3 sm:px-5">
           <ServerPagination
             meta={meta}
             onPageChange={onPageChange}

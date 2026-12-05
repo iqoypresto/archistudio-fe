@@ -14,6 +14,7 @@ interface AsyncStateViewProps<T> {
   emptyTitle?: string;
   emptyDescription?: string;
   emptyAction?: ReactNode;
+  bare?: boolean;
   children: (data: T) => ReactNode;
 }
 
@@ -46,6 +47,7 @@ export function AsyncStateView<T>({
   emptyTitle = "Belum ada data",
   emptyDescription,
   emptyAction,
+  bare = false,
   children,
 }: AsyncStateViewProps<T>) {
   if (isLoading) {
@@ -55,6 +57,7 @@ export function AsyncStateView<T>({
   if (isError) {
     return (
       <ErrorState
+        bare={bare}
         description={resolveErrorMessage(error)}
         onRetry={onRetry}
       />
@@ -64,6 +67,7 @@ export function AsyncStateView<T>({
   if (data === undefined || (isEmpty && isEmpty(data))) {
     return (
       <EmptyState
+        bare={bare}
         title={emptyTitle}
         description={emptyDescription}
         action={emptyAction}

@@ -87,7 +87,7 @@ export function ProjectDetailHeader({
 
       <div className="space-y-1.5">
         <div className="flex flex-wrap items-center gap-2.5 text-xs text-text-muted">
-          <span className="font-medium text-text-secondary">{project?.code ?? "..."}</span>
+          <span className="font-mono font-medium text-text-secondary">{project?.code ?? "…"}</span>
           {statusInfo && (
             <>
               <span>·</span>
@@ -96,7 +96,7 @@ export function ProjectDetailHeader({
           )}
         </div>
         <h1 className="font-heading text-xl font-semibold tracking-tight text-text-primary sm:text-[22px]">
-          {project?.name ?? "Memuat Project..."}
+          {project?.name ?? "Memuat Project…"}
         </h1>
       </div>
 
@@ -104,19 +104,19 @@ export function ProjectDetailHeader({
         <>
           <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
             <div className="bg-surface p-3.5 sm:p-4">
-              <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Klien &amp; Lokasi</p>
+              <p className="text-xs font-medium text-text-muted">Klien &amp; Lokasi</p>
               <p className="mt-1 text-[13px] font-medium text-text-primary">{project.clientName}</p>
               <p className="mt-0.5 text-xs text-text-secondary">{project.location}</p>
             </div>
             <div className="bg-surface p-3.5 sm:p-4">
-              <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Jadwal Pelaksanaan</p>
+              <p className="text-xs font-medium text-text-muted">Jadwal Pelaksanaan</p>
               <p className="mt-1 text-[13px] font-medium text-text-primary">{formatIdDate(project.startDate)}</p>
               <p className="mt-0.5 text-xs text-text-secondary">
                 Target: {project.endDate ? formatIdDate(project.endDate) : "Fleksibel"}
               </p>
             </div>
             <div className="bg-surface p-3.5 sm:p-4">
-              <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Zona &amp; Libur</p>
+              <p className="text-xs font-medium text-text-muted">Zona &amp; Libur</p>
               <p className="mt-1 text-[13px] font-medium text-text-primary">
                 {formatShortTimezone(project.timezone)} ({project.timezone})
               </p>

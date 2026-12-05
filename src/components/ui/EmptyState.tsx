@@ -8,6 +8,7 @@ interface EmptyStateProps {
   description?: string;
   action?: ReactNode;
   icon?: ReactNode;
+  bare?: boolean;
   className?: string;
 }
 
@@ -16,15 +17,11 @@ export function EmptyState({
   description,
   action,
   icon,
+  bare = false,
   className,
 }: EmptyStateProps) {
-  return (
-    <Card
-      className={cn(
-        "flex flex-col items-center justify-center gap-0 rounded-xl border-dashed border-border bg-surface px-6 py-10 text-center shadow-none ring-0",
-        className
-      )}
-    >
+  const content = (
+    <>
       <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-status-muted-bg text-status-muted-fg">
         {icon ?? <Inbox className="size-6" />}
       </div>
@@ -35,6 +32,25 @@ export function EmptyState({
         </p>
       )}
       {action && <div className="mt-4 flex min-h-11 items-center">{action}</div>}
+    </>
+  );
+
+  if (bare) {
+    return (
+      <div className={cn("flex flex-col items-center justify-center px-6 py-10 text-center", className)}>
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <Card
+      className={cn(
+        "flex flex-col items-center justify-center gap-0 rounded-xl border-dashed border-border bg-surface px-6 py-10 text-center shadow-none ring-0",
+        className
+      )}
+    >
+      {content}
     </Card>
   );
 }

@@ -25,9 +25,9 @@ const STATUS_OPTIONS = [
 ] as const;
 
 const SORT_LABELS: Record<SortPreset, string> = {
-  name_asc: "Nama A–Z",
+  name_asc: "Nama (A-Z)",
   createdAt_desc: "Terbaru ditambahkan",
-  username_asc: "Username A–Z",
+  username_asc: "Username (A-Z)",
 };
 
 interface MemberFiltersProps {
@@ -72,7 +72,7 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
         <Input
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          placeholder="Cari nama, username, atau nomor HP..."
+          placeholder="Cari nama, username, atau nomor HP…"
           className="h-11 pl-8 lg:h-9 lg:text-xs"
         />
       </div>
@@ -98,9 +98,9 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
                 <SelectValue>{SORT_LABELS[sortPreset]}</SelectValue>
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
-                <SelectItem value="name_asc">Nama A–Z</SelectItem>
+                <SelectItem value="name_asc">Nama (A-Z)</SelectItem>
                 <SelectItem value="createdAt_desc">Terbaru ditambahkan</SelectItem>
-                <SelectItem value="username_asc">Username A–Z</SelectItem>
+                <SelectItem value="username_asc">Username (A-Z)</SelectItem>
               </SelectContent>
             </Select>
           </div>

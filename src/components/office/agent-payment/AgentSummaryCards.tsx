@@ -35,8 +35,8 @@ export function AgentSummaryCards({ summary }: AgentSummaryCardsProps) {
         <p className="mt-2 truncate text-lg font-semibold tracking-tight text-text-primary sm:text-2xl">
           {formatRupiahBigInt(totalContract)}
         </p>
-        <p className="mt-1 text-[11px] text-text-muted sm:text-xs">
-          {totalAgents} Agent · {partialCount} cicilan · {unpaidCount} belum bayar
+        <p className="mt-1 text-xs text-text-muted">
+          {totalAgents} Agent, {partialCount} cicilan, {unpaidCount} belum bayar
         </p>
       </div>
 
@@ -45,7 +45,7 @@ export function AgentSummaryCards({ summary }: AgentSummaryCardsProps) {
         <p className="mt-2 truncate text-lg font-semibold tracking-tight text-text-primary sm:text-2xl">
           {formatRupiahBigInt(totalPaid)}
         </p>
-        <p className="mt-1 text-[11px] text-text-muted sm:text-xs">{paidCount} kontrak lunas</p>
+        <p className="mt-1 text-xs text-text-muted">{paidCount} kontrak lunas</p>
       </div>
     </div>
   );

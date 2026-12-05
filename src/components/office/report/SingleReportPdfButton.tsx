@@ -51,17 +51,17 @@ export function SingleReportPdfButton({ reportId, reportNumber }: SingleReportPd
         disabled={exportMutation.isPending}
         onClick={triggerDownload}
         title="Unduh dokumen PDF khusus laporan area ini beserta foto dokumentasinya"
-        className="h-10 gap-1.5 border-border bg-surface px-3 text-xs text-text-primary hover:bg-surface-active sm:h-9"
+        className="h-11 gap-1.5 border-border bg-surface px-3 text-xs text-text-primary hover:bg-surface-active sm:h-9"
       >
         {exportMutation.isPending ? (
-          <Loader2 className="size-3.5 animate-spin" />
+          <Loader2 className="size-3.5 motion-safe:animate-spin motion-reduce:animate-none" />
         ) : exportMutation.isError ? (
           <RotateCcw className="size-3.5" />
         ) : (
           <FileDown className="size-3.5" />
         )}
         {exportMutation.isPending
-          ? "Menyiapkan PDF..."
+          ? "Menyiapkan PDF…"
           : exportMutation.isError
             ? "Coba Lagi PDF"
             : "Unduh PDF Laporan Ini"}

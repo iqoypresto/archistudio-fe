@@ -99,7 +99,7 @@ function buildColumns(
 export function ArchiveYearTable({ year, projects, isOwner, onRestore }: ArchiveYearTableProps) {
   return (
     <div>
-      <div className="flex items-center justify-between bg-canvas/50 px-4 py-2.5 sm:px-5">
+      <div className="flex items-center justify-between bg-surface-input/60 px-4 py-2.5 sm:px-5">
         <h2 className="flex items-center gap-2 text-xs font-semibold text-text-primary">
           <Folder className="size-3.5 text-text-muted" />
           Folder Tahun {year}

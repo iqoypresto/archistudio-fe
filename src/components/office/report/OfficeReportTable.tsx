@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { ServerDataTable, type DataColumn } from "@/components/ui/ServerDataTable";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
+import { cn } from "@/lib/utils";
 import { formatIdDate, formatTimeInTimezone } from "@/lib/utils/office-format";
 import { getRoleLabel } from "@/lib/utils/role";
 import type { PaginationMeta } from "@/types/api";
@@ -16,7 +18,7 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
         const sentTime = formatTimeInTimezone(row.submittedAt, row.project.timezone);
         return (
           <div className="space-y-0.5">
-            <p className="text-[13px] font-medium text-text-primary">{row.reportNumber}</p>
+            <p className="font-mono text-xs font-medium text-text-primary">{row.reportNumber}</p>
             <p className="text-xs text-text-muted">
               {formatIdDate(row.reportDate)}
               {sentTime ? ` · ${sentTime}` : ""}
@@ -85,13 +87,19 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
       headerClassName: "text-right",
       cellClassName: "text-right",
       cell: (row) => (
-        <Link
-          href={`/office/reports/${row.id}`}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface-input px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-active hover:text-text-primary"
-        >
-          Detail
-          <ArrowRight className="size-3" />
-        </Link>
+        <div className="flex items-center justify-end">
+          <Link
+            href={`/office/reports/${row.id}`}
+            title="Buka detail laporan"
+            aria-label={`Buka detail laporan ${row.reportNumber}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon" }),
+              "h-8 w-8 p-0 text-text-secondary hover:text-text-primary focus-visible:ring-2",
+            )}
+          >
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
       ),
     },
   ];
@@ -109,7 +117,7 @@ function ReportMobileCard({
     <div className="space-y-2.5">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="truncate text-[13px] font-semibold text-text-primary">{row.reportNumber}</p>
+          <p className="truncate font-mono text-xs font-semibold text-text-primary">{row.reportNumber}</p>
           <p className="mt-0.5 text-xs text-text-muted">
             {formatIdDate(row.reportDate)}
             {sentTime ? ` · ${sentTime}` : ""}
@@ -131,25 +139,25 @@ function ReportMobileCard({
         </p>
         <p className="text-text-muted">
           {row.supervisor.name}
-          {row.supervisor.role === "SITE_MANAGER" ? ` (${getRoleLabel(row.supervisor.role)})` : ""} ·{" "}
-          {row.reportType === "WORK" ? "Ada Pekerjaan" : "Tanpa Pekerjaan"} · {row.photoCount} foto
+          {row.supervisor.role === "SITE_MANAGER" ? ` (${getRoleLabel(row.supervisor.role)})` : ""},{" "}
+          {row.reportType === "WORK" ? "Ada Pekerjaan" : "Tanpa Pekerjaan"}, {row.photoCount} foto
         </p>
         {(row.isRevised || (showArchivedAt && row.archivedAt)) && (
-          <p className="text-[11px] text-text-muted">
+          <p className="text-xs text-text-muted">
             {[
               row.isRevised ? "Direvisi" : null,
               showArchivedAt && row.archivedAt ? `Diarsipkan ${formatIdDate(row.archivedAt)}` : null,
-            ].filter(Boolean).join(" · ")}
+            ].filter(Boolean).join(", ")}
           </p>
         )}
       </div>
 
       <Link
         href={`/office/reports/${row.id}`}
-        className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
+        className="inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
       >
         Lihat Detail Laporan
-        <ArrowRight className="size-3.5" />
+        <ArrowRight className="size-3.5" aria-hidden="true" />
       </Link>
     </div>
   );

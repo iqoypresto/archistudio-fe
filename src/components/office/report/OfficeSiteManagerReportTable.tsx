@@ -2,17 +2,17 @@
 
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
 import { ServerDataTable, type DataColumn } from "@/components/ui/ServerDataTable";
 import { StatusIndicator } from "@/components/ui/StatusIndicator";
+import { cn } from "@/lib/utils";
+import { formatIdDate, formatTimeInTimezone } from "@/lib/utils/office-format";
 import type { PaginationMeta } from "@/types/api";
 import type { SiteManagerReportListItem } from "@/types/api/site-manager-report.types";
 
 function formatSubmittedAt(iso: string): string {
-  return `${new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(iso))} WIB`;
+  const time = formatTimeInTimezone(iso);
+  return time ? `${formatIdDate(iso)}, ${time}` : formatIdDate(iso);
 }
 
 function getSummaryText(item: SiteManagerReportListItem): string {
@@ -76,13 +76,19 @@ function buildColumns(): DataColumn<SiteManagerReportListItem>[] {
       headerClassName: "text-right",
       cellClassName: "text-right",
       cell: (row) => (
-        <Link
-          href={`/office/site-manager-reports/${row.id}`}
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface-input px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-active hover:text-text-primary"
-        >
-          Detail
-          <ArrowRight className="size-3" />
-        </Link>
+        <div className="flex items-center justify-end">
+          <Link
+            href={`/office/site-manager-reports/${row.id}`}
+            title="Buka detail laporan"
+            aria-label={`Buka detail laporan ${row.area.project.name} ${row.area.name}`}
+            className={cn(
+              buttonVariants({ variant: "outline", size: "icon" }),
+              "h-8 w-8 p-0 text-text-secondary hover:text-text-primary focus-visible:ring-2",
+            )}
+          >
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
       ),
     },
   ];

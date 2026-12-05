@@ -61,7 +61,7 @@ export function OfficeSiteManagerReportFilters({
     <div className="space-y-3">
       <ReportMobileSearchBar
         value={searchInput}
-        placeholder="Cari proyek, area, Site Manager, atau isi..."
+        placeholder="Cari proyek, area, Site Manager, atau isi…"
         panelId="office-sm-report-filter-panel"
         mobileOpen={mobileOpen}
         activeCount={countActiveExtraFilters(filters)}
@@ -78,7 +78,7 @@ export function OfficeSiteManagerReportFilters({
               maxLength={100}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari proyek, area, Site Manager, atau isi..."
+              placeholder="Cari proyek, area, Site Manager, atau isi…"
               className="h-9 pl-8 text-xs"
             />
           </div>
@@ -136,7 +136,7 @@ export function OfficeSiteManagerReportFilters({
               onChange={(e) => onChange({ dateFrom: e.target.value || undefined })}
               className="h-11 w-full tabular-nums lg:h-9 lg:w-38 lg:text-xs"
             />
-            <span className="hidden text-text-muted lg:inline">—</span>
+            <span className="hidden text-text-muted lg:inline">s.d.</span>
             <Input
               type="date"
               aria-label="Sampai tanggal"

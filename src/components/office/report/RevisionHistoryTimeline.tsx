@@ -37,21 +37,21 @@ function SnapshotPreviewBody({ raw }: { raw: unknown }) {
   }
   return (
     <div className="space-y-3.5 text-xs tabular-nums">
-      <div className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-canvas/70 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+      <div className="grid grid-cols-2 divide-y divide-border rounded-lg border border-border bg-surface-elevated/50 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
         <div className="col-span-2 px-3 py-2.5 sm:col-span-1">
-          <p className="text-[11px] text-text-muted">Tipe Laporan</p>
+          <p className="text-xs text-text-muted">Tipe Laporan</p>
           <p className="mt-0.5 font-medium text-text-primary">
             {snapshot.reportType === "WORK" ? "Ada Pekerjaan" : "Tanpa Pekerjaan"}
           </p>
         </div>
         <div className="border-r border-border px-3 py-2.5 sm:border-r-0">
-          <p className="text-[11px] text-text-muted">Cuaca</p>
+          <p className="text-xs text-text-muted">Cuaca</p>
           <p className="mt-0.5 font-medium text-text-primary">
             {snapshot.weather ? WEATHER_TEXT[snapshot.weather] : "-"}
           </p>
         </div>
         <div className="px-3 py-2.5">
-          <p className="text-[11px] text-text-muted">Pekerja Hadir</p>
+          <p className="text-xs text-text-muted">Pekerja Hadir</p>
           <p className="mt-0.5 font-medium text-text-primary">
             {snapshot.workerCount !== null ? `${snapshot.workerCount} orang` : "-"}
           </p>
@@ -59,29 +59,29 @@ function SnapshotPreviewBody({ raw }: { raw: unknown }) {
       </div>
 
       {snapshot.reportType === "WORK" ? (
-        <div className="divide-y divide-border/70 rounded-lg border border-border bg-canvas/50 px-3.5">
+        <div className="divide-y divide-border/70 rounded-lg border border-border bg-surface-elevated/50 px-3.5">
           <div className="py-2.5">
-            <p className="text-[11px] text-text-muted">Progres Pekerjaan</p>
+            <p className="text-xs text-text-muted">Progres Pekerjaan</p>
             <p className="mt-1 whitespace-pre-line text-[13px] text-text-primary">
               {snapshot.progressText || "-"}
             </p>
           </div>
           <div className="py-2.5">
-            <p className="text-[11px] text-text-muted">Hambatan / Kendala</p>
+            <p className="text-xs text-text-muted">Hambatan / Kendala</p>
             <p className="mt-1 whitespace-pre-line text-[13px] text-text-primary">
               {snapshot.obstaclesText || "-"}
             </p>
           </div>
           <div className="py-2.5">
-            <p className="text-[11px] text-text-muted">Rencana Besok</p>
+            <p className="text-xs text-text-muted">Rencana Besok</p>
             <p className="mt-1 whitespace-pre-line text-[13px] text-text-primary">
               {snapshot.tomorrowPlanText || "-"}
             </p>
           </div>
         </div>
       ) : (
-        <div className="rounded-lg border border-border bg-canvas/50 px-3.5 py-2.5">
-          <p className="text-[11px] text-text-muted">Alasan Tanpa Pekerjaan</p>
+        <div className="rounded-lg border border-border bg-surface-elevated/50 px-3.5 py-2.5">
+          <p className="text-xs text-text-muted">Alasan Tanpa Pekerjaan</p>
           <p className="mt-1 whitespace-pre-line text-[13px] text-text-primary">
             {snapshot.noWorkReason || "-"}
           </p>
@@ -111,7 +111,7 @@ export function RevisionHistoryTimeline({
     <>
       <section className="rounded-xl border border-border bg-surface tabular-nums">
         <div className="border-b border-border px-4 py-3">
-          <h2 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
+          <h2 className="text-xs font-semibold text-text-primary">
             Riwayat Revisi Owner ({revisions.length})
           </h2>
         </div>
@@ -128,7 +128,7 @@ export function RevisionHistoryTimeline({
                   Revisi #{rev.revisionNo} · {rev.revisedByName}
                 </span>
               </div>
-              <p className="text-[11px] text-text-muted">{formatRevTime(rev.createdAt, timeZone)}</p>
+              <p className="text-xs text-text-muted">{formatRevTime(rev.createdAt, timeZone)}</p>
               <p className="text-xs leading-relaxed text-text-secondary">{rev.changeSummary}</p>
               <div className="pt-1">
                 <Button
@@ -136,7 +136,7 @@ export function RevisionHistoryTimeline({
                   variant="outline"
                   size="sm"
                   onClick={() => setSelectedRev(rev)}
-                  className="h-10 px-3 text-xs text-text-secondary md:h-7 md:px-2.5 md:text-[11px]"
+                  className="h-10 px-3 text-xs text-text-secondary md:h-7 md:px-2.5"
                 >
                   Lihat Versi Sebelumnya
                 </Button>

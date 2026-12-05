@@ -24,7 +24,7 @@ function renderRevisionStatus(item: ExpenseItem) {
   if (item.revisionNo > 0) {
     return <StatusIndicator tone="info">Direvisi</StatusIndicator>;
   }
-  return <StatusIndicator tone="success">Terkirim</StatusIndicator>;
+  return <span className="text-xs text-text-muted">Normal</span>;
 }
 
 function previewExpenseProof(item: ExpenseItem, onPreviewFile: (file: ProjectFilePreviewItem) => void) {

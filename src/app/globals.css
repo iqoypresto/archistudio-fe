@@ -1,3 +1,4 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: custom (obsidian monochrome) · v2.0.0 */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
@@ -14,6 +15,7 @@
   --color-primary-soft: var(--primary-soft);
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
   --color-surface-primary: var(--surface);
   --color-surface-input: var(--surface-input);
   --color-surface-active: var(--surface-active);
@@ -35,6 +37,11 @@
   --color-status-info-bg: var(--status-info-bg);
   --color-status-muted-fg: var(--status-muted-fg);
   --color-status-muted-bg: var(--status-muted-bg);
+  --color-dv-1: var(--dv-1);
+  --color-dv-2: var(--dv-2);
+  --color-dv-3: var(--dv-3);
+  --color-dv-4: var(--dv-4);
+  --color-dv-5: var(--dv-5);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -46,6 +53,7 @@
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
@@ -67,61 +75,88 @@
 
 :root {
   color-scheme: dark;
-  --canvas: #0d0e10;
-  --surface: #151619;
-  --surface-input: #1a1c20;
-  --surface-active: #252830;
-  --text-primary: #f4f4f5;
-  --text-secondary: #b4b8c3;
-  --text-muted: #969ba8;
-  --primary: #363b47;
-  --primary-hover: #434957;
-  --primary-soft: #232730;
-  --primary-foreground: #f4f4f5;
-  --background: #0d0e10;
-  --foreground: #f4f4f5;
-  --card: #151619;
-  --card-foreground: #f4f4f5;
-  --popover: #1a1c21;
-  --popover-foreground: #f4f4f5;
-  --secondary: #1e2025;
-  --secondary-foreground: #d4d4d8;
-  --muted: #1c1e22;
-  --muted-foreground: #969ba8;
-  --accent: #252830;
-  --accent-foreground: #fafafa;
-  --destructive: #df9696;
-  --border: rgba(255, 255, 255, 0.13);
-  --input: rgba(255, 255, 255, 0.16);
-  --ring: rgba(255, 255, 255, 0.28);
+  /* Surface Ladder (Obsidian Monochrome) */
+  --canvas: #0c0d10;
+  --sidebar: #101115;
+  --surface: #15171c;
+  --surface-elevated: #1c1f26;
+  --surface-input: #1c1f26;
+  --surface-active: #242831;
+  /* Primary CTA & Ink */
+  --primary: #f0f1f4;
+  --primary-hover: #ffffff;
+  --primary-soft: #242831;
+  --primary-foreground: #0c0d10;
+  --text-primary: #f3f4f6;
+  --text-secondary: #b7bcc8;
+  --text-muted: #8f96a6;
+  /* Borders, Radius & Motion */
+  --border: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --input: rgba(255, 255, 255, 0.14);
+  --ring: rgba(240, 241, 244, 0.35);
   --radius: 0.5rem;
-  --status-success-fg: #8cc5a2;
-  --status-success-bg: rgba(140, 197, 162, 0.12);
-  --status-warning-fg: #e2c47d;
-  --status-warning-bg: rgba(217, 188, 122, 0.12);
-  --status-danger-fg: #eb9d9d;
-  --status-danger-bg: rgba(223, 150, 150, 0.12);
-  --status-info-fg: #b2b9c9;
-  --status-info-bg: rgba(161, 168, 184, 0.12);
-  --status-muted-fg: #a6abb7;
-  --status-muted-bg: #222429;
-  --sidebar: #121316;
-  --sidebar-foreground: #f4f4f5;
-  --sidebar-primary: #2d313b;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #24272f;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: rgba(255, 255, 255, 0.11);
-  --sidebar-ring: rgba(255, 255, 255, 0.28);
+  --shadow-card: none;
+  --dur-micro: 120ms;
+  --dur-short: 180ms;
+  /* Calibrated Dark-Mode Status Tokens */
+  --status-success-fg: #79c99e;
+  --status-success-bg: rgba(121, 201, 158, 0.11);
+  --status-warning-fg: #e5be73;
+  --status-warning-bg: rgba(229, 190, 115, 0.11);
+  --status-danger-fg: #ef8f8f;
+  --status-danger-bg: rgba(239, 143, 143, 0.11);
+  --status-info-fg: #93b4e8;
+  --status-info-bg: rgba(147, 180, 232, 0.11);
+  --status-muted-fg: #8f96a6;
+  --status-muted-bg: #1c1f26;
+  /* Dark-Mode Data-Viz Palette (Finance Proportion Bar) */
+  --dv-1: #d4d8e2;
+  --dv-2: #8fa6c9;
+  --dv-3: #83b8a2;
+  --dv-4: #cbb07a;
+  --dv-5: #6c7385;
+  /* shadcn/ui Variable Aliases */
+  --background: var(--canvas);
+  --foreground: var(--text-primary);
+  --card: var(--surface);
+  --card-foreground: var(--text-primary);
+  --popover: var(--surface-elevated);
+  --popover-foreground: var(--text-primary);
+  --secondary: var(--surface-elevated);
+  --secondary-foreground: var(--text-primary);
+  --muted: var(--surface-elevated);
+  --muted-foreground: var(--text-muted);
+  --accent: var(--surface-active);
+  --accent-foreground: var(--text-primary);
+  --destructive: var(--status-danger-fg);
+  --sidebar-foreground: var(--text-primary);
+  --sidebar-primary: var(--surface-active);
+  --sidebar-primary-foreground: var(--text-primary);
+  --sidebar-accent: var(--surface-active);
+  --sidebar-accent-foreground: var(--text-primary);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     @apply bg-background text-foreground font-sans antialiased selection:bg-white/15 selection:text-white;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    caret-color: var(--primary);
+    scrollbar-color: var(--surface-active) var(--canvas);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
   }
   h1,
   h2,

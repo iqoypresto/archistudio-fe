@@ -53,7 +53,7 @@ export function CommsFiltersBar(props: CommsFiltersBarProps) {
           <Input
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari subjek atau isi catatan..."
+            placeholder="Cari subjek atau isi catatan…"
             className="h-11 pl-8 lg:h-9 lg:text-xs"
           />
         </div>
@@ -68,7 +68,7 @@ export function CommsFiltersBar(props: CommsFiltersBarProps) {
             onChange={(event) => onDateFromChange(event.target.value)}
             className="h-11 w-full tabular-nums sm:h-9 sm:w-38 sm:text-xs"
           />
-          <span className="hidden text-text-muted sm:inline">—</span>
+          <span className="hidden text-text-muted sm:inline">s.d.</span>
           <Input
             type="date"
             aria-label="Sampai tanggal"

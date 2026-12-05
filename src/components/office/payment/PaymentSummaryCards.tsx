@@ -45,7 +45,7 @@ export function PaymentSummaryCards({
         <p className="mt-2 text-xl font-semibold tracking-tight text-text-primary sm:text-2xl">
           {peopleCount}
         </p>
-        <p className="mt-1 text-[11px] text-text-muted sm:text-xs">
+        <p className="mt-1 text-xs text-text-muted">
           {paidCount + unpaidCount} catatan pembayaran
         </p>
       </div>
@@ -55,7 +55,7 @@ export function PaymentSummaryCards({
         <p className="mt-2 truncate text-lg font-semibold tracking-tight text-text-primary sm:text-2xl">
           {formatCurrencyIdr(totalPaid)}
         </p>
-        <p className="mt-1 text-[11px] text-text-muted sm:text-xs">{paidCount} lunas</p>
+        <p className="mt-1 text-xs text-text-muted">{paidCount} lunas</p>
       </div>
     </div>
   );

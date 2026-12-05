@@ -73,7 +73,7 @@ export function OwnerReviseReportModal({
 
         <ModalContextStrip
           kicker={`${report.reportNumber} · ${formatIdDate(report.reportDate)}`}
-          title={`${report.project.name} — ${report.area.code} ${report.area.name}`}
+          title={`${report.project.name} - ${report.area.code} ${report.area.name}`}
           meta={`${report.supervisor.role ? getRoleLabel(report.supervisor.role) : "Pengirim"}: ${report.supervisor.name}`}
         />
 
@@ -116,7 +116,7 @@ export function OwnerReviseReportModal({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="revLocation" className="text-xs font-medium">Catatan Lokasi</Label>
-              <span className="text-[11px] text-text-muted">Opsional</span>
+              <span className="text-xs text-text-muted">Opsional</span>
             </div>
             <Input id="revLocation" className="h-9 text-xs" {...register("locationText")} />
           </div>
@@ -124,16 +124,16 @@ export function OwnerReviseReportModal({
           <div className="space-y-1.5 border-t border-border pt-3.5">
             <div className="flex items-center justify-between">
               <Label htmlFor="changeSummary" className="text-xs font-medium">Ringkasan Perubahan</Label>
-              <span className="text-[11px] text-text-muted">Wajib</span>
+              <span className="text-xs text-text-muted">Wajib</span>
             </div>
             <Input id="changeSummary" placeholder="Contoh: Koreksi jumlah pekerja sesuai absensi lapangan" className="h-9 text-xs" {...register("changeSummary")} />
             {errors.changeSummary && <p className="text-xs text-status-danger-fg">{errors.changeSummary.message}</p>}
           </div>
 
           <DialogFooter className="gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="h-9">Batal</Button>
-            <Button type="submit" disabled={reviseMutation.isPending} className="h-9 gap-1.5">
-              {reviseMutation.isPending && <Loader2 className="size-3.5 animate-spin" />}
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Batal</Button>
+            <Button type="submit" disabled={reviseMutation.isPending} className="gap-1.5">
+              {reviseMutation.isPending && <Loader2 className="size-3.5 motion-safe:animate-spin motion-reduce:animate-none" />}
               Simpan Revisi
             </Button>
           </DialogFooter>

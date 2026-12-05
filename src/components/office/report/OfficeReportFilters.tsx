@@ -58,7 +58,7 @@ export function OfficeReportFilters({
     <div className="space-y-3">
       <ReportMobileSearchBar
         value={searchInput}
-        placeholder="Cari nomor, area, atau pengawas..."
+        placeholder="Cari nomor, area, atau pengawas…"
         panelId="office-report-filter-panel"
         mobileOpen={mobileOpen}
         activeCount={countActiveExtraFilters(filters)}
@@ -75,7 +75,7 @@ export function OfficeReportFilters({
               maxLength={100}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Cari nomor laporan, area, atau supervisor..."
+              placeholder="Cari nomor laporan, area, atau supervisor…"
               className="h-9 pl-8 text-xs"
             />
           </div>

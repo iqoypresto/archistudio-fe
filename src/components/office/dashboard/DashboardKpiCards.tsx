@@ -43,10 +43,10 @@ export function DashboardKpiCards({
         <p className="mt-2 text-2xl leading-none font-semibold tracking-tight text-text-primary sm:mt-2.5 sm:text-[28px]">
           {metrics.totalProjects}
         </p>
-        <p className="mt-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
+        <p className="mt-2 text-xs leading-relaxed text-text-muted">
           {metrics.activeAreas} area terpantau
           {systemOverview
-            ? ` · ${systemOverview.projects.preparing} persiapan · ${archivedTotal} arsip`
+            ? `, ${systemOverview.projects.preparing} persiapan, ${archivedTotal} arsip`
             : ""}
         </p>
       </div>
@@ -64,12 +64,12 @@ export function DashboardKpiCards({
         </div>
         <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
           <div
-            className="h-full rounded-full bg-text-primary/55 transition-all"
+            className="h-full rounded-full bg-text-primary/55"
             style={{ width: `${progressPct}%` }}
           />
         </div>
-        <p className="mt-1.5 text-[11px] text-text-muted">
-          {onTimeCount} tepat waktu · {lateCount} terlambat
+        <p className="mt-1.5 text-xs text-text-muted">
+          {onTimeCount} tepat waktu, {lateCount} terlambat
         </p>
       </div>
 
@@ -78,9 +78,9 @@ export function DashboardKpiCards({
         <p className="mt-2 text-2xl leading-none font-semibold tracking-tight text-text-primary sm:mt-2.5 sm:text-[28px]">
           {unreportedCount}
         </p>
-        <p className="mt-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
-          {unassignedCount > 0 ? `${unassignedCount} belum di-plot · ` : ""}
-          {holidayCount > 0 ? `${holidayCount} libur rutin · ` : ""}Batas pelaporan 17:00 WIB
+        <p className="mt-2 text-xs leading-relaxed text-text-muted">
+          {unassignedCount > 0 ? `${unassignedCount} belum di-plot, ` : ""}
+          {holidayCount > 0 ? `${holidayCount} libur rutin, ` : ""}Batas pelaporan 17:00 zona proyek
         </p>
       </div>
 
@@ -95,7 +95,7 @@ export function DashboardKpiCards({
         >
           {metrics.lateReports}
         </p>
-        <p className="mt-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
+        <p className="mt-2 text-xs leading-relaxed text-text-muted">
           {hasLate ? "Terlambat tetap dapat dikirim" : "Tidak ada laporan terlambat"}
         </p>
       </div>

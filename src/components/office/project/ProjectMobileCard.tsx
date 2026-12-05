@@ -54,15 +54,15 @@ export function ProjectMobileCard({
           {" "}· Supervisor dan Site Manager ditetapkan per area
         </p>
         <p>
-          {formatIdDate(row.startDate)} — {row.endDate ? formatIdDate(row.endDate) : "Fleksibel"} ·{" "}
-          {formatShortTimezone(row.timezone)} · Libur: {holidays}
+          {formatIdDate(row.startDate)} - {row.endDate ? formatIdDate(row.endDate) : "Fleksibel"},{" "}
+          {formatShortTimezone(row.timezone)}, Libur: {holidays}
         </p>
       </div>
 
       <div className="grid grid-cols-2 gap-2">
         <Link
           href={`/office/projects/${row.id}`}
-          className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
+          className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
         >
           Buka Detail Project
           <ArrowRight className="size-3.5" />
@@ -72,7 +72,7 @@ export function ProjectMobileCard({
             type="button"
             variant="outline"
             size="sm"
-            className={canArchive ? "h-10 text-xs" : "col-span-2 h-10 text-xs"}
+            className={canArchive ? "h-11 text-xs" : "col-span-2 h-11 text-xs"}
             onClick={() => onEdit(row)}
           >
             Ubah Proyek
@@ -83,7 +83,7 @@ export function ProjectMobileCard({
             type="button"
             variant="destructive"
             size="sm"
-            className={canManage ? "h-10 text-xs" : "col-span-2 h-10 text-xs"}
+            className={canManage ? "h-11 text-xs" : "col-span-2 h-11 text-xs"}
             onClick={() => onArchive(row)}
           >
             Arsipkan
