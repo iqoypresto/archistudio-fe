@@ -25,13 +25,3 @@ export function useCreateExpenseMutation() {
   const client = useQueryClient();
   return useMutation({ mutationFn: (payload: CreateExpensePayload) => expenseApi.create(payload), onSuccess: () => client.invalidateQueries({ queryKey: EXPENSE_QUERY_KEY }) });
 }
-
-export function useReviseExpenseMutation() {
-  const client = useQueryClient();
-  return useMutation({ mutationFn: (params: { expenseId: string; payload: Parameters<typeof expenseApi.revise>[1] }) => expenseApi.revise(params.expenseId, params.payload), onSuccess: () => client.invalidateQueries({ queryKey: EXPENSE_QUERY_KEY }) });
-}
-
-export function useRequestExpenseRevisionMutation() {
-  const client = useQueryClient();
-  return useMutation({ mutationFn: (params: { expenseId: string; reason: string; surface: ApiSurface }) => expenseApi.requestRevision(params.expenseId, params.reason, params.surface), onSuccess: () => client.invalidateQueries({ queryKey: EXPENSE_QUERY_KEY }) });
-}

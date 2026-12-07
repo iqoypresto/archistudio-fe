@@ -62,34 +62,34 @@ export function SiteManagerReportForm({ type, areaId: initialAreaId, weekStart }
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
-      <Card className="rounded-2xl border-slate-200 bg-white shadow-sm">
-        <CardHeader><CardTitle className="text-base">Informasi laporan</CardTitle></CardHeader>
-        <CardContent className="space-y-4">
-          <label className="block space-y-2 text-sm font-medium">Area
-            <select required value={areaId} onChange={(event) => setAreaId(event.target.value)} className="min-h-12 w-full rounded-xl border border-slate-300 bg-white px-3 text-base">
+    <form onSubmit={submit} className="space-y-5 pb-2">
+      <Card className="rounded-2xl border-0 bg-surface py-0 text-text-primary shadow-none ring-1 ring-border">
+        <CardHeader className="px-4 pt-5 pb-3"><CardTitle className="text-lg font-semibold tracking-tight text-text-primary">Informasi laporan</CardTitle></CardHeader>
+        <CardContent className="space-y-5 px-4 pb-5">
+          <label className="block space-y-2 text-sm font-semibold text-text-primary">Area
+            <select required value={areaId} onChange={(event) => setAreaId(event.target.value)} className="min-h-12 w-full rounded-lg border border-input bg-surface-input px-3 text-base font-normal text-text-primary outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40">
               <option value="">Pilih area</option>{bootstrap.data?.areas.map((item) => <option key={item.area.id} value={item.area.id}>{item.area.project.code} · {item.area.code} — {item.area.name}</option>)}
             </select>
           </label>
-          {type === "WEEKLY" && <p className="text-sm text-slate-600">Minggu laporan mulai {weekStart}. Batas pengiriman Sabtu pukul 18.00 WIB.</p>}
+          {type === "WEEKLY" && <p className="rounded-lg bg-surface-input px-3 py-2.5 text-sm leading-5 text-text-secondary">Minggu laporan mulai {weekStart}. Batas pengiriman Sabtu pukul 18.00 WIB.</p>}
           {blocks.map((block, index) => (
-            <div key={index} className="space-y-2 rounded-xl border border-slate-200 p-3">
+            <div key={index} className="space-y-3 border-t border-border pt-4 first:border-t-0 first:pt-0">
               <div className="flex items-center justify-between gap-2">
-                <select aria-label={`Jenis isi laporan ${index + 1}`} value={block.type} onChange={(event) => setBlocks((items) => items.map((item, row) => row === index ? { ...item, type: event.target.value as BodyBlock["type"] } : item))} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 text-sm">
+                <select aria-label={`Jenis isi laporan ${index + 1}`} value={block.type} onChange={(event) => setBlocks((items) => items.map((item, row) => row === index ? { ...item, type: event.target.value as BodyBlock["type"] } : item))} className="min-h-11 rounded-lg border border-input bg-surface-input px-3 text-sm font-medium text-text-primary outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40">
                   <option value="paragraph">Paragraf</option><option value="bullet">Poin</option>
                 </select>
                 {blocks.length > 1 && <Button type="button" variant="ghost" size="icon" aria-label="Hapus bagian" onClick={() => setBlocks((items) => items.filter((_, row) => row !== index))}><Trash2 className="size-4" /></Button>}
               </div>
-              <textarea required value={block.text} onChange={(event) => setBlocks((items) => items.map((item, row) => row === index ? { ...item, text: event.target.value } : item))} rows={4} maxLength={5000} className="w-full rounded-xl border border-slate-300 bg-white p-3 text-base" placeholder={block.type === "bullet" ? "Tulis satu poin laporan" : "Tulis informasi laporan"} />
+              <textarea required value={block.text} onChange={(event) => setBlocks((items) => items.map((item, row) => row === index ? { ...item, text: event.target.value } : item))} rows={4} maxLength={5000} className="min-h-32 w-full resize-y rounded-xl border border-input bg-surface-input px-3 py-3 text-base leading-6 text-text-primary outline-none placeholder:text-text-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40" placeholder={block.type === "bullet" ? "Tulis satu poin laporan" : "Tulis informasi laporan"} />
             </div>
           ))}
-          <Button type="button" variant="outline" className="min-h-11" onClick={() => setBlocks((items) => [...items, { type: "bullet", text: "" }])}><Plus className="mr-2 size-4" />Tambah poin</Button>
+          <Button type="button" variant="outline" className="min-h-11 rounded-lg border-border px-4 text-text-primary hover:bg-surface-active" onClick={() => setBlocks((items) => [...items, { type: "bullet", text: "" }])}><Plus className="mr-2 size-4" />Tambah poin</Button>
         </CardContent>
       </Card>
-      <Card className="rounded-2xl border-slate-200 bg-white shadow-sm">
-        <CardHeader><CardTitle className="text-base">Foto dan keterangan</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-400 px-3 text-sm font-semibold text-blue-950"><Upload className="size-4" />Pilih foto
+      <Card className="rounded-2xl border-0 bg-surface py-0 text-text-primary shadow-none ring-1 ring-border">
+        <CardHeader className="px-4 pt-5 pb-3"><CardTitle className="text-lg font-semibold tracking-tight text-text-primary">Foto dan keterangan</CardTitle></CardHeader>
+        <CardContent className="space-y-4 px-4 pb-5">
+          <label className="flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-surface-input px-4 text-sm font-semibold text-text-primary transition-colors hover:bg-surface-active focus-within:ring-2 focus-within:ring-ring/40 focus-within:ring-offset-2"><Upload className="size-4" />Pilih foto
             <input type="file" accept="image/jpeg,image/png,image/webp" multiple className="sr-only" onChange={(event) => {
               const incoming = Array.from(event.target.files ?? []);
               if (incoming.some((file) => file.size > 5 * 1024 * 1024 || !file.type.startsWith("image/"))) { setError("Foto harus JPG, PNG, atau WebP dan maksimal 5 MB."); return; }
@@ -97,14 +97,17 @@ export function SiteManagerReportForm({ type, areaId: initialAreaId, weekStart }
               event.target.value = "";
             }} />
           </label>
-          {photos.map((item, index) => <label key={`${item.file.name}-${index}`} className="block space-y-1 text-xs text-slate-600">{item.file.name}
-            <input required maxLength={500} value={item.caption} onChange={(event) => setPhotos((items) => items.map((photo, row) => row === index ? { ...photo, caption: event.target.value } : photo))} className="min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 text-base text-slate-950" placeholder="Keterangan foto" />
+          {photos.map((item, index) => <label key={`${item.file.name}-${index}`} className="block min-w-0 space-y-2 text-sm font-medium text-text-primary">{item.file.name}
+            <input required maxLength={500} value={item.caption} onChange={(event) => setPhotos((items) => items.map((photo, row) => row === index ? { ...photo, caption: event.target.value } : photo))} className="min-h-11 w-full rounded-lg border border-input bg-surface-input px-3 text-base text-text-primary outline-none placeholder:text-text-muted focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40" placeholder="Keterangan foto" />
           </label>)}
         </CardContent>
       </Card>
-      {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm font-medium text-red-800">{error}</p>}
-      {progress !== null && <p role="status" aria-live="polite" className="text-sm text-slate-700">Mengunggah foto dan menyimpan laporan: {progress}%</p>}
-      <div className="flex gap-3"><Link href="/site-manager/reports" className={cn(buttonVariants({ variant: "outline" }), "min-h-12 flex-1")}>Batal</Link><Button type="submit" disabled={mutation.isPending || progress !== null} className="min-h-12 flex-1 bg-blue-950 hover:bg-blue-900">{progress !== null ? "Mengirim..." : "Kirim Laporan"}</Button></div>
+      {error && <p role="alert" className="rounded-xl border border-status-danger-fg/20 bg-status-danger-bg px-4 py-3 text-sm font-medium text-status-danger-fg">{error}</p>}
+      {progress !== null && <p role="status" aria-live="polite" className="rounded-lg bg-surface-input px-3 py-2.5 text-sm text-text-secondary">Mengunggah foto dan menyimpan laporan: {progress}%</p>}
+      <div className="sticky bottom-[calc(5rem+env(safe-area-inset-bottom))] z-20 -mx-4 mt-1 flex gap-3 border-t border-border bg-canvas/95 px-4 py-3 backdrop-blur-sm">
+        <Link href="/site-manager/reports" className={cn(buttonVariants({ variant: "outline" }), "min-h-12 flex-1 justify-center rounded-lg border-border bg-surface text-text-primary hover:bg-surface-active")}>Batal</Link>
+        <Button type="submit" disabled={mutation.isPending || progress !== null} className="min-h-12 flex-1 justify-center rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover">{progress !== null ? "Mengirim..." : "Kirim Laporan"}</Button>
+      </div>
     </form>
   );
 }

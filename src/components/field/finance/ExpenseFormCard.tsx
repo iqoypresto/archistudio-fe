@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import type { ExpenseCategory, ExpenseItem } from "@/types/api/expense.types";
+import type { ExpenseCategory } from "@/types/api/expense.types";
 
 export const EXPENSE_CATEGORIES: ReadonlyArray<{ value: ExpenseCategory; label: string; color: string }> = [
   { value: "MEAL", label: "Makan", color: "#3b82f6" },
@@ -17,7 +17,7 @@ export const EXPENSE_CATEGORIES: ReadonlyArray<{ value: ExpenseCategory; label: 
 ];
 
 interface ExpenseFormCardProps {
-  editingExpense: ExpenseItem | null;
+  supervisorTheme: boolean;
   areas: Array<{ area: { id: string; code: string; name: string; project: { id: string } } }>;
   selectedProjectId: string;
   areaId: string;
@@ -42,8 +42,21 @@ interface ExpenseFormCardProps {
 const SELECT_CLASS =
   "h-11 w-full rounded-lg border border-border bg-surface-input px-3 text-sm text-text-primary focus:outline-none focus:ring-2 focus:ring-ring sm:h-9 sm:text-xs";
 
+const localizedExpenseDateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatLocalizedExpenseDate(value: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
+  const date = new Date(value + "T00:00:00Z");
+  return Number.isNaN(date.getTime()) ? null : localizedExpenseDateFormatter.format(date);
+}
+
 export function ExpenseFormCard({
-  editingExpense,
+  supervisorTheme,
   areas,
   selectedProjectId,
   areaId,
@@ -65,11 +78,14 @@ export function ExpenseFormCard({
   onSubmit,
 }: ExpenseFormCardProps) {
   const projectAreas = areas.filter((item) => item.area.project.id === selectedProjectId);
+  const localizedExpenseDate = supervisorTheme && expenseDate
+    ? formatLocalizedExpenseDate(expenseDate)
+    : null;
 
   return (
     <section className="rounded-xl border border-border bg-surface p-4 sm:p-5">
       <h2 className="text-sm font-semibold text-text-primary">
-        {editingExpense ? "Perbaiki Pengeluaran" : "Catat Pengeluaran"}
+        Catat Pengeluaran
       </h2>
       <form onSubmit={onSubmit} className="mt-4 space-y-3">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -110,6 +126,9 @@ export function ExpenseFormCard({
               onChange={(e) => onDateChange(e.target.value)}
               className="h-11 sm:h-9 sm:text-xs"
             />
+            {localizedExpenseDate && (
+              <p className="text-xs text-text-secondary">Tanggal dipilih: {localizedExpenseDate}</p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -145,10 +164,10 @@ export function ExpenseFormCard({
         <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-border bg-surface-input px-3 text-xs text-text-secondary hover:bg-surface-active/60">
           <ImagePlus className="size-4 shrink-0 text-text-muted" />
           <span className="truncate">
-            {proof?.name ?? (editingExpense ? "Pilih foto baru (opsional)" : "Pilih bukti foto (JPG/PNG) *")}
+            {proof?.name ?? "Pilih bukti foto (JPG/PNG) *"}
           </span>
           <input
-            required={!editingExpense}
+            required
             type="file"
             accept="image/jpeg,image/png"
             className="sr-only"
@@ -163,7 +182,7 @@ export function ExpenseFormCard({
             Batal
           </Button>
           <Button type="submit" size="sm" disabled={progress !== null || isPending} className="h-10 sm:h-9">
-            {editingExpense ? "Simpan Revisi" : "Simpan Pengeluaran"}
+            Simpan Pengeluaran
           </Button>
         </div>
       </form>

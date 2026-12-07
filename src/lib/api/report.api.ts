@@ -5,7 +5,6 @@ import type {
   PaginatedArchivedReportsResponse,
   ListReportsQuery,
   PaginatedReportsResponse,
-  ReviseReportPayload,
   SubmitReportPayload,
 } from "@/types/api/report.types";
 import { api } from "./axios";
@@ -57,21 +56,6 @@ export class ReportApi {
     return res.data.data;
   }
 
-  async reviseReport(
-    reportId: string,
-    payload: ReviseReportPayload,
-    surface: ApiSurface = "office",
-  ): Promise<DailyReportDetail> {
-    const res = await api.patch<ApiResponse<DailyReportDetail>>(
-      apiSurfacePath(surface, `/reports/${reportId}/revise`),
-      payload
-    );
-    return res.data.data;
-  }
-
-  async requestRevision(reportId: string, reason: string, surface: ApiSurface = "field"): Promise<void> {
-    await api.post(apiSurfacePath(surface, `/reports/${reportId}/revision-requests`), { reason });
-  }
 }
 
 export const reportApi = new ReportApi();

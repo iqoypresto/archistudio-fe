@@ -4,7 +4,6 @@ import { Eye } from "lucide-react";
 import { EXPENSE_CATEGORIES } from "@/components/field/finance/ExpenseFormCard";
 import { Button } from "@/components/ui/button";
 import { ServerDataTable, type DataColumn } from "@/components/ui/ServerDataTable";
-import { StatusIndicator } from "@/components/ui/StatusIndicator";
 import { formatIdDate } from "@/lib/utils/office-format";
 import { openProjectFile } from "@/lib/utils/project-file";
 import type { PaginationMeta } from "@/types/api";
@@ -16,16 +15,6 @@ const formatRupiah = (value: string | number) =>
 
 const getCategoryLabel = (category: ExpenseCategory) =>
   EXPENSE_CATEGORIES.find((entry) => entry.value === category)?.label ?? category;
-
-function renderRevisionStatus(item: ExpenseItem) {
-  if ((item.revisionRequests?.length ?? 0) > 0) {
-    return <StatusIndicator tone="danger">Perlu Revisi</StatusIndicator>;
-  }
-  if (item.revisionNo > 0) {
-    return <StatusIndicator tone="info">Direvisi</StatusIndicator>;
-  }
-  return <span className="text-xs text-text-muted">Normal</span>;
-}
 
 function previewExpenseProof(item: ExpenseItem, onPreviewFile: (file: ProjectFilePreviewItem) => void) {
   openProjectFile(
@@ -85,11 +74,6 @@ function buildColumns(onPreviewFile: (file: ProjectFilePreviewItem) => void): Da
       cell: (row) => <span className="text-[13px] font-semibold text-text-primary">{formatRupiah(row.amount)}</span>,
     },
     {
-      key: "status",
-      header: "Status Revisi",
-      cell: (row) => renderRevisionStatus(row),
-    },
-    {
       key: "actions",
       header: "Aksi",
       headerClassName: "text-right",
@@ -122,14 +106,11 @@ function OfficeExpenseMobileCard({
 }) {
   return (
     <div className="space-y-2.5">
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0">
-          <p className="text-sm font-semibold text-text-primary">
-            {getCategoryLabel(row.category)} · {formatRupiah(row.amount)}
-          </p>
-          <p className="mt-0.5 text-xs text-text-muted">{formatIdDate(row.expenseDate)}</p>
-        </div>
-        <div className="shrink-0">{renderRevisionStatus(row)}</div>
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-text-primary">
+          {getCategoryLabel(row.category)} · {formatRupiah(row.amount)}
+        </p>
+        <p className="mt-0.5 text-xs text-text-muted">{formatIdDate(row.expenseDate)}</p>
       </div>
 
       <div className="space-y-0.5 text-xs">

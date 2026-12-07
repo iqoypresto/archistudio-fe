@@ -10,9 +10,10 @@ import type { ProjectFilePreviewItem } from "@/types/project-file.types";
 import { ImageDocumentCanvas } from "./ImageDocumentCanvas";
 import { PdfDocumentCanvas } from "./PdfDocumentCanvas";
 
-export function ProjectFilePreviewDialog({ file, onClose }: {
+export function ProjectFilePreviewDialog({ file, onClose, showImageRetry = false }: {
   file: ProjectFilePreviewItem | null;
   onClose: () => void;
+  showImageRetry?: boolean;
 }) {
   const [pageInfo, setPageInfo] = useState<{ fileId: string; page: number; count: number } | null>(null);
   const [zoomInfo, setZoomInfo] = useState<{ fileId: string; zoom: number } | null>(null);
@@ -41,7 +42,7 @@ export function ProjectFilePreviewDialog({ file, onClose }: {
             {file.mimeType === "application/pdf"
               ? <PdfDocumentCanvas key={file.id} file={file} pageNumber={page} zoom={zoom}
                 fitRevision={fitRevision} onPageInfo={reportPage} />
-              : <ImageDocumentCanvas key={file.id} file={file} zoom={zoom} />}
+              : <ImageDocumentCanvas key={file.id} file={file} zoom={zoom} showRetry={showImageRetry} />}
           </main>
           <footer className="flex min-h-20 shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-[#191a1c] px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <div className="flex min-w-0 items-center gap-1.5">

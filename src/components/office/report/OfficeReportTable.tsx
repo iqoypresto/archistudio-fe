@@ -66,15 +66,9 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
       header: "Status",
       cell: (row) => (
         <div className="flex flex-col items-start gap-1">
-          {row.hasOpenRevisionRequest && (
-            <StatusIndicator tone="danger">Perlu Revisi</StatusIndicator>
-          )}
           <StatusIndicator tone={row.isLate ? "warning" : "success"}>
             {row.isLate ? row.lateLabel ?? "Terlambat" : "Tepat Waktu"}
           </StatusIndicator>
-          {row.isRevised && (
-            <p className="pl-3.5 text-xs text-text-muted">Direvisi</p>
-          )}
           {showArchivedAt && row.archivedAt && (
             <p className="pl-3.5 text-xs text-text-muted">Diarsipkan {formatIdDate(row.archivedAt)}</p>
           )}
@@ -124,9 +118,6 @@ function ReportMobileCard({
           </p>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
-          {row.hasOpenRevisionRequest && (
-            <StatusIndicator tone="danger" className="text-xs">Perlu Revisi</StatusIndicator>
-          )}
           <StatusIndicator tone={row.isLate ? "warning" : "success"} className="text-xs">
             {row.isLate ? row.lateLabel ?? "Terlambat" : "Tepat Waktu"}
           </StatusIndicator>
@@ -142,12 +133,9 @@ function ReportMobileCard({
           {row.supervisor.role === "SITE_MANAGER" ? ` (${getRoleLabel(row.supervisor.role)})` : ""},{" "}
           {row.reportType === "WORK" ? "Ada Pekerjaan" : "Tanpa Pekerjaan"}, {row.photoCount} foto
         </p>
-        {(row.isRevised || (showArchivedAt && row.archivedAt)) && (
+        {showArchivedAt && row.archivedAt && (
           <p className="text-xs text-text-muted">
-            {[
-              row.isRevised ? "Direvisi" : null,
-              showArchivedAt && row.archivedAt ? `Diarsipkan ${formatIdDate(row.archivedAt)}` : null,
-            ].filter(Boolean).join(", ")}
+            Diarsipkan {formatIdDate(row.archivedAt)}
           </p>
         )}
       </div>

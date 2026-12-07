@@ -328,6 +328,36 @@ html[data-login-splash-skip="true"] .login-splash-overlay { visibility: hidden; 
   --project-illustration-rays: #c97848;
 }
 
+.supervisor-finance-theme {
+  color-scheme: light;
+  --canvas: var(--project-canvas);
+  --surface: var(--project-surface);
+  --surface-input: #fffaf7;
+  --surface-active: var(--project-nav-hover);
+  --text-primary: var(--project-text-heading);
+  --text-secondary: var(--project-text-secondary);
+  --text-muted: #71665f;
+  --primary: var(--project-action);
+  --primary-hover: var(--project-action-hover);
+  --primary-soft: #f6e8df;
+  --primary-foreground: #ffffff;
+  --background: var(--project-canvas);
+  --foreground: var(--project-text-heading);
+  --card: var(--project-surface);
+  --card-foreground: var(--project-text-heading);
+  --popover: #fffaf7;
+  --popover-foreground: var(--project-text-heading);
+  --secondary: #f7f3ef;
+  --secondary-foreground: #393633;
+  --muted: #f7f3ef;
+  --muted-foreground: var(--project-text-secondary);
+  --accent: #f6e8df;
+  --accent-foreground: var(--project-action);
+  --border: var(--project-border);
+  --input: var(--project-border);
+  --ring: var(--project-action);
+}
+
 .report-form-theme {
   --primary: #9c471d;
   --primary-hover: #823b19;

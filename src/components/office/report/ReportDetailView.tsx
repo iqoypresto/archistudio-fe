@@ -11,7 +11,6 @@ import {
 } from "@/lib/utils/office-format";
 import type { DailyReportDetail, WeatherType } from "@/types/api/report.types";
 import { ReportPhotoGallery } from "./ReportPhotoGallery";
-import { RevisionHistoryTimeline } from "./RevisionHistoryTimeline";
 
 const WEATHER_LABEL: Record<WeatherType, string> = {
   CERAH: "Cerah",
@@ -60,9 +59,6 @@ export function ReportDetailView({
             {report.isLate ? report.lateLabel ?? "Diunggah Terlambat" : "Tepat Waktu"}
           </StatusIndicator>
           <span>{report.reportType === "WORK" ? "Ada Pekerjaan" : "Hari Tanpa Pekerjaan"}</span>
-          {report.isRevised && (
-            <span className="text-text-secondary">Direvisi Owner (#{report.revisionNo})</span>
-          )}
           {report.archivedAt && (
             <span className="text-text-secondary">Arsip Harian</span>
           )}
@@ -179,11 +175,6 @@ export function ReportDetailView({
               </p>
             </div>
           </section>
-
-          <RevisionHistoryTimeline
-            revisions={report.revisions}
-            timeZone={report.project.timezone}
-          />
         </aside>
       </div>
     </div>

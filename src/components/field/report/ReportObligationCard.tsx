@@ -26,14 +26,14 @@ export function ReportObligationCard({
   return (
     <Card className="rounded-2xl border-border bg-surface py-0 shadow-xs">
       <CardContent className="space-y-1.5 p-3">
-        <div className="flex items-start justify-between gap-3">
-          <p className="min-w-0 truncate rounded-lg bg-[var(--project-canvas)] px-2 py-1.5 text-base font-bold text-text-primary">{item.projectName}</p>
+        <div className="space-y-2">
           <span className={cn(
-            "shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold",
+            "inline-flex rounded-full px-2.5 py-1 text-xs font-semibold",
             statusPresentation.tone,
           )}>
             {statusPresentation.label}
           </span>
+          <p className="break-words rounded-lg bg-[var(--project-canvas)] px-2 py-1.5 text-base font-bold leading-snug text-text-primary">{item.projectName}</p>
         </div>
 
         <div className="border-t border-border" />
@@ -41,7 +41,7 @@ export function ReportObligationCard({
         <div className="space-y-1.5 px-2">
           <div className="flex min-w-0 items-baseline gap-2">
             <span className="shrink-0 text-sm font-medium text-text-secondary">Area</span>
-            <p className="min-w-0 truncate text-sm font-semibold text-text-primary">
+            <p className="min-w-0 break-words text-sm font-semibold text-text-primary">
               {item.areaCode} · {item.areaName}
             </p>
           </div>

@@ -53,7 +53,7 @@ export function FieldReportsContent() {
               variant="ghost"
               aria-pressed={filter === "ALL"}
               onClick={() => updateFilter("ALL")}
-              className={`h-9 min-w-0 flex-1 rounded-xl px-1 text-[11px] font-semibold min-[380px]:text-xs ${filter === "ALL" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
+              className={`h-11 min-w-0 flex-1 rounded-xl px-1 text-xs font-semibold ${filter === "ALL" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
             >
               Semua
             </Button>
@@ -62,7 +62,7 @@ export function FieldReportsContent() {
               variant="ghost"
               aria-pressed={filter === "LATE"}
               onClick={() => updateFilter("LATE")}
-              className={`h-9 min-w-0 flex-1 rounded-xl px-1 text-[11px] font-semibold min-[380px]:text-xs ${filter === "LATE" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
+              className={`h-11 min-w-0 flex-1 rounded-xl px-1 text-xs font-semibold ${filter === "LATE" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
             >
               Terlambat
             </Button>
@@ -71,12 +71,12 @@ export function FieldReportsContent() {
               variant="ghost"
               aria-pressed={filter === "MISSING"}
               onClick={() => updateFilter("MISSING")}
-              className={`h-9 min-w-0 flex-1 rounded-xl px-1 text-[11px] font-semibold min-[380px]:text-xs ${filter === "MISSING" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
+              className={`h-11 min-w-0 flex-1 rounded-xl px-1 text-xs font-semibold ${filter === "MISSING" ? "bg-[var(--project-action)] text-white shadow-sm hover:bg-[var(--project-action-hover)]" : "text-[var(--project-text-secondary)] hover:bg-[var(--project-canvas)]"}`}
             >
               Belum dikirim
             </Button>
           </ButtonGroup>
-          <ButtonGroupSeparator className="mx-1 h-8 w-px bg-[var(--project-border)]" />
+          <ButtonGroupSeparator className="mx-1 h-9 w-px bg-[var(--project-border)]" />
           <ButtonGroup>
             <Button
               type="button"
@@ -84,7 +84,7 @@ export function FieldReportsContent() {
               size="icon"
               onClick={refreshList}
               disabled={isRefreshing}
-              className="size-9 rounded-lg text-[var(--project-action)] hover:bg-[var(--project-canvas)] hover:text-[var(--project-action-hover)]"
+              className="size-11 rounded-lg text-[var(--project-action)] hover:bg-[var(--project-canvas)] hover:text-[var(--project-action-hover)]"
               aria-label="Segarkan daftar laporan"
             >
               <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin" : ""}`} />

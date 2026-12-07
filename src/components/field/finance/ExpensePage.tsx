@@ -8,12 +8,12 @@ import { OfficeFinanceContent } from "@/components/office/finance/OfficeFinanceC
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { PageInfoDialog } from "@/components/ui/PageInfoDialog";
-import { useCreateExpenseMutation, useExpenseListQuery, useExpenseSummaryQuery, useReviseExpenseMutation } from "@/hooks/expense.hooks";
+import { useCreateExpenseMutation, useExpenseListQuery, useExpenseSummaryQuery } from "@/hooks/expense.hooks";
 import { useFieldBootstrapQuery } from "@/hooks/field-bootstrap.hooks";
 import type { ApiSurface } from "@/lib/api/api-surface";
 import { expenseApi } from "@/lib/api/expense.api";
 import { uploadApi } from "@/lib/api/upload.api";
-import type { ExpenseCategory, ExpenseItem } from "@/types/api/expense.types";
+import type { ExpenseCategory } from "@/types/api/expense.types";
 import type { ProjectFilePreviewItem } from "@/types/project-file.types";
 import { ExpenseFormCard } from "./ExpenseFormCard";
 import { ExpenseSummaryAndHistory } from "./ExpenseSummaryAndHistory";
@@ -39,6 +39,7 @@ export function ExpensePage({ readOnly = false, surface = "field" }: { readOnly?
 }
 
 function FieldExpensePage({ readOnly, surface }: { readOnly: boolean; surface: ApiSurface }) {
+  const supervisorTheme = surface === "field" && !readOnly;
   const bootstrap = useFieldBootstrapQuery(true);
   const areas = useMemo(
     () => bootstrap.data?.areas.filter((item) => item.area.project.status === "BERJALAN") ?? [],
@@ -62,47 +63,29 @@ function FieldExpensePage({ readOnly, surface }: { readOnly: boolean; surface: A
   const [description, setDescription] = useState("");
   const [proof, setProof] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
-  const [editingExpense, setEditingExpense] = useState<ExpenseItem | null>(null);
 
   const list = useExpenseListQuery(selectedProjectId, surface, page);
   const summary = useExpenseSummaryQuery(selectedProjectId, weekStart, surface);
   const createExpense = useCreateExpenseMutation();
-  const reviseExpense = useReviseExpenseMutation();
-
-  function beginEdit(item: ExpenseItem) {
-    setEditingExpense(item);
-    setProjectId(item.projectId);
-    setAreaId(item.areaId);
-    setCategory(item.category);
-    setExpenseDate(item.expenseDate);
-    setAmount(item.amount);
-    setDescription(item.description);
-    setProof(null);
-    setFormOpen(true);
-  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedProjectId || !areaId || (!proof && !editingExpense) || !description.trim() || Number(amount) <= 0) {
+    if (!selectedProjectId || !areaId || !proof || !description.trim() || Number(amount) <= 0) {
       toast.error("Lengkapi proyek, area, kategori, tanggal, nominal, keterangan, dan bukti foto.");
       return;
     }
-    const expenseId = editingExpense?.id ?? crypto.randomUUID();
+    const expenseId = crypto.randomUUID();
     try {
-      let proofStoredFileId = editingExpense?.proofStoredFileId ?? "";
-      if (proof) {
-        setProgress(0);
-        const uploaded = await uploadApi.uploadFile(
-          { purpose: "expense-proof", projectId: selectedProjectId, areaId, expenseId, expenseDate },
-          proof, proof.type as "image/jpeg" | "image/png", setProgress, proof.name, "field",
-        );
-        proofStoredFileId = uploaded.storedFileId;
-      }
+      setProgress(0);
+      const uploaded = await uploadApi.uploadFile(
+        { purpose: "expense-proof", projectId: selectedProjectId, areaId, expenseId, expenseDate },
+        proof, proof.type as "image/jpeg" | "image/png", setProgress, proof.name, "field",
+      );
+      const proofStoredFileId = uploaded.storedFileId;
       const payload = { expenseId, projectId: selectedProjectId, areaId, category, expenseDate, amount: Number(amount), description: description.trim(), proofStoredFileId };
-      if (editingExpense) await reviseExpense.mutateAsync({ expenseId, payload: { ...payload, changeSummary: "Perbaikan sesuai permintaan revisi." } });
-      else await createExpense.mutateAsync(payload);
-      setAmount(""); setDescription(""); setProof(null); setEditingExpense(null); setFormOpen(false); setProgress(null);
-      toast.success(editingExpense ? "Pengeluaran berhasil direvisi." : "Pengeluaran berhasil dicatat.");
+      await createExpense.mutateAsync(payload);
+      setAmount(""); setDescription(""); setProof(null); setFormOpen(false); setProgress(null);
+      toast.success("Pengeluaran berhasil dicatat.");
     } catch (error) {
       setProgress(null);
       toast.error(error instanceof Error ? error.message : "Pengeluaran gagal disimpan.");
@@ -124,7 +107,11 @@ function FieldExpensePage({ readOnly, surface }: { readOnly: boolean; surface: A
   }
 
   return (
-    <div className={surface === "office" ? "space-y-5 tabular-nums" : "space-y-4 px-4 py-5 tabular-nums"}>
+    <div className={surface === "office"
+      ? "space-y-5 tabular-nums"
+      : supervisorTheme
+        ? "supervisor-finance-theme space-y-4 px-4 py-5 tabular-nums"
+        : "space-y-4 px-4 py-5 tabular-nums"}>
       <PageHeader
         title="Laporan Keuangan"
         titleSuffix={
@@ -148,7 +135,7 @@ function FieldExpensePage({ readOnly, surface }: { readOnly: boolean; surface: A
 
       {isFormOpen && (
         <ExpenseFormCard
-          editingExpense={editingExpense}
+          supervisorTheme={supervisorTheme}
           areas={areas}
           selectedProjectId={selectedProjectId}
           areaId={areaId}
@@ -159,21 +146,20 @@ function FieldExpensePage({ readOnly, surface }: { readOnly: boolean; surface: A
           description={description}
           proof={proof}
           progress={progress}
-          isPending={createExpense.isPending || reviseExpense.isPending}
+          isPending={createExpense.isPending}
           onAreaChange={setAreaId}
           onCategoryChange={setCategory}
           onDateChange={setExpenseDate}
           onAmountChange={setAmount}
           onDescriptionChange={setDescription}
           onProofChange={setProof}
-          onCancel={() => { setFormOpen(false); setEditingExpense(null); }}
+          onCancel={() => setFormOpen(false)}
           onSubmit={submit}
         />
       )}
 
       <ExpenseSummaryAndHistory
-        readOnly={readOnly}
-        surface={surface}
+        supervisorTheme={supervisorTheme}
         projects={projects}
         selectedProjectId={selectedProjectId}
         weekStart={weekStart}
@@ -189,11 +175,10 @@ function FieldExpensePage({ readOnly, surface }: { readOnly: boolean; surface: A
         onShiftWeek={(days) => setWeekStart((d) => shiftDays(d, days))}
         onRetry={() => void list.refetch()}
         onPageChange={setPage}
-        onEditItem={beginEdit}
         onPreviewFile={setPreviewFile}
       />
 
-      <ProjectFilePreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} />
+      <ProjectFilePreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} showImageRetry={supervisorTheme} />
     </div>
   );
 }
