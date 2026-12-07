@@ -20,12 +20,4 @@ export const expenseApi = {
     const res = await api.post<ApiResponse<ExpenseItem>>(apiSurfacePath("field", "/expenses"), payload);
     return res.data.data;
   },
-  async requestRevision(expenseId: string, reason: string, surface: ApiSurface) {
-    const res = await api.post<ApiResponse<{ id: string }>>(apiSurfacePath(surface, `/expenses/${expenseId}/revision-requests`), { reason });
-    return res.data.data;
-  },
-  async revise(expenseId: string, payload: CreateExpensePayload & { changeSummary: string }) {
-    const res = await api.patch<ApiResponse<ExpenseItem>>(apiSurfacePath("field", `/expenses/${expenseId}`), payload);
-    return res.data.data;
-  },
 };

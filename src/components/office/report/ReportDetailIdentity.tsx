@@ -58,9 +58,6 @@ export function ReportDetailIdentity({ report }: { report: DailyReportDetail }) 
         <p className="break-words text-base font-semibold leading-5 text-black">
           {report.project.name}
         </p>
-        {report.isRevised && (
-          <p className="text-xs leading-4 text-[#6b605c]">Direvisi #{report.revisionNo}</p>
-        )}
       </div>
     </section>
   );

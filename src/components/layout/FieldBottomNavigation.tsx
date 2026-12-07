@@ -25,6 +25,7 @@ export function FieldBottomNavigation() {
           <Link
             key={tab.href}
             href={tab.href}
+            aria-label={tab.ariaLabel}
             aria-current={isActive ? "page" : undefined}
             className={`flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-[1.4375rem] text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring ${
               isActive
@@ -33,7 +34,7 @@ export function FieldBottomNavigation() {
             }`}
           >
             <Icon className="size-[1.375rem] shrink-0" aria-hidden="true" />
-            <span className="max-w-full whitespace-normal break-words text-center leading-tight">
+            <span className="max-w-full whitespace-nowrap text-center leading-tight">
               {tab.label}
             </span>
           </Link>

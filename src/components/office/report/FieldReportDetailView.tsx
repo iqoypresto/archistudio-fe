@@ -3,7 +3,6 @@ import { ReportDetailIdentity } from "./ReportDetailIdentity";
 import { ReportDetailSectionCard } from "./ReportDetailSectionCard";
 import { ReportNarrativeCards } from "./ReportNarrativeCards";
 import { FieldReportPhotoGallery } from "./FieldReportPhotoGallery";
-import { ReportRevisionHistory } from "./ReportRevisionHistory";
 import { ReportSummaryCard } from "./ReportSummaryCard";
 
 function ReportResponsibleCard({ report }: { report: DailyReportDetail }) {
@@ -27,10 +26,6 @@ export function FieldReportDetailView({ report }: { report: DailyReportDetail })
       <ReportNarrativeCards report={report} />
       <FieldReportPhotoGallery photos={report.photos} timeZone={report.project.timezone} />
       <ReportResponsibleCard report={report} />
-      <ReportRevisionHistory revisions={report.revisions} timeZone={report.project.timezone} />
-      <p role="note" className="px-2 py-1 text-center text-xs italic leading-5 text-[#6b605c]">
-        Perlu perbaikan? Hubungi admin kantor.
-      </p>
     </div>
   );
 }

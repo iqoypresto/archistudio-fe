@@ -22,28 +22,48 @@ export function SiteManagerHomeContent() {
     >
       {(data) => (
         <section aria-label="Area kelolaan" className="space-y-4">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-end justify-between gap-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
             <div>
-              <p className="text-sm text-slate-600">Area aktif</p>
-              <h2 className="text-xl font-bold">{data.areas.length} area</h2>
+              <p className="text-sm font-medium text-text-secondary">Area aktif</p>
+              <h2 className="text-2xl font-semibold tracking-tight text-text-primary">{data.areas.length} area</h2>
             </div>
-            <Link href="/site-manager/reports" className={cn(buttonVariants(), "min-h-12 rounded-xl bg-blue-950 hover:bg-blue-900")}>
+            <Link href="/site-manager/reports" className={cn(buttonVariants(), "min-h-11 shrink-0 rounded-lg bg-primary px-4 text-primary-foreground shadow-sm hover:bg-primary-hover")}>
               Laporan
             </Link>
           </div>
-          {data.areas.map(({ assignmentId, area, startsOn, supervisor }) => (
-            <Card key={assignmentId} className="rounded-2xl border-slate-200 bg-white shadow-sm">
-              <CardHeader className="pb-2">
-                <p className="text-xs font-semibold uppercase tracking-wide text-blue-800">{area.project.code} · {area.code}</p>
-                <CardTitle className="text-lg">{area.name}</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <p className="text-sm text-slate-600">{area.project.name}</p>
-                <p className="text-sm text-slate-600">Supervisor: <span className="font-medium text-slate-900">{supervisor?.name ?? "Belum ditugaskan"}</span></p>
-                <p className="text-xs text-slate-500">Penugasan aktif sejak {startsOn}</p>
-              </CardContent>
-            </Card>
-          ))}
+          <div className="space-y-3">
+            {data.areas.map(({ assignmentId, area, startsOn, supervisor }) => (
+              <Card key={assignmentId} className="rounded-2xl border-0 bg-surface py-0 text-text-primary shadow-none ring-1 ring-border">
+                <CardHeader className="gap-1 px-4 pt-4 pb-3">
+                  <p className="text-xs font-medium text-text-secondary">{area.project.code} · {area.code}</p>
+                  <CardTitle className="text-lg font-semibold tracking-tight text-text-primary">{area.name}</CardTitle>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <dl className="grid gap-x-4 gap-y-3 border-t border-border pt-3 text-sm min-[380px]:grid-cols-2">
+                    <div className="min-w-0">
+                      <dt className="text-xs font-medium text-text-secondary">Project</dt>
+                      <dd className="mt-1 break-words font-medium text-text-primary">{area.project.name}</dd>
+                    </div>
+                    <div className="min-w-0">
+                      <dt className="text-xs font-medium text-text-secondary">Supervisor</dt>
+                      <dd className="mt-1">
+                        <span className={cn(
+                          "inline-flex max-w-full break-words text-sm font-medium",
+                          supervisor ? "text-text-primary" : "rounded-full bg-status-warning-bg px-2 py-1 text-status-warning-fg",
+                        )}>
+                          {supervisor?.name ?? "Belum ditugaskan"}
+                        </span>
+                      </dd>
+                    </div>
+                    <div className="min-[380px]:col-span-2">
+                      <dt className="text-xs font-medium text-text-secondary">Penugasan aktif sejak</dt>
+                      <dd className="mt-1 text-sm text-text-secondary">{startsOn}</dd>
+                    </div>
+                  </dl>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
         </section>
       )}
     </AsyncStateView>

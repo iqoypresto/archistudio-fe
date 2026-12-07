@@ -66,7 +66,7 @@ export function OfficeReportListContent() {
         titleSuffix={
           <PageInfoDialog
             title="Tentang Laporan Harian"
-            description="Satu daftar historis seluruh laporan harian lapangan beserta dokumentasi foto, status keterlambatan, dan riwayat revisi."
+            description="Satu daftar historis seluruh laporan harian lapangan beserta dokumentasi foto dan status keterlambatan."
           />
         }
         action={canExport ? <ReportPdfExportControl /> : undefined}
