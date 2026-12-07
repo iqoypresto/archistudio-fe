@@ -10,7 +10,6 @@ export const DEFAULT_OFFICE_REPORT_FILTERS: ListReportsQuery = {
 const VALID_SORT_BY = new Set(["reportDate", "createdAt", "submittedAt"]);
 const VALID_REPORT_TYPES = new Set<ReportType>(["WORK", "NO_WORK"]);
 const VALID_STATUS_FILTERS = new Set<OfficeReportStatusFilter>([
-  "REVISION_REQUESTED",
   "LATE",
   "ON_TIME",
 ]);

@@ -14,7 +14,6 @@ const TYPE_LABELS: Record<string, string> = {
 
 const STATUS_LABELS: Record<OfficeReportStatusFilter, string> = {
   ALL: "Semua Status",
-  REVISION_REQUESTED: "Perlu Revisi",
   LATE: "Terlambat",
   ON_TIME: "Tepat Waktu",
 };
@@ -142,7 +141,6 @@ export function ReportSecondaryFilterRow({
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
               <SelectItem value="ALL">Semua</SelectItem>
-              <SelectItem value="REVISION_REQUESTED">Perlu Revisi</SelectItem>
               <SelectItem value="LATE">Terlambat</SelectItem>
               <SelectItem value="ON_TIME">Tepat Waktu</SelectItem>
             </SelectContent>

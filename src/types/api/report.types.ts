@@ -5,7 +5,7 @@ import type { ProjectStatus } from "./project.types";
 export type ReportType = "WORK" | "NO_WORK";
 export type ReportStatus = "SUBMITTED";
 export type WeatherType = "CERAH" | "BERAWAN" | "HUJAN";
-export type OfficeReportStatusFilter = "ALL" | "REVISION_REQUESTED" | "LATE" | "ON_TIME";
+export type OfficeReportStatusFilter = "ALL" | "LATE" | "ON_TIME";
 
 export interface ReportPhotoInput {
   storedFileId: string;
