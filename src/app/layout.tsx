@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { AppProviders } from "@/components/providers/AppProviders";
+import { AppProviders } from "@/shared/providers/AppProviders";
 import "./globals.css";
 
 const inter = Inter({

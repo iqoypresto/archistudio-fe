@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CommsContent } from "@/components/project/comms/CommsContent";
+import { CommsContent } from "@/workspaces/office/features/projects/components/comms/CommsContent";
 
 export const instant = false;
 

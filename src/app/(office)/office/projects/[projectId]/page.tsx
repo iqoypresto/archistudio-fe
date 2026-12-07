@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ProjectDetailContent } from "@/components/office/project/ProjectDetailContent";
+import { ProjectDetailContent } from "@/workspaces/office/features/projects/components/ProjectDetailContent";
 
 export const instant = false;
 

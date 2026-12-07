@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DrawingGalleryContent } from "@/components/project/drawing/DrawingGalleryContent";
+import { DrawingGalleryContent } from "@/workspaces/office/features/projects/components/drawing/DrawingGalleryContent";
 
 export const instant = false;
 

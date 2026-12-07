@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PeriodPdfExportContent } from "@/components/office/report/PeriodPdfExportContent";
+import { PeriodPdfExportContent } from "@/workspaces/office/features/daily-reports/components/PeriodPdfExportContent";
 
 export const instant = false;
 

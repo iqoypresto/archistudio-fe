@@ -1,0 +1,47 @@
+import { QUERY_KEYS } from "@/core/api/query-keys";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { siteManagerReportApi } from "@/workspaces/fields/site-manager/features/reports/api/site-manager-report.api";
+import type { CreateSiteManagerReportPayload } from "@/workspaces/fields/site-manager/features/reports/types/site-manager-report.types";
+import type { ApiSurface } from "@/core/api/api-surface";
+
+
+export function useSiteManagerReportObligationsQuery() {
+  return useQuery({
+    queryKey: QUERY_KEYS.siteManagerReports.obligations,
+    queryFn: ({ signal }) => siteManagerReportApi.obligations(signal),
+    staleTime: 30_000,
+  });
+}
+
+export function useSiteManagerReportHistoryQuery(page = 1, pageSize = 20, surface: ApiSurface = "field") {
+  return useQuery({
+    queryKey: QUERY_KEYS.siteManagerReports.history(surface, page, pageSize),
+    queryFn: ({ signal }) => siteManagerReportApi.list(page, pageSize, signal, surface),
+  });
+}
+
+export function useSiteManagerReportDetailQuery(reportId: string, surface: ApiSurface = "field") {
+  return useQuery({
+    queryKey: QUERY_KEYS.siteManagerReports.detail(surface, reportId),
+    queryFn: ({ signal }) => siteManagerReportApi.getById(reportId, signal, surface),
+    enabled: Boolean(reportId),
+  });
+}
+
+export function useCreateSiteManagerReportMutation(type: "WEEKLY" | "URGENT") {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (payload: CreateSiteManagerReportPayload) => type === "WEEKLY"
+      ? siteManagerReportApi.createWeekly(payload)
+      : siteManagerReportApi.createUrgent(payload),
+    onSuccess: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.siteManagerReports.all }),
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.fieldBootstrap.all }),
+      ]);
+      toast.success("Laporan Site Manager berhasil dikirim.");
+    },
+    onError: (error) => toast.error(error instanceof Error ? error.message : "Gagal mengirim laporan."),
+  });
+}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { OfficeSiteManagerReportDetailView } from "@/components/office/report/OfficeSiteManagerReportViews";
+import { OfficeSiteManagerReportDetailView } from "@/workspaces/office/features/site-manager-reports/components/OfficeSiteManagerReportViews";
 
 export const instant = false;
 

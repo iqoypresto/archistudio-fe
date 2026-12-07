@@ -3,7 +3,9 @@ import { registerHooks } from "node:module";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-const SRC_ROOT = path.resolve(process.cwd(), "src");
+const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SRC_ROOT = path.join(PROJECT_ROOT, "src");
+const TEST_ROOT = path.join(PROJECT_ROOT, "tests");
 const EXTENSIONS = [".ts", ".tsx", ".mts", ".js", ".mjs"];
 
 function resolveExistingFile(basePath) {
@@ -34,7 +36,9 @@ function resolveExistingFile(basePath) {
 registerHooks({
   resolve(specifier, context, nextResolve) {
     let basePath = null;
-    if (specifier.startsWith("@/")) {
+    if (specifier.startsWith("@test/")) {
+      basePath = path.join(TEST_ROOT, specifier.slice("@test/".length));
+    } else if (specifier.startsWith("@/")) {
       basePath = path.join(SRC_ROOT, specifier.slice(2));
     } else if (
       (specifier.startsWith("./") || specifier.startsWith("../")) &&

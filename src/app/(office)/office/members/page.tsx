@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { MemberContent } from "@/components/office/member/MemberContent";
+import { MemberContent } from "@/workspaces/office/features/members/components/MemberContent";
 
 export const instant = false;
 

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { LoginFormCard } from "@/components/auth/LoginFormCard";
+import { LoginFormCard } from "@/shared/components/auth/LoginFormCard";
 
 export const instant = true;
 
