@@ -58,7 +58,7 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
 
   return (
     <SidebarProvider defaultOpen>
-      <div className="flex min-h-dvh bg-canvas lg:items-start">
+      <div className="flex min-h-dvh bg-canvas lg:items-start lg:gap-4 lg:p-4">
         <OfficeSidebar
           role={role}
           projectId={activeProjectId}
@@ -76,7 +76,7 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
             projectTitle={activeProjectId ? projectTitle : undefined}
             projectHref={activeProjectId ? `/office/projects/${activeProjectId}` : undefined}
           />
-          <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-24 lg:px-6 lg:pt-5 lg:pb-10">
+          <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-24 lg:px-6 lg:pt-4 lg:pb-10">
             {showMobileBreadcrumbs && (
               <WorkspaceBreadcrumbs
                 groups={breadcrumbGroups}
