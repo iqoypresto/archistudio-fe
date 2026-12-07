@@ -11,11 +11,9 @@ export interface ExpenseItem {
   description: string;
   proofStoredFileId: string;
   proofContentPath: string;
-  revisionNo: number;
   project: { id: string; code: string; name: string };
   area: { id: string; code: string; name: string };
   supervisor: { id: string; name: string };
-  revisionRequests?: { id: string; reason: string; createdAt: string }[];
 }
 
 export interface ExpenseSummary {

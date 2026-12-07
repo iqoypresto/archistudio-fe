@@ -67,12 +67,6 @@ function buildColumns(showArchivedAt: boolean): DataColumn<DailyReportListItem>[
           <StatusIndicator tone={row.isLate ? "warning" : "success"}>
             {row.isLate ? row.lateLabel ?? "Terlambat" : "Tepat Waktu"}
           </StatusIndicator>
-          {row.hasOpenRevisionRequest && (
-            <StatusIndicator tone="warning">Perlu Revisi</StatusIndicator>
-          )}
-          {row.isRevised && (
-            <p className="text-xs text-text-muted">Direvisi</p>
-          )}
           {showArchivedAt && row.archivedAt && (
             <p className="text-xs text-text-muted">Diarsipkan {formatIdDate(row.archivedAt)}</p>
           )}
@@ -129,13 +123,9 @@ function ReportMobileCard({
           {row.supervisor.role === "SITE_MANAGER" ? ` (${getRoleLabel(row.supervisor.role)})` : ""} ·{" "}
           {row.reportType === "WORK" ? "Ada Pekerjaan" : "Tanpa Pekerjaan"} · {row.photoCount} foto
         </p>
-        {(row.isRevised || row.hasOpenRevisionRequest || (showArchivedAt && row.archivedAt)) && (
+        {showArchivedAt && row.archivedAt && (
           <p className="text-[11px] text-text-muted">
-            {[
-              row.hasOpenRevisionRequest ? "Perlu Revisi" : null,
-              row.isRevised ? "Direvisi" : null,
-              showArchivedAt && row.archivedAt ? `Diarsipkan ${formatIdDate(row.archivedAt)}` : null,
-            ].filter(Boolean).join(" · ")}
+            Diarsipkan {formatIdDate(row.archivedAt)}
           </p>
         )}
       </div>

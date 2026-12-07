@@ -20,12 +20,12 @@ export function SiteManagerAppShell({ children }: { children: ReactNode }) {
   const title = TITLES.find(([path]) => pathname.startsWith(path))?.[1] ?? "Site Manager";
   const isHome = pathname === "/site-manager/home";
   return (
-    <div className="site-manager-shell mx-auto flex min-h-dvh w-full max-w-md flex-col bg-slate-50 text-slate-950 shadow-sm">
-      <header className="bg-blue-950 px-5 pb-8 pt-[calc(env(safe-area-inset-top)+1.5rem)] text-white">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-200">ArchiStudio · Site Manager</p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight">{isHome ? `Halo, ${user?.name ?? "Site Manager"}` : title}</h1>
+    <div className="site-manager-shell supervisor-mobile relative isolate mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas text-text-primary shadow-sm">
+      <header className="border-b border-border bg-surface px-5 pb-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-text-primary">
+        <p className="text-xs font-medium text-text-secondary">ArchiStudio · Site Manager</p>
+        <h1 className="mt-1 text-2xl font-semibold tracking-tight">{isHome ? `Halo, ${user?.name ?? "Site Manager"}` : title}</h1>
       </header>
-      <main className="-mt-4 flex-1 rounded-t-3xl bg-slate-50 px-4 pb-28 pt-5">{children}</main>
+      <main className="flex-1 bg-canvas px-4 pt-5 pb-[calc(6rem+env(safe-area-inset-bottom))]">{children}</main>
       <SiteManagerBottomNavigation />
     </div>
   );

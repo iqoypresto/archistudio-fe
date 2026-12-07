@@ -4,18 +4,15 @@ import { ChevronLeft, ChevronRight, Eye } from "lucide-react";
 import { AsyncStateView } from "@/components/ui/AsyncStateView";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import type { ApiSurface } from "@/lib/api/api-surface";
 import { formatIdDate } from "@/lib/utils/office-format";
 import { openProjectFile } from "@/lib/utils/project-file";
 import type { PaginationMeta } from "@/types/api";
 import type { ExpenseCategory, ExpenseItem, ExpenseSummary } from "@/types/api/expense.types";
 import type { ProjectFilePreviewItem } from "@/types/project-file.types";
 import { EXPENSE_CATEGORIES } from "./ExpenseFormCard";
-import { ExpenseRevisionRequestButton } from "./ExpenseRevisionRequestButton";
 
 interface ExpenseSummaryAndHistoryProps {
-  readOnly: boolean;
-  surface: ApiSurface;
+  supervisorTheme: boolean;
   projects: Array<{ id: string; name: string }>;
   selectedProjectId: string;
   weekStart: string;
@@ -31,7 +28,6 @@ interface ExpenseSummaryAndHistoryProps {
   onShiftWeek: (days: number) => void;
   onRetry: () => void;
   onPageChange: (page: number) => void;
-  onEditItem: (item: ExpenseItem) => void;
   onPreviewFile: (file: ProjectFilePreviewItem) => void;
 }
 
@@ -41,9 +37,33 @@ const rupiah = (value: string | number) =>
 const categoryLabel = (category: ExpenseCategory) =>
   EXPENSE_CATEGORIES.find((entry) => entry.value === category)?.label ?? category;
 
+const weekDateFormatter = new Intl.DateTimeFormat("id-ID", {
+  day: "numeric",
+  month: "short",
+  timeZone: "UTC",
+});
+const weekYearFormatter = new Intl.DateTimeFormat("id-ID", {
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+function formatWeekRange(start: string, end: string): string {
+  const startDate = new Date(start + "T00:00:00Z");
+  const endDate = new Date(end + "T00:00:00Z");
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    return start + " – " + end;
+  }
+  const startYear = weekYearFormatter.format(startDate);
+  const endYear = weekYearFormatter.format(endDate);
+  if (startYear === endYear) {
+    return weekDateFormatter.format(startDate) + " – " + weekDateFormatter.format(endDate) + " " + endYear;
+  }
+  return weekDateFormatter.format(startDate) + " " + startYear + " – "
+    + weekDateFormatter.format(endDate) + " " + endYear;
+}
+
 export function ExpenseSummaryAndHistory({
-  readOnly,
-  surface,
+  supervisorTheme,
   projects,
   selectedProjectId,
   weekStart,
@@ -59,7 +79,6 @@ export function ExpenseSummaryAndHistory({
   onShiftWeek,
   onRetry,
   onPageChange,
-  onEditItem,
   onPreviewFile,
 }: ExpenseSummaryAndHistoryProps) {
   const selectedProject = projects.find((item) => item.id === selectedProjectId);
@@ -94,7 +113,9 @@ export function ExpenseSummaryAndHistory({
             <Button type="button" variant="outline" size="icon-sm" aria-label="Minggu sebelumnya" onClick={() => onShiftWeek(-7)}>
               <ChevronLeft className="size-4" />
             </Button>
-            <span className="text-xs font-medium text-text-secondary">{weekStart} – {weekEnd}</span>
+            <span className="text-xs font-medium text-text-secondary">
+              {supervisorTheme ? formatWeekRange(weekStart, weekEnd) : weekStart + " – " + weekEnd}
+            </span>
             <Button type="button" variant="outline" size="icon-sm" aria-label="Minggu berikutnya" onClick={() => onShiftWeek(7)}>
               <ChevronRight className="size-4" />
             </Button>
@@ -157,10 +178,6 @@ export function ExpenseSummaryAndHistory({
                       >
                         <Eye className="size-3.5" /> Lihat Bukti
                       </Button>
-                      {!readOnly && item.revisionRequests?.length ? (
-                        <Button type="button" size="sm" className="h-9 text-xs" onClick={() => onEditItem(item)}>Perbaiki</Button>
-                      ) : null}
-                      {readOnly && surface === "field" ? <ExpenseRevisionRequestButton expenseId={item.id} surface={surface} /> : null}
                     </div>
                   </li>
                 ))}

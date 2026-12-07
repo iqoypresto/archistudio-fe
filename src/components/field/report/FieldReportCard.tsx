@@ -7,9 +7,6 @@ import type { DailyReportListItem } from "@/types/api/report.types";
 import { formatFieldHistoryDate } from "./field-history-date.utils";
 
 function resolveStatusBadge(report: DailyReportListItem) {
-  if (report.isRevised) {
-    return { tone: "info" as const, label: "Direvisi (Owner)" };
-  }
   if (report.isLate) {
     return { tone: "warning" as const, label: report.lateLabel ?? "Diunggah terlambat" };
   }

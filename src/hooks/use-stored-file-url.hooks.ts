@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { fileApi } from "@/lib/api/file.api";
 import {
   getCachedStoredFile,
@@ -29,11 +29,16 @@ interface AsyncLoadResult {
 export function useStoredFileUrl(
   contentPath: string | null | undefined,
   options?: UseStoredFileUrlOptions,
-): StoredFileUrlState {
+): StoredFileUrlState & { refetch: () => void } {
   const variant = options?.variant ?? "full";
   const enabled = options?.enabled ?? true;
   const requestKey = contentPath ? `${variant}:${contentPath}` : null;
   const [asyncResult, setAsyncResult] = useState<AsyncLoadResult | null>(null);
+  const [retryCount, setRetryCount] = useState(0);
+  const refetch = useCallback(() => {
+    setAsyncResult(null);
+    setRetryCount((current) => current + 1);
+  }, []);
 
   const exactCached = contentPath ? getCachedStoredFile(contentPath, variant) : null;
   const fallbackCached =
@@ -53,7 +58,7 @@ export function useStoredFileUrl(
     return () => {
       active = false;
     };
-  }, [contentPath, enabled, exactCached, requestKey, variant]);
+  }, [contentPath, enabled, exactCached, requestKey, retryCount, variant]);
 
   const matched = asyncResult?.key === requestKey ? asyncResult : null;
   const state: StoredFileUrlState = !contentPath || !requestKey
@@ -73,5 +78,5 @@ export function useStoredFileUrl(
     return retainStoredFileUrl(state.src);
   }, [state.src]);
 
-  return state;
+  return { ...state, refetch };
 }

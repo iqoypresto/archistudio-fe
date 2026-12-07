@@ -33,7 +33,7 @@ describe("TASK-22 frontend route surfaces (AC-23.1, AC-23.2, BR-03, BR-40)", () 
       ["/field/reports", "Laporan"],
       ["/field/history", "Riwayat"],
       ["/field/projects", "Project"],
-      ["/field/finance", "Keuangan"],
+      ["/field/finance", "Biaya"],
     ]);
   });
 
