@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { AuthBootstrap } from "@/components/auth/AuthBootstrap";
-import { LoginSplashLayer } from "@/components/auth/LoginSplashLayer";
-import { AuthCardShell } from "@/components/layout/AuthCardShell";
+import { AuthBootstrap } from "@/app/auth/AuthBootstrap";
+import { LoginSplashLayer } from "@/shared/components/auth/LoginSplashLayer";
+import { AuthCardShell } from "@/shared/components/auth/AuthCardShell";
 
 export default function AuthGroupLayout({ children }: { children: ReactNode }) {
   return (

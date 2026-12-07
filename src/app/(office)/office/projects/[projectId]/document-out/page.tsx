@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DocumentOutContent } from "@/components/project/document-out/DocumentOutContent";
+import { DocumentOutContent } from "@/workspaces/office/features/projects/components/document-out/DocumentOutContent";
 
 export const instant = false;
 

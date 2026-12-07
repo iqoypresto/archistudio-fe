@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { DashboardContent } from "@/components/office/dashboard/DashboardContent";
+import { DashboardContent } from "@/workspaces/office/features/dashboard/components/DashboardContent";
 
 export const instant = false;
 

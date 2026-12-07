@@ -1,4 +1,4 @@
-import { AuthBootstrap } from "@/components/auth/AuthBootstrap";
+import { AuthBootstrap } from "@/app/auth/AuthBootstrap";
 
 export const instant = false;
 

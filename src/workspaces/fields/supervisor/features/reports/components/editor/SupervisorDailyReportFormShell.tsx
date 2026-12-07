@@ -1,0 +1,53 @@
+"use client";
+
+import { useSearchParams } from "next/navigation";
+import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { ErrorState } from "@/shared/components/ui/ErrorState";
+import { useMyAreasStatusQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-locks";
+import { SupervisorDailyReportEditor } from "./SupervisorDailyReportEditor";
+
+export function SupervisorDailyReportFormShell() {
+  const searchParams = useSearchParams();
+  const areaId = searchParams.get("areaId") ?? "";
+  const reportDate = searchParams.get("date") ?? "";
+  const areasQuery = useMyAreasStatusQuery();
+
+  if (!areaId || !reportDate) {
+    return (
+      <ErrorState
+        title="Parameter laporan tidak lengkap"
+        description="Pilih area dan tanggal langsung dari halaman Laporan."
+      />
+    );
+  }
+
+  return (
+    <AsyncStateView
+      isLoading={areasQuery.isLoading}
+      isError={areasQuery.isError}
+      error={areasQuery.error}
+      data={areasQuery.data}
+      onRetry={() => void areasQuery.refetch()}
+      emptyTitle="Area tidak ditemukan"
+    >
+      {(areas) => {
+        const areaTask = areas.find((a) => a.areaId === areaId);
+        if (!areaTask) {
+          return (
+            <ErrorState
+              title="Area tidak ditugaskan"
+              description="Anda tidak memiliki penugasan aktif untuk area tersebut."
+            />
+          );
+        }
+        return (
+          <SupervisorDailyReportEditor
+            key={`${areaId}:${reportDate}`}
+            areaTask={areaTask}
+            reportDate={reportDate}
+          />
+        );
+      }}
+    </AsyncStateView>
+  );
+}

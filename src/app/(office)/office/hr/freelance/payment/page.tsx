@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PaymentWorkspaceContent } from "@/components/office/payment/PaymentWorkspaceContent";
+import { PaymentWorkspaceContent } from "@/workspaces/office/features/freelance-payments/components/PaymentWorkspaceContent";
 
 export const instant = false;
 

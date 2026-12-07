@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ExpensePage } from "@/components/field/finance/ExpensePage";
+import { OfficeFinanceContent } from "@/workspaces/office/features/finance/components/OfficeFinanceContent";
 
 export const instant = false;
 
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function OfficeFinancePage() {
-  return <ExpensePage readOnly surface="office" />;
+  return <OfficeFinanceContent />;
 }

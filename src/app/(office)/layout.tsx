@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
-import { AuthBootstrap } from "@/components/auth/AuthBootstrap";
-import { OfficeAppShell } from "@/components/layout/OfficeAppShell";
+import { AuthBootstrap } from "@/app/auth/AuthBootstrap";
+import { OfficeAppShell } from "@/workspaces/office/shell/OfficeAppShell";
 
 export const instant = false;
 

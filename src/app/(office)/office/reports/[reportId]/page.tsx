@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ReportDetailContent } from "@/components/office/report/ReportDetailContent";
+import { ReportDetailContent } from "@/workspaces/office/features/daily-reports/components/ReportDetailContent";
 
 export const instant = false;
 
