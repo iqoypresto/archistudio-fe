@@ -3,7 +3,7 @@ import type { UserRole } from "@/core/types/auth.types";
 import type { ProjectStatus } from "@/workspaces/fields/supervisor/features/projects/types/project.types";
 
 export type ReportType = "WORK" | "NO_WORK";
-export type ReportStatus = "SUBMITTED";
+type ReportStatus = "SUBMITTED";
 export type WeatherType = "CERAH" | "BERAWAN" | "HUJAN";
 
 export interface ReportPhotoInput {
@@ -90,21 +90,10 @@ export interface SubmitReportPayload {
   locationText?: string | null;
   photos?: ReportPhotoInput[];
 }
-export interface ReportTabCounts {
+interface ReportTabCounts {
   active: number;
   archived: number;
 }
 export type PaginatedReportsResponse = PaginatedResponse<DailyReportListItem> & {
-  tabCounts?: ReportTabCounts;
-};
-
-export type ListArchivedReportsQuery = Pick<ListReportsQuery,
-  "page" | "pageSize" | "search" | "projectId" | "areaId" | "dateFrom" | "dateTo" | "reportType" | "isLate" | "sortBy" | "sortOrder"
->;
-export interface ArchivedDailyReportListItem extends DailyReportListItem {
-  status: "SUBMITTED";
-  archivedAt: string;
-}
-export type PaginatedArchivedReportsResponse = PaginatedResponse<ArchivedDailyReportListItem> & {
   tabCounts?: ReportTabCounts;
 };

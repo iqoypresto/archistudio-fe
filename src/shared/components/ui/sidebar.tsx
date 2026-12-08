@@ -1,13 +1,13 @@
 "use client";
 
-import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
-import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/shared/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/shared/components/ui/sheet";
 import { cn } from "@/shared/lib/cn";
+import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import type { ComponentProps, ReactNode } from "react";
 import { SidebarProvider, useSidebar } from "./sidebar-context";
 
-export { SidebarProvider, useSidebar };
+export { SidebarProvider,useSidebar };
 
 export function Sidebar({ children, className }: { children: ReactNode; className?: string }) {
   const { open, isMobile, openMobile, setOpenMobile } = useSidebar();
@@ -131,16 +131,6 @@ export function SidebarMenuButton({
         isCollapsed && "justify-center px-0",
         className,
       )}
-      {...props}
-    />
-  );
-}
-
-export function SidebarMenuSub({ className, ...props }: ComponentProps<"ul">) {
-  return (
-    <ul
-      data-slot="sidebar-menu-sub"
-      className={cn("ml-3 space-y-1 border-l border-border pl-3", className)}
       {...props}
     />
   );

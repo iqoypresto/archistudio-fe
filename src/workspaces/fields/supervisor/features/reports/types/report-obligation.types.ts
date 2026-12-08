@@ -22,8 +22,8 @@ export interface SupervisorAreaTaskStatus {
 }
 
 export type SupervisorReportWorkFilter = "ALL" | "LATE" | "MISSING";
-export type SupervisorReportWorkStatus = "LATE" | "MISSING" | "READY";
-export type SupervisorReportWorkAction = "VIEW_REPORT" | "CREATE_REPORT";
+type SupervisorReportWorkStatus = "LATE" | "MISSING" | "READY";
+type SupervisorReportWorkAction = "VIEW_REPORT" | "CREATE_REPORT";
 
 export interface SupervisorReportWorkItem {
   id: string;

@@ -15,7 +15,6 @@ import { commsFormSchema, type CommsFormValues } from "@/workspaces/office/featu
 import type {
   CommsAttachmentPayload, CommsDirection, CommsEntryItem, CreateCommsPayload, UpdateCommsPayload,
 } from "@/workspaces/office/features/projects/types/comms.types";
-import type { ApiSurface } from "@/core/api/api-surface";
 import type { ProjectFilePreviewItem } from "@/shared/components/files/project-file.types";
 import { CommsAttachmentField } from "./CommsAttachmentField";
 
@@ -28,7 +27,6 @@ interface CommsFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   projectId: string;
-  surface: ApiSurface;
   fixedDirection?: CommsDirection;
   entryToEdit: CommsEntryItem | null;
   onSubmitCreate: (payload: CreateCommsPayload) => void;
@@ -45,12 +43,12 @@ function toInitialAttachment(entry: CommsEntryItem | null): CommsAttachmentPaylo
 }
 
 export function CommsFormModal({
-  isOpen, onClose, projectId, surface, fixedDirection, entryToEdit, onSubmitCreate, onSubmitUpdate, isSubmitting,
+  isOpen, onClose, projectId, fixedDirection, entryToEdit, onSubmitCreate, onSubmitUpdate, isSubmitting,
 }: CommsFormModalProps) {
   const isEditing = Boolean(entryToEdit);
   const [attachment, setAttachment] = useState<CommsAttachmentPayload | null>(() => toInitialAttachment(entryToEdit));
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
-  const { uploadFile, isUploading, errorMessage, clearError } = useCommsAttachmentUpload(projectId, surface);
+  const { uploadFile, isUploading, errorMessage, clearError } = useCommsAttachmentUpload(projectId);
 
   const { register, control, handleSubmit, formState: { errors } } = useForm<CommsFormValues>({
     resolver: zodResolver(commsFormSchema),

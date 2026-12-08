@@ -1,7 +1,7 @@
 export type UserRole = "OWNER" | "ADMIN" | "SITE_MANAGER" | "SUPERVISOR";
 
 /** Mapping label peran di UI agar mudah diubah tanpa migrasi DB (D-07). */
-export const ROLE_LABELS: Record<UserRole, string> = {
+const ROLE_LABELS: Record<UserRole, string> = {
   OWNER: "Owner",
   ADMIN: "Admin",
   SITE_MANAGER: "Site Manager",

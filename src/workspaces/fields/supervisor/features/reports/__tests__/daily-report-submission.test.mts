@@ -1,11 +1,10 @@
+import { api } from "@/core/api/http-client";
+import { reportFormSchema } from "@/workspaces/fields/supervisor/features/reports/schemas/report.schema";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import {
-  isPastProjectCutoff1700,
-  reportFormSchema,
-} from "@/workspaces/fields/supervisor/features/reports/schemas/report.schema";
+import { reportObligationApi } from "../api/report-obligation.api";
 
-describe("TASK-07 Frontend Form Validation & Cutoff", () => {
+describe("TASK-07 Frontend Form Validation & Backend Obligations", () => {
   it("[AC-08.1 / AC-09.1] memvalidasi skema discriminatedUnion WORK vs NO_WORK", () => {
     const invalidWork = reportFormSchema.safeParse({
       reportType: "WORK",
@@ -40,16 +39,19 @@ describe("TASK-07 Frontend Form Validation & Cutoff", () => {
     assert.equal(validNoWork.reportType, "NO_WORK");
   });
 
-  it("[BR-18] mengevaluasi cutoff jam 17:00 sesuai zona waktu project", () => {
-    // 09:00:00 UTC = 16:00:00 WIB (Asia/Jakarta) dan 17:00:00 WITA (Asia/Makassar)
-    const utcNine = new Date("2026-11-16T09:00:00.000Z");
-    assert.equal(isPastProjectCutoff1700(utcNine, "2026-11-16", "Asia/Jakarta"), false);
-    assert.equal(isPastProjectCutoff1700(utcNine, "2026-11-16", "Asia/Makassar"), false);
-
-    // 09:00:01 UTC = 17:00:01 WITA (lewat cutoff di Makassar, belum di Jakarta)
-    const utcNineOneSec = new Date("2026-11-16T09:00:01.000Z");
-    assert.equal(isPastProjectCutoff1700(utcNineOneSec, "2026-11-16", "Asia/Jakarta"), false);
-    assert.equal(isPastProjectCutoff1700(utcNineOneSec, "2026-11-16", "Asia/Makassar"), true);
+  it("[BR-18 / BR-45] memakai tanggal tertua dan status keterlambatan dari BE", async () => {
+    const previous = api.defaults.adapter;
+    const area = { areaId: "a", timezone: "Asia/Makassar", todayDate: "2026-12-08",
+      nextAllowedReportDate: "2026-12-07", wouldBeLate: true };
+    api.defaults.adapter = async (config) => {
+      assert.equal(config.url, "/fields/supervisor/reports/my-areas-status");
+      return { status: 200, statusText: "OK", headers: {}, config, data: { success: true, data: [area] } };
+    };
+    try {
+      const result = await reportObligationApi.getMyAreasStatus();
+      assert.deepEqual(result, [area]);
+      assert.equal(result[0]?.nextAllowedReportDate, "2026-12-07");
+      assert.equal(result[0]?.wouldBeLate, true);
+    } finally { api.defaults.adapter = previous; }
   });
-
 });

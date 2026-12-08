@@ -1,4 +1,4 @@
-export type DrawingMimeType = "image/jpeg" | "image/png" | "image/webp";
+
 
 export interface DrawingItem {
   id: string;
@@ -10,10 +10,6 @@ export interface DrawingItem {
   uploadedAt: string | null;
   archivedAt: string | null;
   contentPath: string;
-}
-
-export interface CreateDrawingPayload {
-  storedFileId: string;
 }
 
 export interface DrawingFilterParams {

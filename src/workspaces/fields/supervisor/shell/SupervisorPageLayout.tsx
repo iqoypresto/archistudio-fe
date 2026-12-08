@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
-import { useRouter } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/cn";
+import { ArrowLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
+import type { ReactNode } from "react";
 import { SupervisorMainMenu } from "./SupervisorMainMenu";
 
 export function SupervisorPageLayout({
@@ -102,7 +102,7 @@ export function SupervisorPageHeader({
   );
 }
 
-export function SupervisorPageBackButton() {
+function SupervisorPageBackButton() {
   const router = useRouter();
   return (
     <Button

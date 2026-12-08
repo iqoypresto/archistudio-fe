@@ -10,7 +10,7 @@ export type AreaDailyStatusType =
   | "BELUM_DITUGASKAN"
   | "DI_LUAR_JADWAL";
 
-export interface DashboardSupervisorInfo {
+interface DashboardSupervisorInfo {
   id: string;
   name: string;
   jobTitle: string;
@@ -47,7 +47,7 @@ export interface DashboardKpiMetrics {
   progressPct?: number;
 }
 
-export interface DashboardProjectOverview {
+interface DashboardProjectOverview {
   running: number;
   preparing: number;
   completed: number;
@@ -55,7 +55,7 @@ export interface DashboardProjectOverview {
   areasWithoutSiteManager: number;
 }
 
-export interface DashboardTeamOverview {
+interface DashboardTeamOverview {
   totalActive: number;
   inactiveCount: number;
   ownerCount: number;
@@ -66,7 +66,7 @@ export interface DashboardTeamOverview {
   areasWithInactiveSupervisorCount: number;
 }
 
-export interface DashboardRecentActivityOverview {
+interface DashboardRecentActivityOverview {
   days: number;
   commsInCount: number;
   commsOutCount: number;
@@ -74,7 +74,7 @@ export interface DashboardRecentActivityOverview {
   documentsCount: number | null;
 }
 
-export interface DashboardPaymentOverview {
+interface DashboardPaymentOverview {
   unpaidCount: number;
   totalUnpaidAmount: number;
   overdueUnpaidCount: number;
@@ -108,4 +108,3 @@ export interface SupervisorLatenessItem {
   lateCount: number;
   onTimePercentage: number;
 }
-

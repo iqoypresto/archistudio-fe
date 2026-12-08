@@ -1,3 +1,6 @@
+import { isFieldRole } from "@/core/auth/role";
+import type { UserRole } from "@/core/types/auth.types";
+import { isCommsAllowedRole } from "@/shared/lib/comms-role";
 import {
   Archive,
   BriefcaseBusiness,
@@ -7,15 +10,12 @@ import {
   LayoutDashboard,
   MessageSquareText,
   ReceiptText,
-  Wallet,
   Users,
+  Wallet,
   type LucideIcon,
 } from "lucide-react";
-import { isFieldRole } from "@/core/auth/role";
-import { isCommsAllowedRole } from "@/shared/lib/comms-role";
-import type { UserRole } from "@/core/types/auth.types";
 
-export interface WorkspaceNavItem {
+interface WorkspaceNavItem {
   href: string;
   label: string;
   icon?: LucideIcon;

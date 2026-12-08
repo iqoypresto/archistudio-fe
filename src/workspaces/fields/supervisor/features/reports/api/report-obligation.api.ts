@@ -1,12 +1,12 @@
+import { api } from "@/core/api/http-client";
 import type { ApiResponse } from "@/core/types/api.types";
 import type {
   ListMyReportWorkItemsQuery,
   PaginatedSupervisorReportWorkItems,
   SupervisorAreaTaskStatus,
 } from "@/workspaces/fields/supervisor/features/reports/types/report-obligation.types";
-import { api } from "@/core/api/http-client";
 
-export class ReportObligationApi {
+class ReportObligationApi {
   async getMyAreasStatus(): Promise<SupervisorAreaTaskStatus[]> {
     const res = await api.get<ApiResponse<SupervisorAreaTaskStatus[]>>(
       "/fields/supervisor/reports/my-areas-status"

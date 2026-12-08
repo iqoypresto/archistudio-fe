@@ -1,3 +1,4 @@
+// Historical audit merger. Run from fe only against the documented 2026-11-30 reports.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import path from "node:path";
 

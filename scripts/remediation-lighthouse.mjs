@@ -1,7 +1,8 @@
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import puppeteer from "puppeteer-core";
+// Use the browser driver supplied by the declared Lighthouse tooling.
+const puppeteer = createRequire(import.meta.resolve("lighthouse"))("puppeteer-core");
 import lighthouse from "lighthouse";
 
 const root = path.resolve("..");

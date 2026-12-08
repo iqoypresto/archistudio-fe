@@ -1,6 +1,6 @@
-import { z } from "zod";
 import type { UserRole } from "@/core/types/auth.types";
-import type { ArchivedProjectItem, ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
+import type { ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
+import { z } from "zod";
 
 const projectCodeRegex = /^[a-zA-Z0-9_-]+$/;
 const dateRegex = /^\d{4}-\d{2}-\d{2}$/;
@@ -57,24 +57,6 @@ export const restoreProjectSchema = z.object({
 });
 
 export type RestoreProjectFormValues = z.infer<typeof restoreProjectSchema>;
-
-export interface ArchivedYearGroup {
-  year: number;
-  projects: ArchivedProjectItem[];
-}
-
-/** Mengelompokkan daftar Archive Project berdasarkan folder tahun tindakan terbaru (BR-39). */
-export function groupArchivedProjectsByYear(items: ArchivedProjectItem[]): ArchivedYearGroup[] {
-  const byYear = new Map<number, ArchivedProjectItem[]>();
-  for (const item of items) {
-    const bucket = byYear.get(item.archiveYear) ?? [];
-    bucket.push(item);
-    byYear.set(item.archiveYear, bucket);
-  }
-  return Array.from(byYear.entries())
-    .sort(([yearA], [yearB]) => yearB - yearA)
-    .map(([year, projects]) => ({ year, projects }));
-}
 
 export interface ProjectArchiveActions {
   canViewArchive: boolean;

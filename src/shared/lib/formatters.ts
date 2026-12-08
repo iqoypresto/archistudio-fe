@@ -52,26 +52,6 @@ export function formatTimeInTimezone(
   }
 }
 
-export function formatDateTimeId(isoValue?: string | null): string {
-  if (!isoValue) return "-";
-  const date = new Date(isoValue);
-  if (Number.isNaN(date.getTime())) return isoValue;
-  return new Intl.DateTimeFormat("id-ID", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  })
-    .format(date)
-    .replace(".", ":");
-}
-
-export function formatIdr(amount: number): string {
-  return formatCurrencyIdr(amount);
-}
-
 export function formatCurrencyIdr(amount: number): string {
   return new Intl.NumberFormat("id-ID", {
     style: "currency",

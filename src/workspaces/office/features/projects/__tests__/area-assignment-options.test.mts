@@ -13,14 +13,14 @@ const SUPERVISORS = [
   { id: "sup-3", name: "Candra" },
 ];
 
-describe("TASK-11 Frontend Penugasan Multi-Area & Role Read-Only (US-24, BR-09)", () => {
+describe("Frontend Pilihan Penugasan & Role Read-Only (US-24, BR-43)", () => {
   const originalAdapter = api.defaults.adapter;
 
   afterEach(() => {
     api.defaults.adapter = originalAdapter;
   });
 
-  it("[AC-24.1 / BR-09] filterAssignableSupervisors tetap menampilkan supervisor yang aktif di area/project lain", () => {
+  it("[BR-43] pilihan UI mengecualikan petugas area saat ini; overlap periode divalidasi BE", () => {
     const candidatesForAreaB = filterAssignableSupervisors(SUPERVISORS, "sup-1");
     assert.deepEqual(
       candidatesForAreaB.map((item) => item.id),

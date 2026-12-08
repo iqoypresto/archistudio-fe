@@ -1,10 +1,9 @@
 import type { PaginatedResponse } from "@/core/types/api.types";
-import type { PaymentProofMime } from "@/workspaces/office/features/freelance-payments/types/payment.types";
 
 export type AgentContractStatus = "UNPAID" | "PARTIALLY_PAID" | "PAID";
-export type AgentPaymentEntryStatus = "ACTIVE" | "VOIDED";
+type AgentPaymentEntryStatus = "ACTIVE" | "VOIDED";
 
-export interface AgentContractSummaryFields {
+interface AgentContractSummaryFields {
   contractId: string;
   contractAmount: string;
   totalPaid: string;
@@ -109,9 +108,4 @@ export interface CreateAgentPaymentPayload {
 
 export interface VoidAgentPaymentPayload {
   reason: string;
-}
-
-export interface AgentProofUploadInput {
-  file: File;
-  contentType: PaymentProofMime;
 }

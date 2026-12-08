@@ -23,14 +23,3 @@ export interface ExpenseSummary {
   totalAmount: string;
   categories: { category: ExpenseCategory; amount: string; count: number; percentage: number }[];
 }
-
-export interface CreateExpensePayload {
-  expenseId: string;
-  projectId: string;
-  areaId: string;
-  category: ExpenseCategory;
-  expenseDate: string;
-  amount: number;
-  description: string;
-  proofStoredFileId: string;
-}

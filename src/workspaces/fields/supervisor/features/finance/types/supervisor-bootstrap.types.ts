@@ -1,4 +1,4 @@
-export interface SupervisorBootstrapArea {
+interface SupervisorBootstrapArea {
   assignmentId: string;
   startsOn: string;
   endsOn: string | null;

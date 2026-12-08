@@ -1,4 +1,4 @@
-export interface SiteManagerBootstrapArea {
+interface SiteManagerBootstrapArea {
   assignmentId: string;
   startsOn: string;
   endsOn: string | null;

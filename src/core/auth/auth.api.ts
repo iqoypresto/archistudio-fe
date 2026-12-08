@@ -1,7 +1,7 @@
+import { api } from "@/core/api/http-client";
 import type { ApiResponse } from "@/core/types/api.types";
 import type { LoginPayload, LoginResponse, LogoutResponse, MeProfile, RefreshResponse } from "@/core/types/auth.types";
-import { api } from "@/core/api/http-client";
-export class AuthApi {
+class AuthApi {
   async login(payload: LoginPayload): Promise<LoginResponse> {
     return (await api.post<ApiResponse<LoginResponse>>("/auth/login", payload)).data.data;
   }

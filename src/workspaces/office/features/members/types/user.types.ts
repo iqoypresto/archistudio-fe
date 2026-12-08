@@ -15,7 +15,7 @@ export interface UserListItem {
   updatedAt: string;
 }
 
-export interface UserSummaryCount {
+interface UserSummaryCount {
   total: number;
   active: number;
   inactive: number;

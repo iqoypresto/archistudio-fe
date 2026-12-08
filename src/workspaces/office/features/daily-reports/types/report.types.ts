@@ -3,15 +3,8 @@ import type { UserRole } from "@/core/types/auth.types";
 import type { ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
 
 export type ReportType = "WORK" | "NO_WORK";
-export type ReportStatus = "SUBMITTED";
+type ReportStatus = "SUBMITTED";
 export type WeatherType = "CERAH" | "BERAWAN" | "HUJAN";
-
-export interface ReportPhotoInput {
-  storedFileId: string;
-  caption?: string | null;
-  sortOrder: number;
-  takenAt?: string | null;
-}
 
 export interface DailyReportPhotoDto {
   id: string;
@@ -76,35 +69,10 @@ export interface ListReportsQuery {
   sortBy?: "reportDate" | "createdAt" | "submittedAt";
   sortOrder?: "asc" | "desc";
 }
-
-export interface SubmitReportPayload {
-  areaId: string;
-  reportDate: string;
-  reportType: ReportType;
-  progressText?: string | null;
-  obstaclesText?: string | null;
-  tomorrowPlanText?: string | null;
-  weather?: WeatherType | null;
-  workerCount?: number | null;
-  noWorkReason?: string | null;
-  locationText?: string | null;
-  photos?: ReportPhotoInput[];
-}
-export interface ReportTabCounts {
+interface ReportTabCounts {
   active: number;
   archived: number;
 }
 export type PaginatedReportsResponse = PaginatedResponse<DailyReportListItem> & {
-  tabCounts?: ReportTabCounts;
-};
-
-export type ListArchivedReportsQuery = Pick<ListReportsQuery,
-  "page" | "pageSize" | "search" | "projectId" | "areaId" | "dateFrom" | "dateTo" | "reportType" | "isLate" | "sortBy" | "sortOrder"
->;
-export interface ArchivedDailyReportListItem extends DailyReportListItem {
-  status: "SUBMITTED";
-  archivedAt: string;
-}
-export type PaginatedArchivedReportsResponse = PaginatedResponse<ArchivedDailyReportListItem> & {
   tabCounts?: ReportTabCounts;
 };

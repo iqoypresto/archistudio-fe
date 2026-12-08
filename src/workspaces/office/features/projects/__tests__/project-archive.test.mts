@@ -1,14 +1,13 @@
-import assert from "node:assert/strict";
-import { afterEach, describe, it } from "node:test";
 import { api } from "@/core/api/http-client";
 import { projectApi } from "@/workspaces/office/features/projects/api/project.api";
 import {
-  groupArchivedProjectsByYear,
   projectFormSchema,
   resolveProjectArchiveActions,
   restoreProjectSchema,
 } from "@/workspaces/office/features/projects/schemas/project.validation";
 import type { ArchivedProjectItem } from "@/workspaces/office/features/projects/types/project.types";
+import assert from "node:assert/strict";
+import { afterEach, describe, it } from "node:test";
 
 const BASE_ARCHIVED: ArchivedProjectItem = {
   id: "proj-2026",
@@ -55,26 +54,19 @@ describe("TASK-17 Frontend Archive Project — Validation, Grouping, RBAC & API 
     assert.equal(restoreProjectSchema.safeParse({ status: "SELESAI" }).success, false);
   });
 
-  it("[AC-22.1 / BR-39] groupArchivedProjectsByYear mengelompokkan folder tahun terbaru di atas", () => {
-    const manual2025: ArchivedProjectItem = {
-      ...BASE_ARCHIVED,
-      id: "proj-2025",
-      code: "VLA25",
-      status: "BERJALAN",
-      completedAt: null,
-      archivedAt: "2025-07-01T05:00:00.000Z",
-      archiveType: "MANUAL",
-      archiveYear: 2025,
-      archivedActionAt: "2025-07-01T05:00:00.000Z",
+  it("[AC-22.1 / BR-39] menerima kelompok, jumlah dan filter arsip dari BE", async () => {
+    const view = { groups: [{ year: 2026, projects: [BASE_ARCHIVED] }],
+      years: [{ year: 2026, count: 4 }], total: 4, completed: 3, manual: 1 };
+    api.defaults.adapter = async (config) => {
+      assert.equal(config.url, "/office/projects/archive");
+      assert.deepEqual(config.params, { year: 2026, archiveType: "COMPLETED", search: "Villa" });
+      return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: [BASE_ARCHIVED], archiveView: view } };
     };
-
-    const groups = groupArchivedProjectsByYear([manual2025, BASE_ARCHIVED]);
-    assert.deepEqual(
-      groups.map((group) => group.year),
-      [2026, 2025],
-    );
-    assert.equal(groups[0]?.projects[0]?.id, "proj-2026");
-    assert.equal(groups[1]?.projects[0]?.id, "proj-2025");
+    const result = await projectApi.getArchiveView({ year: 2026, archiveType: "COMPLETED", search: "Villa" });
+    assert.deepEqual(result, view);
+    assert.equal(result.total, 4);
+    assert.equal(result.groups[0]?.projects.length, 1);
   });
 
   it("[AC-22.1 / BR-12, BR-39] resolveProjectArchiveActions membatasi aksi mutasi hanya untuk OWNER", () => {

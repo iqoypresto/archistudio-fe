@@ -1,0 +1,26 @@
+{
+  "entry": [
+    "src/**/__tests__/*.test.mts",
+    "scripts/remediation-lighthouse.mjs",
+    "public/login-splash-guard.js",
+    "src/app/globals.css"
+  ],
+  "project": [
+    "src/**/*.{ts,tsx,mts}",
+    "scripts/**/*.mjs",
+    "src/**/*.css"
+  ],
+  "ignore": [
+    "scripts/archive/**"
+  ],
+  "ignoreBinaries": [
+    "osv-scanner",
+    "gitleaks",
+    "semgrep"
+  ],
+  "ignoreIssues": {
+    "src/shared/components/ui/{badge,button-group,card,combobox,dialog,input-group,select,sheet,table,tabs}.tsx": [
+      "exports"
+    ]
+  }
+}

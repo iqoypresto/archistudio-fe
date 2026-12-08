@@ -1,10 +1,10 @@
-import imageCompression from "browser-image-compression";
-import { readPhotoTakenAt } from "@/workspaces/fields/supervisor/features/reports/lib/photo-exif";
-import { isSupportedImageMime } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
-import type { PersistedReportPhoto } from "@/workspaces/fields/supervisor/features/reports/lib/supervisor-report-session";
-import type { ReportPhotoInput } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
 import type { SupportedImageMime } from "@/core/api/upload.types";
+import { readPhotoTakenAt } from "@/workspaces/fields/supervisor/features/reports/lib/photo-exif";
+import type { PersistedReportPhoto } from "@/workspaces/fields/supervisor/features/reports/lib/supervisor-report-session";
+import { isSupportedImageMime } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
 import type { PhotoQueueItem } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
+import type { ReportPhotoInput } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
+import imageCompression from "browser-image-compression";
 
 export function applyQueueItemPatch(items: PhotoQueueItem[], id: string, change: Partial<PhotoQueueItem>) {
   return items.map((item) => item.id === id ? { ...item, ...change } : item);
@@ -44,7 +44,7 @@ export function requireQueueReselection(items: PhotoQueueItem[]): PhotoQueueItem
   }));
 }
 
-export async function prepareReportPhoto(file: File, id: string, signal?: AbortSignal): Promise<PhotoQueueItem> {
+async function prepareReportPhoto(file: File, id: string, signal?: AbortSignal): Promise<PhotoQueueItem> {
   const contentType: SupportedImageMime = isSupportedImageMime(file.type) ? file.type : "image/jpeg";
   const exifResult = await readPhotoTakenAt(file);
   if (signal?.aborted) throw signal.reason ?? new Error("Kompresi foto dibatalkan.");

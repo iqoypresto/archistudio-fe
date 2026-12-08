@@ -1,13 +1,7 @@
-import type { ApiResponse } from "@/core/types/api.types";
-import type {
-  CreateDrawingPayload,
-  DrawingFilterParams,
-  DrawingItem,
-  DrawingMimeType,
-} from "@/workspaces/fields/supervisor/features/projects/types/drawing.types";
-import { uploadApi } from "@/core/api/upload.api";
-import { api } from "@/core/api/http-client";
 import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
+import { api } from "@/core/api/http-client";
+import type { ApiResponse } from "@/core/types/api.types";
+import type { DrawingFilterParams, DrawingItem } from "@/workspaces/fields/supervisor/features/projects/types/drawing.types";
 
 export const drawingApi = {
   async getDrawings(projectId: string, params?: DrawingFilterParams, surface: ApiSurface = "office"): Promise<DrawingItem[]> {
@@ -16,19 +10,5 @@ export const drawingApi = {
       { params: { ...params, includeArchived: params?.includeArchived ? "true" : undefined } },
     );
     return response.data.data;
-  },
-
-  async createDrawing(projectId: string, payload: CreateDrawingPayload): Promise<DrawingItem> {
-    const response = await api.post<ApiResponse<DrawingItem>>(`/office/projects/${projectId}/drawings`, payload);
-    return response.data.data;
-  },
-
-  async archiveDrawing(drawingId: string): Promise<DrawingItem> {
-    const response = await api.post<ApiResponse<DrawingItem>>(`/office/drawings/${drawingId}/archive`);
-    return response.data.data;
-  },
-
-  async uploadDrawing(projectId: string, file: Blob, fileName: string, contentType: DrawingMimeType) {
-    return uploadApi.uploadFile({ purpose: "drawing", projectId }, file, contentType, undefined, fileName);
   },
 };
