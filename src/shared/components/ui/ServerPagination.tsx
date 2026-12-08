@@ -1,4 +1,4 @@
-import type { MouseEvent } from "react";
+import type { PaginationMeta } from "@/core/types/api.types";
 import {
   Pagination,
   PaginationContent,
@@ -8,10 +8,10 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/shared/components/ui/pagination";
-import type { PaginationMeta } from "@/core/types/api.types";
+import type { MouseEvent } from "react";
 import { PaginationPageSizeSelect } from "./PaginationPageSizeSelect";
 
-export const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
+const DEFAULT_PAGE_SIZE_OPTIONS = [10, 25, 50, 100] as const;
 
 const paginationButtonTheme =
   "border-[var(--project-border,rgba(255,255,255,0.12))] bg-[var(--project-surface,var(--surface-input))] text-[var(--project-action,var(--secondary-foreground))] hover:border-[var(--project-action,rgba(255,255,255,0.24))] hover:bg-[var(--project-canvas,var(--surface-active))] hover:text-[var(--project-action-hover,var(--text-primary))]";

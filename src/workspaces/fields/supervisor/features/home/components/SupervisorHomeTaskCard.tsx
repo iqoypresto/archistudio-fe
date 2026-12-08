@@ -7,7 +7,7 @@ import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Card, CardContent, CardDescription, CardTitle } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/cn";
-import type { SupervisorAreaTaskStatus } from "@/workspaces/fields/supervisor/features/reports/types/report-lock.types";
+import type { SupervisorAreaTaskStatus } from "@/workspaces/fields/supervisor/features/reports/types/report-obligation.types";
 
 type TaskCardProps = {
   areas: SupervisorAreaTaskStatus[] | undefined;

@@ -1,3 +1,7 @@
+import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
+import { api } from "@/core/api/http-client";
+import { uploadApi } from "@/core/api/upload.api";
+import type { UploadFileMime } from "@/core/api/upload.types";
 import type { ApiResponse } from "@/core/types/api.types";
 import type {
   CommsEntryItem,
@@ -5,10 +9,6 @@ import type {
   CreateCommsPayload,
   UpdateCommsPayload,
 } from "@/workspaces/office/features/projects/types/comms.types";
-import type { UploadFileMime } from "@/core/api/upload.types";
-import { api } from "@/core/api/http-client";
-import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
-import { uploadApi } from "@/core/api/upload.api";
 
 function apiPayload<T extends CreateCommsPayload | UpdateCommsPayload>(payload: T) {
   return {
@@ -37,10 +37,10 @@ export const commsApi = {
     return response.data.data;
   },
 
-  async uploadAttachment(projectId: string, file: File, surface: ApiSurface = "office") {
+  async uploadAttachment(projectId: string, file: File) {
     return uploadApi.uploadFile(
       { purpose: "comms-attachment", projectId }, file, file.type as UploadFileMime,
-      undefined, file.name, surface,
+      undefined, file.name,
     );
   },
 };

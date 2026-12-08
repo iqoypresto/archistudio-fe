@@ -1,6 +1,6 @@
 import type { UserRole } from "@/core/types/auth.types";
 
-export interface SupervisorSummary {
+interface SupervisorSummary {
   id: string;
   name: string;
   username: string;

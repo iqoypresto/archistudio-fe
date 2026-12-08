@@ -11,11 +11,11 @@ import { SupervisorProjectDetail } from "./SupervisorProjectDetail";
 export function SupervisorProjectDetailContent({ projectId }: { projectId: string }) {
   const role = useAuthStore((state) => state.user?.role);
   const canAccessComms = isCommsAllowedRole(role);
-  const projectQuery = useProjectDetailQuery(projectId, "field");
-  const areasQuery = useProjectAreasQuery(projectId, "field");
-  const drawingsQuery = useProjectDrawingsQuery(projectId, undefined, undefined, "field");
-  const commsQuery = useProjectCommsQuery(projectId, undefined, { enabled: canAccessComms }, "field");
-  const commsCount = commsQuery.data?.filter((entry) => entry.attachmentContentPath).length ?? null;
+  const projectQuery = useProjectDetailQuery(projectId, "fields/supervisor");
+  const areasQuery = useProjectAreasQuery(projectId, "fields/supervisor");
+  const drawingsQuery = useProjectDrawingsQuery(projectId, undefined, undefined, "fields/supervisor");
+  const commsQuery = useProjectCommsQuery(projectId, { attachmentsOnly: true }, { enabled: canAccessComms }, "fields/supervisor");
+  const commsCount = commsQuery.data?.length ?? null;
 
   return (
     <SupervisorProjectDetail

@@ -25,10 +25,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     configureHttpAuthAdapter({
-      getAccessToken: () => useAuthStore.getState().accessToken,
-      getRefreshToken: () => useAuthStore.getState().refreshToken,
-      setTokens: (accessToken, refreshToken) =>
-        useAuthStore.getState().setTokens(accessToken, refreshToken),
       clearSession: () => useAuthStore.getState().clearSession(),
     });
     const unregisterAuthCleanup = registerAuthSessionCleanup(clearStoredFileCache);
@@ -36,7 +32,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
     const unsubscribe = useAuthStore.subscribe((state) => {
       const currentUserId = state.user?.id ?? null;
       if (currentUserId === previousUserId) return;
+      const hadUser = previousUserId !== null;
       previousUserId = currentUserId;
+      if (!hadUser) return;
       void queryClient.cancelQueries();
       queryClient.clear();
     });

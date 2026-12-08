@@ -34,8 +34,8 @@ export function resolveAreaPermissions(
 
 /**
  * Menyaring kandidat supervisor untuk penugasan area (BR-08, BR-09).
- * Supervisor yang sedang aktif di area/project lain TETAP ditampilkan dan dapat dipilih;
- * hanya supervisor yang saat ini sudah memegang area target ini yang dikecualikan.
+ * UI mengecualikan supervisor yang sama dengan penugasan target saat ini.
+ * Backend tetap memvalidasi overlap periode dan batas satu area aktif SPV.
  */
 export function filterAssignableSupervisors<T extends { id: string }>(
   supervisors: T[],

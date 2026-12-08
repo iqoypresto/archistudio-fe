@@ -1,16 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Plus, Trash2, Upload } from "lucide-react";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
-import { cn } from "@/shared/lib/cn";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { useSiteManagerBootstrapQuery } from "@/workspaces/fields/site-manager/features/home/hooks/use-site-manager-bootstrap";
-import { useCreateSiteManagerReportMutation } from "@/workspaces/fields/site-manager/features/reports/hooks/site-manager-report.hooks";
 import { uploadApi } from "@/core/api/upload.api";
 import type { SupportedImageMime } from "@/core/api/upload.types";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { cn } from "@/shared/lib/cn";
+import { useSiteManagerBootstrapQuery } from "@/workspaces/fields/site-manager/features/home/hooks/use-site-manager-bootstrap";
+import { useCreateSiteManagerReportMutation } from "@/workspaces/fields/site-manager/features/reports/hooks/site-manager-report.hooks";
+import { Plus, Trash2, Upload } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
 
 type BodyBlock = { type: "paragraph" | "bullet"; text: string };
 type PhotoEntry = { file: File; caption: string };
@@ -48,7 +48,6 @@ export function SiteManagerReportForm({ type, areaId: initialAreaId, weekStart }
           item.file.type as SupportedImageMime,
           (percent) => setProgress(Math.min(99, Math.round((index * 100 + percent) / photos.length))),
           item.file.name,
-          "field",
         );
         photoRefs.push({ storedFileId: uploaded.storedFileId, caption: item.caption.trim(), position: index });
       }

@@ -1,9 +1,6 @@
-import { QUERY_KEYS } from "@/core/api/query-keys";
-import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { commsApi } from "@/workspaces/office/features/projects/api/comms.api";
 import type { ApiSurface } from "@/core/api/api-surface";
+import { QUERY_KEYS } from "@/core/api/query-keys";
+import { commsApi } from "@/workspaces/office/features/projects/api/comms.api";
 import { validateCommsAttachmentFile } from "@/workspaces/office/features/projects/schemas/comms.validation";
 import type {
   CommsAttachmentPayload,
@@ -11,7 +8,9 @@ import type {
   CreateCommsPayload,
   UpdateCommsPayload,
 } from "@/workspaces/office/features/projects/types/comms.types";
-
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
+import { toast } from "sonner";
 
 export function useProjectCommsQuery(
   projectId: string,
@@ -57,7 +56,7 @@ export function useUpdateCommsMutation(projectId: string, onSuccessCallback?: ()
   });
 }
 
-export function useCommsAttachmentUpload(projectId: string, surface: ApiSurface = "office") {
+export function useCommsAttachmentUpload(projectId: string) {
   const [isUploading, setIsUploading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -70,7 +69,7 @@ export function useCommsAttachmentUpload(projectId: string, surface: ApiSurface 
     setErrorMessage(null);
     setIsUploading(true);
     try {
-      const completed = await commsApi.uploadAttachment(projectId, file, surface);
+      const completed = await commsApi.uploadAttachment(projectId, file);
       return {
         storedFileId: completed.storedFileId,
         fileName: file.name,

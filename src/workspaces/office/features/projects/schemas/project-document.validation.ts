@@ -2,7 +2,7 @@ import type { UserRole } from "@/core/types/auth.types";
 import type { ProjectDocumentType } from "@/workspaces/office/features/projects/types/project-document.types";
 import type { ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
 
-export const ALLOWED_PROJECT_DOCUMENT_MIMES: readonly string[] = [
+const ALLOWED_PROJECT_DOCUMENT_MIMES: readonly string[] = [
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

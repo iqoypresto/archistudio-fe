@@ -41,16 +41,9 @@ export function PdfExportReadinessPanel({ projectId, date }: PdfExportReadinessP
   }
 
   const areas = data?.areas ?? [];
-  const required = areas.filter(
-    (a) =>
-      a.status !== "LIBUR_RUTIN" &&
-      a.status !== "BELUM_DITUGASKAN" &&
-      a.status !== "DI_LUAR_JADWAL",
-  );
-  const submitted = required.filter(
-    (a) => a.status === "TERKIRIM" || a.status === "TERLAMBAT",
-  );
-  const missing = required.filter((a) => a.status === "BELUM_LAPOR");
+  const requiredCount = data?.metrics.requiredToday ?? 0;
+  const submittedCount = data?.metrics.reportsSubmittedToday ?? 0;
+  const missingCount = data?.metrics.unreportedCount ?? 0;
 
   return (
     <div className="space-y-2 rounded-lg border border-border bg-canvas/60 p-3 tabular-nums">
@@ -58,10 +51,10 @@ export function PdfExportReadinessPanel({ projectId, date }: PdfExportReadinessP
         <span className="font-medium text-text-primary">Kelengkapan Area</span>
         <span
           className={
-            missing.length > 0 ? "text-status-warning-fg" : "text-status-success-fg"
+            missingCount > 0 ? "text-status-warning-fg" : "text-status-success-fg"
           }
         >
-          {submitted.length} / {required.length} area terkirim
+          {submittedCount} / {requiredCount} area terkirim
         </span>
       </div>
 

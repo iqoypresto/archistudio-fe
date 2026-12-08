@@ -21,14 +21,13 @@ export interface LoginPayload {
 }
 
 export interface LoginResponse {
-  accessToken: string;
-  refreshToken: string;
+  csrfToken: string;
   user: AuthUserProfile;
 }
 
 export interface RefreshResponse {
-  accessToken: string;
-  refreshToken: string;
+  refreshed: boolean;
+  csrfToken: string;
 }
 
 export interface LogoutResponse {

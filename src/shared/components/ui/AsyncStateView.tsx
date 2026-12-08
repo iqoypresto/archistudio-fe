@@ -17,7 +17,7 @@ interface AsyncStateViewProps<T> {
   children: (data: T) => ReactNode;
 }
 
-export function TableSkeleton({ rows = 4 }: { rows?: number }) {
+function TableSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="space-y-3" aria-busy="true" aria-label="Memuat data">
       <Skeleton className="h-10 w-full rounded-lg" />

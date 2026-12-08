@@ -9,7 +9,7 @@ export interface PaymentProofPayload {
   sizeBytes: number;
 }
 
-export interface PaymentPayeeSummary {
+interface PaymentPayeeSummary {
   recordCount: number;
   paidCount: number;
   unpaidCount: number;

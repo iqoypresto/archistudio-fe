@@ -71,10 +71,12 @@ describe("TASK-19 Frontend Drawing & Dokumen Keluar — Validation, RBAC & API (
     const calls: string[] = [];
 
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       const method = (config.method ?? "get").toUpperCase();
       const url = config.url ?? "";
       calls.push(`${method} ${url}`);
-      if (url === "/office/uploads/sessions") {
+      if (url === "/uploads/sessions") {
         return {
           data: {
             success: true,
@@ -95,7 +97,7 @@ describe("TASK-19 Frontend Drawing & Dokumen Keluar — Validation, RBAC & API (
           config,
         };
       }
-      if (url === "/office/uploads/sessions/us-1/chunks") {
+      if (url === "/uploads/sessions/us-1/chunks") {
         return {
           data: { success: true, message: "OK", data: { nextOffsetBytes: 4 } },
           status: 200,
@@ -104,7 +106,7 @@ describe("TASK-19 Frontend Drawing & Dokumen Keluar — Validation, RBAC & API (
           config,
         };
       }
-      if (url === "/office/uploads/sessions/us-1/complete") {
+      if (url === "/uploads/sessions/us-1/complete") {
         return {
           data: {
             success: true,
@@ -151,15 +153,15 @@ describe("TASK-19 Frontend Drawing & Dokumen Keluar — Validation, RBAC & API (
 
     assert.deepEqual(calls, [
       "GET /office/projects/p-1/drawings",
-      "POST /office/uploads/sessions",
-      "PUT /office/uploads/sessions/us-1/chunks",
-      "POST /office/uploads/sessions/us-1/complete",
+      "POST /uploads/sessions",
+      "PUT /uploads/sessions/us-1/chunks",
+      "POST /uploads/sessions/us-1/complete",
       "POST /office/projects/p-1/drawings",
       "POST /office/drawings/drw-1/archive",
       "GET /office/projects/p-1/documents",
-      "POST /office/uploads/sessions",
-      "PUT /office/uploads/sessions/us-1/chunks",
-      "POST /office/uploads/sessions/us-1/complete",
+      "POST /uploads/sessions",
+      "PUT /uploads/sessions/us-1/chunks",
+      "POST /uploads/sessions/us-1/complete",
       "POST /office/projects/p-1/documents",
       "DELETE /office/documents/doc-1",
     ]);

@@ -1,10 +1,10 @@
 "use client";
 
-import type { ReactNode } from "react";
-import Link from "next/link";
 import { cn } from "@/shared/lib/cn";
+import Link from "next/link";
+import type { ReactNode } from "react";
 
-export interface UnderlineTabItem<T extends string = string> {
+interface UnderlineTabItem<T extends string = string> {
   value: T;
   label: string;
   count?: number;

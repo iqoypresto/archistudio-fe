@@ -2,17 +2,10 @@ import type { UserRole } from "@/core/types/auth.types";
 
 export type CommsDirection = "INBOUND" | "OUTBOUND";
 
-export interface CommsActorSummary {
+interface CommsActorSummary {
   id: string;
   name: string;
   role: UserRole;
-}
-
-export interface CommsAttachmentPayload {
-  storedFileId: string;
-  fileName: string;
-  mimeType: string;
-  sizeBytes: number;
 }
 
 export interface CommsEntryItem {
@@ -34,23 +27,8 @@ export interface CommsEntryItem {
   updatedAt: string;
 }
 
-export interface CreateCommsPayload {
-  entryDate: string;
-  direction: CommsDirection;
-  subject: string;
-  note?: string | null;
-  attachment?: CommsAttachmentPayload | null;
-}
-
-export interface UpdateCommsPayload {
-  entryDate?: string;
-  direction?: CommsDirection;
-  subject?: string;
-  note?: string | null;
-  attachment?: CommsAttachmentPayload | null;
-}
-
 export interface CommsFilterParams {
+  attachmentsOnly?: boolean;
   dateFrom?: string;
   dateTo?: string;
   direction?: CommsDirection;

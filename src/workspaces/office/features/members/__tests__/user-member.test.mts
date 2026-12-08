@@ -88,6 +88,8 @@ describe("TASK-03 Frontend User Management — Unit Tests", () => {
 
   it("[API Client] userApi memanggil endpoint /users dengan method dan payload yang tepat", async () => {
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       const url = config.url ?? "";
       const method = (config.method ?? "get").toLowerCase();
 

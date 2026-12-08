@@ -1,8 +1,5 @@
 import { QUERY_KEYS } from "@/core/api/query-keys";
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
 import { agentPaymentApi } from "@/workspaces/office/features/agent-payments/api/agent-payment.api";
-import type { PaymentProofMime } from "@/workspaces/office/features/freelance-payments/types/payment.types";
 import type {
   CreateAgentPayload,
   CreateAgentPaymentPayload,
@@ -11,7 +8,9 @@ import type {
   UpdateAgentPayload,
   VoidAgentPaymentPayload,
 } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
-
+import type { PaymentProofMime } from "@/workspaces/office/features/freelance-payments/types/payment.types";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export function useAgentListQuery(params: ListAgentsQueryParams, enabled = true) {
   return useQuery({
@@ -19,14 +18,6 @@ export function useAgentListQuery(params: ListAgentsQueryParams, enabled = true)
     queryFn: ({ signal }) => agentPaymentApi.listAgents(params, signal),
     enabled,
     placeholderData: keepPreviousData,
-  });
-}
-
-export function useAgentDetailQuery(agentId: string | null, enabled = true) {
-  return useQuery({
-    queryKey: QUERY_KEYS.agentPayments.detail(agentId),
-    queryFn: () => agentPaymentApi.getAgentById(agentId ?? ""),
-    enabled: enabled && Boolean(agentId),
   });
 }
 

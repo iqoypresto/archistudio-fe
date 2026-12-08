@@ -1,19 +1,17 @@
 import { QUERY_KEYS } from "@/core/api/query-keys";
-import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
-import { toast } from "sonner";
-import {
-  dashboardApi,
-  type DashboardSummaryParams,
-  type SupervisorLatenessParams,
-} from "@/workspaces/office/features/dashboard/api/dashboard.api";
 import {
   pdfExportApi,
   type DailyRangePdfParams,
   type ExportPdfParams,
   type MonthlyPdfParams,
 } from "@/workspaces/office/features/daily-reports/api/pdf-export.api";
-
-
+import {
+  dashboardApi,
+  type DashboardSummaryParams,
+  type SupervisorLatenessParams,
+} from "@/workspaces/office/features/dashboard/api/dashboard.api";
+import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
+import { toast } from "sonner";
 
 export function useDashboardSummary(
   params: DashboardSummaryParams,
@@ -33,7 +31,7 @@ export function useSupervisorLateness(
 ) {
   return useQuery({
     queryKey: QUERY_KEYS.dashboard.supervisorLateness(params),
-    queryFn: () => dashboardApi.getSupervisorLateness(params),
+    queryFn: () => dashboardApi.getSupervisorLatenessView(params),
     enabled: options.enabled ?? true,
   });
 }
@@ -63,19 +61,6 @@ export function useFetchDailyReportRangePdfMutation() {
     mutationFn: (params: DailyRangePdfParams) => pdfExportApi.fetchDailyReportRangePdf(params),
     onError: (err: unknown) => {
       const message = err instanceof Error ? err.message : "Gagal menyiapkan pratinjau PDF rentang tanggal.";
-      toast.error(message);
-    },
-  });
-}
-
-export function useExportDailyReportPdfMutation() {
-  return useMutation({
-    mutationFn: (params: ExportPdfParams) => pdfExportApi.downloadDailyReportPdf(params),
-    onSuccess: () => {
-      toast.success("File PDF Laporan Harian berhasil diunduh.");
-    },
-    onError: (err: unknown) => {
-      const message = err instanceof Error ? err.message : "Gagal mengunduh PDF laporan.";
       toast.error(message);
     },
   });

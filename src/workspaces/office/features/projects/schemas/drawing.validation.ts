@@ -2,7 +2,7 @@ import type { UserRole } from "@/core/types/auth.types";
 import type { DrawingMimeType } from "@/workspaces/office/features/projects/types/drawing.types";
 import type { ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
 
-export const ALLOWED_DRAWING_MIMES: readonly DrawingMimeType[] = [
+const ALLOWED_DRAWING_MIMES: readonly DrawingMimeType[] = [
   "image/jpeg",
   "image/png",
   "image/webp",

@@ -1,7 +1,7 @@
 import { ApiError } from "@/core/api/api-error";
 import { api } from "@/core/api/http-client";
-import { saveBlob } from "@/shared/lib/download";
 import type { ApiResponse } from "@/core/types/api.types";
+import { saveBlob } from "@/shared/lib/download";
 
 export interface ExportPdfParams {
   projectId: string;
@@ -14,7 +14,7 @@ export interface MonthlyPdfParams {
   month: string;
 }
 
-export interface MonthlyAreaMetricsItem {
+interface MonthlyAreaMetricsItem {
   areaCode: string;
   areaName: string;
   requiredDays: number;

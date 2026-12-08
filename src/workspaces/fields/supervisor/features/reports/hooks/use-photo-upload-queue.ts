@@ -1,14 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { toast } from "sonner";
 import { uploadApi } from "@/core/api/upload.api";
-import { applyQueueItemPatch, prepareCancellableReportPhoto, prepareRetryItem, removeQueueItem, requireQueueReselection, restoreReportPhotoQueue } from "@/workspaces/fields/supervisor/features/reports/lib/report-photo-queue";
+import type { SupportedImageMime } from "@/core/api/upload.types";
+import { applyQueueItemPatch, prepareCancellableReportPhoto, requireQueueReselection, restoreReportPhotoQueue } from "@/workspaces/fields/supervisor/features/reports/lib/report-photo-queue";
 import type { PersistedReportPhoto } from "@/workspaces/fields/supervisor/features/reports/lib/supervisor-report-session";
 import { canSubmitPhotoQueue, validateSelectedPhotoFiles } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
-import type { SupportedImageMime } from "@/core/api/upload.types";
 import type { PhotoQueueItem } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
-export { applyQueueItemPatch, prepareRetryItem, removeQueueItem };
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
 export function usePhotoUploadQueue(params: { areaId: string; reportDate: string }) {
   const [items, setItems] = useState<PhotoQueueItem[]>([]);
@@ -22,7 +21,6 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
       if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
     }
   }, []);
-
   const updateItems = useCallback((updater: (current: PhotoQueueItem[]) => PhotoQueueItem[]) => {
     setItems((current) => {
       const next = updater(current);
@@ -33,12 +31,11 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
   const patch = useCallback((id: string, change: Partial<PhotoQueueItem>) => {
     updateItems((current) => applyQueueItemPatch(current, id, change));
   }, [updateItems]);
-
   const uploadItem = useCallback(async (item: PhotoQueueItem, sessionId: string, photoOrder: number, signal?: AbortSignal): Promise<PhotoQueueItem | null> => {
     if (item.storedFileId) return item;
     if (!item.file) return null;
     try {
-      if (item.uploadSessionId) await uploadApi.cancelSession(item.uploadSessionId, "field");
+      if (item.uploadSessionId) await uploadApi.cancelSession(item.uploadSessionId);
       patch(item.id, { status: "signing", progress: 0, errorMessage: null });
       patch(item.id, { status: "uploading", progress: 0 });
       const completed = await uploadApi.uploadFile(
@@ -46,7 +43,6 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
         item.file, item.contentType,
         (progress) => patch(item.id, { progress }),
         item.fileName,
-        undefined,
         (receipt) => patch(item.id, { uploadSessionId: receipt.uploadSessionId }),
         signal,
       );
@@ -71,7 +67,6 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
       return null;
     }
   }, [params.areaId, params.reportDate, patch]);
-
   const addFiles = useCallback(async (incoming: FileList | File[]): Promise<PhotoQueueItem[]> => {
     const files = Array.from(incoming);
     if (!files.length) return [];
@@ -97,14 +92,13 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
       }
     }));
   }, [updateItems]);
-
   const replacePhotoFile = useCallback(async (id: string, file: File): Promise<void> => {
     const current = currentItems.current.find((item) => item.id === id);
     if (!current) return;
     const check = validateSelectedPhotoFiles(0, [file]);
     if (!check.ok) { toast.error(check.message); return; }
 
-    if (current.uploadSessionId) void uploadApi.cancelSession(current.uploadSessionId, "field").catch(() => undefined);
+    if (current.uploadSessionId) void uploadApi.cancelSession(current.uploadSessionId).catch(() => undefined);
     if (current.previewUrl.startsWith("blob:")) URL.revokeObjectURL(current.previewUrl);
     const previewUrl = URL.createObjectURL(file);
     const pending: PhotoQueueItem = {
@@ -169,7 +163,7 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     const removed = currentItems.current.find((item) => item.id === id);
     if (removed?.uploadSessionId) {
       try {
-        await uploadApi.cancelSession(removed.uploadSessionId, "field");
+        await uploadApi.cancelSession(removed.uploadSessionId);
       } catch {
         toast.error("File belum dapat dilepas dari sesi laporan. Coba hapus lagi.");
         return;

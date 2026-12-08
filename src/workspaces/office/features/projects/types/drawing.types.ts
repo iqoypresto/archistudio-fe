@@ -18,4 +18,6 @@ export interface CreateDrawingPayload {
 
 export interface DrawingFilterParams {
   includeArchived?: boolean;
+  search?: string;
+  archiveStatus?: "ACTIVE" | "ARCHIVED";
 }

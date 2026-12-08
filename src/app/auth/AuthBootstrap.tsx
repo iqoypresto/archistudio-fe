@@ -44,7 +44,6 @@ export function AuthBootstrap({
 }) {
   const router = useRouter();
   const isHydrated = useAuthStore((state) => state.isHydrated);
-  const accessToken = useAuthStore((state) => state.accessToken);
   const user = useAuthStore((state) => state.user);
   const hydrateFromStorage = useAuthStore((state) => state.hydrateFromStorage);
   const setUser = useAuthStore((state) => state.setUser);
@@ -76,8 +75,8 @@ export function AuthBootstrap({
   }, [clearSession, meQuery.error, meQuery.isError]);
 
   const activeRole =
-    accessToken ? (meQuery.data?.role ?? user?.role ?? null) : null;
-  const redirectTarget = isHydrated
+    meQuery.isSuccess ? (meQuery.data?.role ?? user?.role ?? null) : null;
+  const redirectTarget = isHydrated && !meQuery.isPending
     ? computeRedirectPath(scope, activeRole)
     : null;
 
@@ -90,7 +89,7 @@ export function AuthBootstrap({
   const shouldBlockChildren =
     scope === "guest"
       ? Boolean(redirectTarget)
-      : !isHydrated || Boolean(redirectTarget);
+      : !isHydrated || meQuery.isPending || Boolean(redirectTarget);
 
   if (shouldBlockChildren) {
     return <AuthBootstrapFallback scope={scope} />;

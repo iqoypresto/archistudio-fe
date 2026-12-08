@@ -1,5 +1,5 @@
-import type { ReactNode } from "react";
 import { cn } from "@/shared/lib/cn";
+import type { ReactNode } from "react";
 
 interface ModalContextStripProps {
   kicker?: ReactNode;
@@ -50,44 +50,6 @@ export function ModalNoteBox({
       )}
     >
       {children}
-    </div>
-  );
-}
-
-interface ModalMetricStripProps {
-  items: Array<{
-    label: string;
-    value: ReactNode;
-    accent?: "default" | "danger" | "warning";
-  }>;
-  className?: string;
-}
-
-export function ModalMetricStrip({ items, className }: ModalMetricStripProps) {
-  return (
-    <div
-      className={cn(
-        "grid grid-cols-2 divide-x divide-border rounded-lg border border-border bg-canvas/70 tabular-nums",
-        className,
-      )}
-    >
-      {items.map((item) => (
-        <div key={item.label} className="px-3.5 py-2.5">
-          <p className="text-[11px] text-text-muted">{item.label}</p>
-          <p
-            className={cn(
-              "mt-0.5 text-sm font-semibold",
-              item.accent === "danger"
-                ? "text-status-danger-fg"
-                : item.accent === "warning"
-                  ? "text-status-warning-fg"
-                  : "text-text-primary",
-            )}
-          >
-            {item.value}
-          </p>
-        </div>
-      ))}
     </div>
   );
 }

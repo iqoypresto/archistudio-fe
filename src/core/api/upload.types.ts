@@ -4,7 +4,7 @@ export type UploadFileMime = SupportedImageMime | "application/pdf" | "applicati
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export type ProjectDocumentType = "QUOTATION" | "BAST" | "INVOICE";
 
-export interface UploadFileDescriptor {
+interface UploadFileDescriptor {
   fileName: string;
   contentType: UploadFileMime;
   fileSizeBytes: number;

@@ -4,7 +4,7 @@ export type ActiveProjectStatus = "PERSIAPAN" | "BERJALAN";
 export type ProjectStatus = ActiveProjectStatus | "SELESAI";
 export type ArchiveType = "COMPLETED" | "MANUAL";
 
-export interface ProjectStatusCounts {
+interface ProjectStatusCounts {
   all: number;
   BERJALAN: number;
   PERSIAPAN: number;
@@ -37,7 +37,7 @@ export interface PaginatedProjectsResponse extends PaginatedResponse<ProjectList
   statusCounts?: ProjectStatusCounts;
 }
 
-export interface ProjectAreaSummary {
+interface ProjectAreaSummary {
   id: string;
   code: string;
   name: string;
@@ -91,6 +91,13 @@ export interface ProjectFilterParams {
 }
 
 export interface ArchiveFilterParams {
+  archiveType?: "ALL" | "COMPLETED" | "MANUAL";
   year?: number;
   search?: string;
+}
+
+export interface ArchiveProjectView {
+  groups: Array<{ year: number; projects: ArchivedProjectItem[] }>;
+  years: Array<{ year: number; count: number }>;
+  total: number; completed: number; manual: number;
 }

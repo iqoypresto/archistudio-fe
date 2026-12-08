@@ -1,44 +1,34 @@
+import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
+import { api, getCsrfToken } from "@/core/api/http-client";
 import type { ApiResponse } from "@/core/types/api.types";
 import type {
   DailyReportDetail,
-  ListArchivedReportsQuery,
-  PaginatedArchivedReportsResponse,
   ListReportsQuery,
   PaginatedReportsResponse,
   SubmitReportPayload,
 } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
-import { api } from "@/core/api/http-client";
-import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
 
-export class ReportApi {
+class ReportApi {
   async createUploadSession(payload: { areaId: string; reportDate: string; reportId?: string }): Promise<{ sessionId: string; expiresAt: string }> {
     const res = await api.post<ApiResponse<{ sessionId: string; expiresAt: string }>>(
-      apiSurfacePath("field", "/reports/upload-sessions"), payload
+      apiSurfacePath("fields/supervisor", "/reports/upload-sessions"), payload
     );
     return res.data.data;
   }
 
   async cancelUploadSession(sessionId: string): Promise<{ cancelled: boolean; photosDeleted: number; cleanupPending: boolean }> {
     const res = await api.delete<ApiResponse<{ cancelled: boolean; photosDeleted: number; cleanupPending: boolean }>>(
-      apiSurfacePath("field", `/reports/upload-sessions/${sessionId}`),
+      apiSurfacePath("fields/supervisor", `/reports/upload-sessions/${sessionId}`),
       { timeout: 60_000 },
     );
     return res.data.data;
   }
 
-  cancelUploadSessionOnPageHide(sessionId: string, accessToken: string | null): void {
-    if (!accessToken || typeof window === "undefined") return;
-    const url = api.getUri({ url: apiSurfacePath("field", `/reports/upload-sessions/${sessionId}`) });
-    void fetch(url, {
-      method: "DELETE",
-      keepalive: true,
-      headers: { Authorization: `Bearer ${accessToken}` },
-    }).catch(() => undefined);
-  }
-
-  async listArchive(params: ListArchivedReportsQuery, signal?: AbortSignal): Promise<PaginatedArchivedReportsResponse> {
-    const res = await api.get<PaginatedArchivedReportsResponse>(apiSurfacePath("office", "/reports/archive"), { params, signal });
-    return res.data;
+  cancelUploadSessionOnPageHide(sessionId: string): void {
+    void getCsrfToken().then((csrfToken) => fetch(
+      `${api.defaults.baseURL}/fields/supervisor/reports/upload-sessions/${sessionId}`,
+      { method: "DELETE", credentials: "include", keepalive: true, headers: { "X-CSRF-Token": csrfToken } },
+    )).catch(() => undefined);
   }
 
   async listReports(params?: ListReportsQuery, surface: ApiSurface = "office", signal?: AbortSignal): Promise<PaginatedReportsResponse> {
@@ -52,7 +42,7 @@ export class ReportApi {
   }
 
   async submitNew(payload: SubmitReportPayload & { sessionId: string }): Promise<DailyReportDetail> {
-    const res = await api.post<ApiResponse<DailyReportDetail>>(apiSurfacePath("field", "/reports/submit"), payload);
+    const res = await api.post<ApiResponse<DailyReportDetail>>(apiSurfacePath("fields/supervisor", "/reports/submit"), payload);
     return res.data.data;
   }
 

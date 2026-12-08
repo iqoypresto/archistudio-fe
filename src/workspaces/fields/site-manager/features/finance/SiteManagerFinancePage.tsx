@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { FileDown } from "lucide-react";
 import { toast } from "sonner";
 import { ProjectFilePreviewDialog } from "@/shared/components/files/ProjectFilePreviewDialog";
@@ -33,23 +33,18 @@ function shiftDays(dateValue: string, days: number): string {
 
 export function SiteManagerFinancePage() {
   const bootstrap = useSiteManagerBootstrapQuery();
-  const projects = useMemo(
-    () => [...new Map((bootstrap.data?.areas ?? [])
-      .filter(({ area }) => area.project.status === "BERJALAN")
-      .map(({ area }) => [area.project.id, area.project])).values()],
-    [bootstrap.data?.areas],
-  );
+  const projects = bootstrap.data?.expenseProjects ?? [];
   const [projectId, setProjectId] = useState("");
   const selectedProjectId = projectId || projects[0]?.id || "";
   const [weekStart, setWeekStart] = useState(() => mondayOf(todayJakarta()));
   const [page, setPage] = useState(1);
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
-  const list = useExpenseListQuery(selectedProjectId, "field", page);
-  const summary = useExpenseSummaryQuery(selectedProjectId, weekStart, "field");
+  const list = useExpenseListQuery(selectedProjectId, "fields/site-manager", page);
+  const summary = useExpenseSummaryQuery(selectedProjectId, weekStart, "fields/site-manager");
 
   async function exportWeek() {
     try {
-      const file = await expenseApi.exportCsv(selectedProjectId, weekStart, "field");
+      const file = await expenseApi.exportCsv(selectedProjectId, weekStart, "fields/site-manager");
       const url = URL.createObjectURL(file);
       const anchor = document.createElement("a");
       anchor.href = url;

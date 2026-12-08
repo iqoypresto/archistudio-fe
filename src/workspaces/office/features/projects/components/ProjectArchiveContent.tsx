@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Input } from "@/shared/components/ui/input";
@@ -10,7 +10,6 @@ import { SegmentedControl } from "@/shared/components/ui/SegmentedControl";
 import { UnderlineTabsBar } from "@/shared/components/ui/UnderlineTabsNav";
 import { useArchivedProjectsQuery, useRestoreProjectMutation } from "@/workspaces/office/features/projects/hooks/project.hooks";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
-import { groupArchivedProjectsByYear } from "@/workspaces/office/features/projects/schemas/project.validation";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { officeCapabilities } from "@/workspaces/office/policies/office-access.policy";
 import type { ArchivedProjectItem, ArchiveType } from "@/workspaces/office/features/projects/types/project.types";
@@ -37,19 +36,14 @@ export function ProjectArchiveContent() {
   const [typeFilter, setTypeFilter] = useState<ArchiveTypeFilter>("ALL");
   const [projectToRestore, setProjectToRestore] = useState<ArchivedProjectItem | null>(null);
 
-  const archiveQuery = useArchivedProjectsQuery({ search: debouncedSearch.trim() || undefined }, { enabled: canViewArchive });
+  const archiveQuery = useArchivedProjectsQuery({ search: debouncedSearch.trim() || undefined, year: selectedYear === "ALL" ? undefined : Number(selectedYear), archiveType: typeFilter }, { enabled: canViewArchive });
   const restoreMutation = useRestoreProjectMutation(() => setProjectToRestore(null));
 
-  const allItems = useMemo(() => archiveQuery.data ?? [], [archiveQuery.data]);
-  const allGroups = useMemo(() => groupArchivedProjectsByYear(allItems), [allItems]);
-  const completedCount = allItems.filter((item) => item.archiveType === "COMPLETED").length;
-  const manualCount = allItems.filter((item) => item.archiveType === "MANUAL").length;
-
-  const visibleGroups = useMemo(() => {
-    const byYear = selectedYear === "ALL" ? allGroups : allGroups.filter((g) => String(g.year) === selectedYear);
-    if (typeFilter === "ALL") return byYear;
-    return byYear.map((g) => ({ ...g, projects: g.projects.filter((p) => p.archiveType === typeFilter) })).filter((g) => g.projects.length > 0);
-  }, [allGroups, selectedYear, typeFilter]);
+  const view = archiveQuery.data;
+  const allGroups = view?.years ?? [];
+  const completedCount = view?.completed ?? 0;
+  const manualCount = view?.manual ?? 0;
+  const visibleGroups = view?.groups ?? [];
 
   if (!canViewArchive) {
     return <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary">Halaman Archive Project hanya dapat diakses oleh Owner dan Admin.</div>;
@@ -73,8 +67,8 @@ export function ProjectArchiveContent() {
           activeValue={selectedYear}
           onChange={setSelectedYear}
           items={[
-            { value: "ALL", label: "Semua Tahun", count: allItems.length },
-            ...allGroups.map((g) => ({ value: String(g.year), label: String(g.year), count: g.projects.length })),
+            { value: "ALL", label: "Semua Tahun", count: view?.total ?? 0 },
+            ...allGroups.map((g) => ({ value: String(g.year), label: String(g.year), count: g.count })),
           ]}
           rightSlot={`${completedCount} selesai · ${manualCount} arsip manual`}
         />

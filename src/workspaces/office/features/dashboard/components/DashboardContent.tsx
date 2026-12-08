@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { DashboardAreaTable } from "@/workspaces/office/features/dashboard/components/DashboardAreaTable";
 import { DashboardFilterBar } from "@/workspaces/office/features/dashboard/components/DashboardFilterBar";
 import { DashboardInfoDialog } from "@/workspaces/office/features/dashboard/components/DashboardInfoDialog";
@@ -19,22 +19,9 @@ import { PageHeader } from "@/shared/components/ui/PageHeader";
 import { UnderlineTabsBar } from "@/shared/components/ui/UnderlineTabsNav";
 import { useDashboardSummary, useSupervisorLateness } from "@/workspaces/office/features/dashboard/hooks/dashboard.hooks";
 import { getTodayInJakarta } from "@/shared/lib/formatters";
-import type { DashboardAreaStatusItem, DashboardStatusFilter, SupervisorLatenessItem } from "@/workspaces/office/features/dashboard/types/dashboard.types";
+import type { DashboardStatusFilter } from "@/workspaces/office/features/dashboard/types/dashboard.types";
 
 type DashboardTab = "areas" | "supervisors" | "system";
-
-function filterAreas(areas: DashboardAreaStatusItem[], statusFilter: DashboardStatusFilter, query: string): DashboardAreaStatusItem[] {
-  const q = query.trim().toLowerCase();
-  return areas.filter((area) => {
-    if (statusFilter === "UNREPORTED" && area.status !== "BELUM_LAPOR") return false;
-    if (statusFilter === "LATE" && area.status !== "TERLAMBAT") return false;
-    return !q || `${area.areaCode} ${area.areaName} ${area.projectCode} ${area.projectName} ${area.supervisor?.name ?? ""}`.toLowerCase().includes(q);
-  });
-}
-
-function filterSupervisors(items: SupervisorLatenessItem[], tier: DisciplineTier): SupervisorLatenessItem[] {
-  return tier === "GOOD" ? items.filter((i) => i.onTimePercentage >= 80) : tier === "LOW" ? items.filter((i) => i.onTimePercentage < 60) : items;
-}
 
 export function DashboardContent() {
   const [projectId, setProjectId] = useState("");
@@ -50,21 +37,15 @@ export function DashboardContent() {
   const summaryQuery = useDashboardSummary({
     projectId: projectId || undefined,
     date: targetDate || undefined,
+    statusFilter, search: areaSearch,
   });
   const latenessQuery = useSupervisorLateness(
-    { projectId: projectId || undefined, dateFrom: dateFrom || undefined, dateTo: dateTo || undefined },
+    { tier: tierFilter, projectId: projectId || undefined, dateFrom: dateFrom || undefined, dateTo: dateTo || undefined },
     { enabled: activeTab === "supervisors" },
   );
 
-  const filteredAreas = useMemo(
-    () => filterAreas(summaryQuery.data?.areas ?? [], statusFilter, areaSearch),
-    [summaryQuery.data?.areas, statusFilter, areaSearch],
-  );
-  const filteredSupervisors = useMemo(
-    () => filterSupervisors(latenessQuery.data ?? [], tierFilter),
-    [latenessQuery.data, tierFilter],
-  );
-
+  const filteredAreas = summaryQuery.data?.areas ?? [];
+  const filteredSupervisors = latenessQuery.data?.data ?? [];
 
   return (
     <div className="space-y-5">
@@ -124,7 +105,7 @@ export function DashboardContent() {
                   onChange={setActiveTab}
                   items={[
                     { value: "areas", label: "Status Area & Pelaporan", count: summary.areas.length },
-                    { value: "supervisors", label: "Kedisiplinan Pengawas", count: latenessQuery.data?.length },
+                    { value: "supervisors", label: "Kedisiplinan Pengawas", count: latenessQuery.data?.data.length },
                     ...(overview
                       ? [{ value: "system" as const, label: "Ringkasan Sistem", count: systemAlertCount > 0 ? systemAlertCount : undefined }]
                       : []),
@@ -160,7 +141,7 @@ export function DashboardContent() {
                       error={latenessQuery.error as Error | null}
                       onRetry={() => latenessQuery.refetch()}
                     >
-                      {() => <SupervisorLatenessTable items={filteredSupervisors} />}
+                      {() => <SupervisorLatenessTable items={filteredSupervisors} summary={latenessQuery.data?.summary} />}
                     </AsyncStateView>
                   </div>
                 ) : overview ? (

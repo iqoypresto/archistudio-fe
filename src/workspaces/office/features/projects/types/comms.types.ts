@@ -2,7 +2,7 @@ import type { UserRole } from "@/core/types/auth.types";
 
 export type CommsDirection = "INBOUND" | "OUTBOUND";
 
-export interface CommsActorSummary {
+interface CommsActorSummary {
   id: string;
   name: string;
   role: UserRole;
@@ -51,6 +51,7 @@ export interface UpdateCommsPayload {
 }
 
 export interface CommsFilterParams {
+  attachmentsOnly?: boolean;
   dateFrom?: string;
   dateTo?: string;
   direction?: CommsDirection;

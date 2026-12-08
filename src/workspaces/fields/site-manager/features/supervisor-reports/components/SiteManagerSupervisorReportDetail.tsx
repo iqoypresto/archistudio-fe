@@ -15,7 +15,7 @@ export function SiteManagerSupervisorReportDetail({
   reportId: string;
   backHref: string;
 }) {
-  const query = useReportDetailQuery(reportId, "field");
+  const query = useReportDetailQuery(reportId, "fields/site-manager");
 
   return (
     <div className="space-y-4 p-4">

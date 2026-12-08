@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Loader2, Upload } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Input } from "@/shared/components/ui/input";
@@ -32,23 +32,12 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
     role,
     project,
   );
-  const docsQuery = useProjectDocumentsQuery(projectId);
+  const docsQuery = useProjectDocumentsQuery(projectId, { type: activeType });
   const deleteMutation = useDeleteProjectDocumentMutation(projectId, () => setDocToDelete(null));
   const { uploadFiles, isUploading } = useProjectDocumentUpload(projectId);
 
-  const allDocs = useMemo(() => docsQuery.data ?? [], [docsQuery.data]);
-  const countsByType = useMemo(
-    () => ({
-      QUOTATION: allDocs.filter((doc) => doc.type === "QUOTATION").length,
-      BAST: allDocs.filter((doc) => doc.type === "BAST").length,
-      INVOICE: allDocs.filter((doc) => doc.type === "INVOICE").length,
-    }),
-    [allDocs],
-  );
-  const visibleDocs = useMemo(
-    () => allDocs.filter((doc) => doc.type === activeType),
-    [allDocs, activeType],
-  );
+  const countsByType = docsQuery.data?.countsByType ?? { QUOTATION: 0, BAST: 0, INVOICE: 0 };
+  const visibleDocs = docsQuery.data?.data ?? [];
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const selected = Array.from(event.target.files ?? []);

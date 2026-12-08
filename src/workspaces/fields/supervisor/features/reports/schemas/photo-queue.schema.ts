@@ -1,10 +1,10 @@
 import type { SupportedImageMime } from "@/core/api/upload.types";
 import type { UploadQueueStatus } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
 
-export const MIN_REPORT_PHOTOS = 1;
+const MIN_REPORT_PHOTOS = 1;
 export const MAX_REPORT_PHOTOS = 10;
 
-export const ALLOWED_IMAGE_MIMES: readonly SupportedImageMime[] = [
+const ALLOWED_IMAGE_MIMES: readonly SupportedImageMime[] = [
   "image/jpeg",
   "image/png",
   "image/webp",

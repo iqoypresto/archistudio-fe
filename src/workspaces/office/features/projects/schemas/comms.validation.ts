@@ -1,12 +1,12 @@
-import { z } from "zod";
-import { isCommsAllowedRole, isCommsMutationAllowedRole } from "@/shared/lib/comms-role";
 import type { UserRole } from "@/core/types/auth.types";
+import { isCommsAllowedRole, isCommsMutationAllowedRole } from "@/shared/lib/comms-role";
 import type { CommsDirection } from "@/workspaces/office/features/projects/types/comms.types";
 import type { ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
+import { z } from "zod";
 
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 
-export const ALLOWED_COMMS_ATTACHMENT_MIMES: readonly string[] = [
+const ALLOWED_COMMS_ATTACHMENT_MIMES: readonly string[] = [
   "application/pdf",
   "application/msword",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",

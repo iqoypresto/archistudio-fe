@@ -1,5 +1,5 @@
-import * as z from "zod";
 import type { ReportPhotoInput, SubmitReportPayload } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
+import * as z from "zod";
 
 export const NO_WORK_REASONS = [
   "Hujan Lebat",
@@ -54,33 +54,6 @@ export const reportFormSchema = z.discriminatedUnion("reportType", [
 ]);
 
 export type ReportFormValues = z.infer<typeof reportFormSchema>;
-
-/** Membantu konsumen non-submit membaca cutoff tanpa menetapkan status final laporan. */
-export function isPastProjectCutoff1700(
-  now: Date,
-  reportDateStr: string,
-  timeZone: string
-): boolean {
-  const businessToday = new Intl.DateTimeFormat("en-CA", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).format(now);
-  if (businessToday < reportDateStr) return false;
-  if (businessToday > reportDateStr) return true;
-  const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23",
-  }).formatToParts(now);
-  const value = (type: Intl.DateTimeFormatPartTypes) =>
-    Number(parts.find((part) => part.type === type)?.value ?? "0");
-  return value("hour") > 17 ||
-    (value("hour") === 17 && (value("minute") > 0 || value("second") > 0));
-}
 
 export function buildDefaultReportValues(): ReportFormValues {
   return {

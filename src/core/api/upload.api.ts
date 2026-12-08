@@ -1,4 +1,4 @@
-import type { ApiResponse } from "@/core/types/api.types";
+import { ApiError } from "@/core/api/api-error";
 import type {
   CompletedStoredFile,
   UploadFileMime,
@@ -7,11 +7,11 @@ import type {
   UploadSessionStatus,
   UploadSessionTarget,
 } from "@/core/api/upload.types";
-import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
-import { ApiError } from "@/core/api/api-error";
+import type { ApiResponse } from "@/core/types/api.types";
 import { api } from "./http-client";
 
 const MAX_UNCHANGED_OFFSET_RETRIES = 3;
+const SESSIONS_PATH = "/uploads/sessions";
 
 function isTransientUploadError(error: unknown): boolean {
   return error instanceof ApiError && (error.code === "NETWORK_ERROR" || error.statusCode >= 500);
@@ -21,22 +21,22 @@ function wait(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
 }
 
-export class UploadApi {
-  async createSession(payload: UploadSessionPayload, surface?: ApiSurface, signal?: AbortSignal): Promise<UploadSessionReceipt> {
-    const response = await api.post<ApiResponse<UploadSessionReceipt>>(this.sessionsPath(payload, surface), payload, { signal });
+class UploadApi {
+  async createSession(payload: UploadSessionPayload, signal?: AbortSignal): Promise<UploadSessionReceipt> {
+    const response = await api.post<ApiResponse<UploadSessionReceipt>>(SESSIONS_PATH, payload, { signal });
     return response.data.data;
   }
 
-  async getStatus(uploadSessionId: string, surface: ApiSurface = "office", signal?: AbortSignal): Promise<UploadSessionStatus> {
+  async getStatus(uploadSessionId: string, signal?: AbortSignal): Promise<UploadSessionStatus> {
     const response = await api.get<ApiResponse<UploadSessionStatus>>(
-      `${apiSurfacePath(surface, "/uploads/sessions")}/${uploadSessionId}`,
+      `/uploads/sessions/${uploadSessionId}`,
       { signal },
     );
     return response.data.data;
   }
 
-  async cancelSession(uploadSessionId: string, surface: ApiSurface = "office"): Promise<void> {
-    await api.delete(`${apiSurfacePath(surface, "/uploads/sessions")}/${uploadSessionId}`);
+  async cancelSession(uploadSessionId: string): Promise<void> {
+    await api.delete(`/uploads/sessions/${uploadSessionId}`);
   }
 
   async uploadFile(
@@ -45,11 +45,9 @@ export class UploadApi {
     contentType: UploadFileMime,
     onProgress?: (percent: number) => void,
     fileName?: string,
-    surface?: ApiSurface,
     onSessionCreated?: (receipt: UploadSessionReceipt) => void,
     signal?: AbortSignal,
   ): Promise<CompletedStoredFile> {
-    const resolvedSurface = surface ?? this.defaultSurface(payload);
     const receipt = await this.createSession({
       ...payload,
       file: {
@@ -57,7 +55,7 @@ export class UploadApi {
         contentType,
         fileSizeBytes: file.size,
       },
-    } as UploadSessionPayload, resolvedSurface, signal);
+    } as UploadSessionPayload, signal);
     onSessionCreated?.(receipt);
 
     try {
@@ -69,7 +67,7 @@ export class UploadApi {
         const chunk = file.slice(start, endExclusive);
         try {
           const response = await api.put<ApiResponse<{ nextOffsetBytes: number }>>(
-            `${this.sessionsPath(payload, resolvedSurface)}/${receipt.uploadSessionId}/chunks`,
+            `${SESSIONS_PATH}/${receipt.uploadSessionId}/chunks`,
             chunk,
             {
               headers: {
@@ -93,7 +91,7 @@ export class UploadApi {
           unchangedOffsetRetries = 0;
         } catch (uploadError) {
           if (signal?.aborted) throw uploadError;
-          const reconciled = await this.getStatus(receipt.uploadSessionId, resolvedSurface, signal).catch(() => null);
+          const reconciled = await this.getStatus(receipt.uploadSessionId, signal).catch(() => null);
           if (!reconciled || reconciled.nextOffsetBytes < start || reconciled.nextOffsetBytes > file.size) {
             throw uploadError;
           }
@@ -111,26 +109,18 @@ export class UploadApi {
       }
 
       const response = await api.post<ApiResponse<CompletedStoredFile>>(
-        `${this.sessionsPath(payload, resolvedSurface)}/${receipt.uploadSessionId}/complete`,
+        `${SESSIONS_PATH}/${receipt.uploadSessionId}/complete`,
         undefined,
         { signal },
       );
       onProgress?.(100);
       return response.data.data;
     } catch (error) {
-      await this.cancelSession(receipt.uploadSessionId, resolvedSurface).catch(() => undefined);
+      await this.cancelSession(receipt.uploadSessionId).catch(() => undefined);
       throw error;
     }
   }
 
-  private defaultSurface(payload: UploadSessionTarget): ApiSurface {
-    return "reportSessionId" in payload ? "field" : "office";
-  }
-
-  private sessionsPath(payload: UploadSessionTarget | UploadSessionPayload, surface?: ApiSurface): string {
-    const resolvedSurface = surface ?? ("reportSessionId" in payload ? "field" : "office");
-    return apiSurfacePath(resolvedSurface, "/uploads/sessions");
-  }
 }
 
 export const uploadApi = new UploadApi();

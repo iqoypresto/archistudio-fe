@@ -4,7 +4,7 @@ import { api } from "@/core/api/http-client";
 
 export const supervisorBootstrapApi = {
   async get(signal?: AbortSignal): Promise<SupervisorBootstrap> {
-    const response = await api.get<ApiResponse<SupervisorBootstrap>>("/field/bootstrap", { signal });
+    const response = await api.get<ApiResponse<SupervisorBootstrap>>("/fields/supervisor/home", { signal });
     return response.data.data;
   },
 };

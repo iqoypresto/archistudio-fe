@@ -1,7 +1,8 @@
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import puppeteer from "puppeteer-core";
+// Use the browser driver supplied by the declared Lighthouse tooling.
+const puppeteer = createRequire(import.meta.resolve("lighthouse"))("puppeteer-core");
 import lighthouse from "lighthouse";
 
 const root = path.resolve("..");
@@ -35,14 +36,35 @@ async function snapshot() {
   return new Map(rows.map((row) => [row.id, row]));
 }
 
+function mergeCookies(cookies, response) {
+  const jar = new Map(cookies.map(c => [c.name, c]));
+  for (const raw of response.headers.getSetCookie()) {
+    const pair = raw.split(";")[0], pos = pair.indexOf("=");
+    jar.set(pair.slice(0, pos), { name: pair.slice(0, pos), value: pair.slice(pos + 1),
+      url: baseUrl, httpOnly: /HttpOnly/i.test(raw), secure: /; Secure/i.test(raw), sameSite: "Lax" });
+  }
+  return [...jar.values()];
+}
+const cookieHeader = cookies => cookies.map(c => `${c.name}=${c.value}`).join("; ");
 async function login(username, password) {
+  const csrf = await fetch(`${baseUrl}/api/v1/auth/csrf`);
+  const csrfBody = await csrf.json();
+  let cookies = mergeCookies([], csrf);
   const response = await fetch(`${baseUrl}/api/v1/auth/login`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
+    method: "POST", headers: { "Content-Type": "application/json", Origin: baseUrl,
+      Cookie: cookieHeader(cookies), "X-CSRF-Token": csrfBody.data.csrfToken },
     body: JSON.stringify({ identifier: username, password }),
   });
-  const body = await response.json();
-  if (!response.ok || !body.data?.accessToken) throw new Error(`Login ${username}: HTTP ${response.status}`);
-  return body.data;
+  if (!response.ok) throw new Error(`Login ${username}: HTTP ${response.status}`);
+  cookies = mergeCookies(cookies, response);
+  return { cookies };
+}
+async function logout(session) {
+  const csrf = await fetch(`${baseUrl}/api/v1/auth/csrf`, { headers: { Cookie: cookieHeader(session.cookies) } });
+  const body = await csrf.json();
+  session.cookies = mergeCookies(session.cookies, csrf);
+  await fetch(`${baseUrl}/api/v1/auth/logout`, { method: "POST", headers: { Origin: baseUrl,
+    Cookie: cookieHeader(session.cookies), "X-CSRF-Token": body.data.csrfToken } });
 }
 
 async function main() {
@@ -80,10 +102,9 @@ async function main() {
         summary.push({ ...route, failure: "NO_ROLE_SESSION" });
         continue;
       }
-      await page.evaluate((payload) => {
-        if (payload) localStorage.setItem("archistudio.auth.v1", JSON.stringify(payload));
-        else localStorage.removeItem("archistudio.auth.v1");
-      }, session ?? null);
+      const currentCookies = await browser.cookies();
+      if (currentCookies.length) await browser.deleteCookie(...currentCookies);
+      if (session) await browser.setCookie(...session.cookies);
       const before = await snapshot();
       try {
         const result = await lighthouse(`${baseUrl}${route.path}`, {
@@ -102,6 +123,7 @@ async function main() {
       } catch (error) {
         summary.push({ ...route, failure: String(error) });
       }
+      if (session) session.cookies = await browser.cookies();
       const after = await snapshot();
       for (const [id, row] of after) {
         const prior = before.get(id);
@@ -115,12 +137,7 @@ async function main() {
     writeFileSync(path.join(outputDir, "summary.json"), JSON.stringify(summary, null, 2));
     writeFileSync(path.join(outputDir, "pg-statements-per-query.json"), JSON.stringify(queryDeltas, null, 2));
     await browser.close();
-    for (const session of Object.values(sessions)) {
-      await fetch(`${baseUrl}/api/v1/auth/logout`, { method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.accessToken}` },
-        body: JSON.stringify({ refreshToken: session.refreshToken }),
-      }).catch(() => undefined);
-    }
+    for (const session of Object.values(sessions)) await logout(session).catch(() => undefined);
   }
 }
 

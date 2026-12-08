@@ -43,6 +43,8 @@ describe("Paket B Frontend — Office Unified Reports, Single PDF & Agent Paymen
     const previous = api.defaults.adapter;
     let requestedUrl = "";
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       requestedUrl = config.url ?? "";
       return {
         config,
@@ -85,6 +87,8 @@ describe("Paket B Frontend — Office Unified Reports, Single PDF & Agent Paymen
     const previous = api.defaults.adapter;
     const calls: Array<{ method?: string; url?: string; idemp?: unknown }> = [];
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       calls.push({ method: config.method, url: config.url, idemp: config.headers["Idempotency-Key"] });
       return {
         config,

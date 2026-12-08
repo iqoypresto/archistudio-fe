@@ -161,7 +161,6 @@ export function CommsContent({ projectId, fixedDirection }: { projectId: string;
             setEntryToEdit(null);
           }}
           projectId={projectId}
-          surface="office"
           fixedDirection={fixedDirection}
           entryToEdit={entryToEdit}
           onSubmitCreate={(payload) => createMutation.mutate(payload)}

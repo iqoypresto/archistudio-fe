@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ChangeEvent } from "react";
+import { useState, type ChangeEvent } from "react";
 import { Loader2, Search, Upload } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Button } from "@/shared/components/ui/button";
@@ -41,20 +41,14 @@ export function DrawingGalleryContent({ projectId }: { projectId: string }) {
 
   const drawingsQuery = useProjectDrawingsQuery(
     projectId,
-    canViewArchivedDrawings && viewMode === "ARCHIVED" ? { includeArchived: true } : undefined,
+    { search, archiveStatus: canViewArchivedDrawings ? viewMode : "ACTIVE" },
     undefined,
     "office",
   );
   const archiveMutation = useArchiveDrawingMutation(projectId);
   const { uploadDrawing, isUploading } = useDrawingUpload(projectId);
 
-  const filteredItems = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const items = (drawingsQuery.data ?? []).filter((item) =>
-      canViewArchivedDrawings && viewMode === "ARCHIVED" ? Boolean(item.archivedAt) : !item.archivedAt,
-    );
-    return q ? items.filter((item) => item.fileName.toLowerCase().includes(q)) : items;
-  }, [drawingsQuery.data, canViewArchivedDrawings, search, viewMode]);
+  const filteredItems = drawingsQuery.data ?? [];
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
