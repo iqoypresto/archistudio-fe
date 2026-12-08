@@ -1,3 +1,5 @@
+> **Dokumen historis.** Periksa `docs/README.md` dan spesifikasi aktif `00`–`07` sebelum menggunakannya untuk implementasi; path, auth, alur laporan dan status dapat berubah sesudah dokumen ini dibuat.
+
 # Supervisor: Pengiriman Laporan Langsung
 
 Status: **desain disetujui — 23 November 2026**

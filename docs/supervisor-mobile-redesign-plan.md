@@ -1,3 +1,5 @@
+> **Dokumen historis.** Periksa `docs/README.md` dan spesifikasi aktif `00`–`07` sebelum menggunakannya untuk implementasi; path, auth, alur laporan dan status dapat berubah sesudah dokumen ini dibuat.
+
 # Rencana Revisi Mobile Supervisor
 
 Status: **disetujui untuk implementasi desain — 23 November 2026**
