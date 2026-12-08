@@ -12,6 +12,8 @@ export interface SupervisorAreaTaskStatus {
   routineHolidays: number[];
   assignmentStartDate: string;
   assignmentEndDate: string | null;
+  nextAllowedReportDate: string | null;
+  wouldBeLate: boolean;
   pendingDates: string[];
   overdueDates: string[];
   todayDate: string;
@@ -34,6 +36,9 @@ export interface SupervisorReportWorkItem {
   reportDate: string;
   status: SupervisorReportWorkStatus;
   action: SupervisorReportWorkAction;
+  canCreate: boolean;
+  blockedReason: "PREVIOUS_REPORT_REQUIRED" | null;
+  wouldBeLate: boolean;
 }
 
 export interface ListMyReportWorkItemsQuery {

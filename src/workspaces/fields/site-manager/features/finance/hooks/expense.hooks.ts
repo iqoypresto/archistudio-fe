@@ -4,10 +4,10 @@ import { expenseApi } from "@/workspaces/fields/site-manager/features/finance/ap
 import type { ApiSurface } from "@/core/api/api-surface";
 import type { CreateExpensePayload } from "@/workspaces/fields/site-manager/features/finance/types/expense.types";
 
-export function useExpenseListQuery(projectId: string, surface: ApiSurface = "field", page = 1, enabled = true) {
+export function useExpenseListQuery(projectId: string, surface: ApiSurface = "fields/site-manager", page = 1, enabled = true) {
   return useQuery({ queryKey: QUERY_KEYS.expenses.list(surface, projectId, page), enabled: Boolean(projectId) && enabled, queryFn: ({ signal }) => expenseApi.list(projectId, surface, signal, page), staleTime: 30_000 });
 }
-export function useExpenseSummaryQuery(projectId: string, weekStart: string, surface: ApiSurface = "field", enabled = true) {
+export function useExpenseSummaryQuery(projectId: string, weekStart: string, surface: ApiSurface = "fields/site-manager", enabled = true) {
   return useQuery({ queryKey: QUERY_KEYS.expenses.summary(surface, projectId, weekStart), enabled: Boolean(projectId && weekStart) && enabled, queryFn: ({ signal }) => expenseApi.summary(projectId, weekStart, surface, signal), staleTime: 30_000 });
 }
 export function useCreateExpenseMutation() {

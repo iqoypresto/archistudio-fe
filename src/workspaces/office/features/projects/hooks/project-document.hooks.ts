@@ -20,7 +20,7 @@ export function useProjectDocumentsQuery(
 ) {
   return useQuery({
     queryKey: QUERY_KEYS.projectDocuments.list(projectId, params ?? {}),
-    queryFn: () => projectDocumentApi.getDocuments(projectId, params),
+    queryFn: () => projectDocumentApi.getDocumentView(projectId, params),
     enabled: Boolean(projectId) && (options?.enabled ?? true),
   });
 }

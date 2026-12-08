@@ -8,8 +8,8 @@ import { Button } from "@/shared/components/ui/button";
 import { ButtonGroup, ButtonGroupSeparator } from "@/shared/components/ui/button-group";
 import { ServerPagination } from "@/shared/components/ui/ServerPagination";
 import { Skeleton } from "@/shared/components/ui/skeleton";
-import { useMyReportWorkItemsQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-locks";
-import type { SupervisorReportWorkFilter } from "@/workspaces/fields/supervisor/features/reports/types/report-lock.types";
+import { useMyReportWorkItemsQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-obligations";
+import type { SupervisorReportWorkFilter } from "@/workspaces/fields/supervisor/features/reports/types/report-obligation.types";
 import { ReportObligationCard } from "./ReportObligationCard";
 
 export function SupervisorReportObligationsContent() {

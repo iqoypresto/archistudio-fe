@@ -15,7 +15,7 @@ export function SupervisorProjectContent() {
     sortOrder: "desc",
   });
   const projectsQuery = useProjectsQuery(filters, {
-    surface: "field",
+    surface: "fields/supervisor",
     keepPreviousData: true,
   });
 

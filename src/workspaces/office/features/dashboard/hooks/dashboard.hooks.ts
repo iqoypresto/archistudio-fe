@@ -33,7 +33,7 @@ export function useSupervisorLateness(
 ) {
   return useQuery({
     queryKey: QUERY_KEYS.dashboard.supervisorLateness(params),
-    queryFn: () => dashboardApi.getSupervisorLateness(params),
+    queryFn: () => dashboardApi.getSupervisorLatenessView(params),
     enabled: options.enabled ?? true,
   });
 }

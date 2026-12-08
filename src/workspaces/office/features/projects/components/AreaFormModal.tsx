@@ -22,7 +22,6 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { useUsersQuery } from "@/workspaces/office/features/members/hooks/user.hooks";
-import { isFieldRole } from "@/core/auth/role";
 import { areaFormSchema, type AreaFormValues } from "@/workspaces/office/features/projects/schemas/area.validation";
 import type { AreaListItem, CreateAreaPayload, UpdateAreaPayload } from "@/workspaces/office/features/projects/types/area.types";
 
@@ -45,11 +44,11 @@ export function AreaFormModal({
 }: AreaFormModalProps) {
   const isEditing = Boolean(areaToEdit);
   const { data: usersData, isLoading } = useUsersQuery(
-    { isActive: true, pageSize: 100 },
+    { isActive: true, role: "SUPERVISOR", pageSize: 100 },
     { enabled: isOpen && !isEditing },
   );
   const supervisors = useMemo(
-    () => (usersData?.data ?? []).filter((u) => isFieldRole(u.role)),
+    () => (usersData?.data ?? []),
     [usersData?.data],
   );
 

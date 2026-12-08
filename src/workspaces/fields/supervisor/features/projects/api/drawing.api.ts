@@ -13,7 +13,7 @@ export const drawingApi = {
   async getDrawings(projectId: string, params?: DrawingFilterParams, surface: ApiSurface = "office"): Promise<DrawingItem[]> {
     const response = await api.get<ApiResponse<DrawingItem[]>>(
       apiSurfacePath(surface, `/projects/${projectId}/drawings`),
-      { params: params?.includeArchived ? { includeArchived: "true" } : undefined },
+      { params: { ...params, includeArchived: params?.includeArchived ? "true" : undefined } },
     );
     return response.data.data;
   },

@@ -17,7 +17,7 @@ export function SupervisorReportDetailContent({
   reportId: string;
   backHref: string;
 }) {
-  const query = useReportDetailQuery(reportId, "field");
+  const query = useReportDetailQuery(reportId, "fields/supervisor");
   const isNotFound = query.error instanceof ApiError
     && (query.error.statusCode === 404 || query.error.code === "RESOURCE_NOT_FOUND");
 

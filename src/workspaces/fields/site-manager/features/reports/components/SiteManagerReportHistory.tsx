@@ -17,7 +17,7 @@ function formatSubmittedAt(iso: string): string {
   }).format(new Date(iso))} WIB`;
 }
 
-export function SiteManagerReportHistory({ surface = "field" }: { surface?: ApiSurface }) {
+export function SiteManagerReportHistory({ surface = "fields/site-manager" }: { surface?: ApiSurface }) {
   const [page, setPage] = useState(1);
   const query = useSiteManagerReportHistoryQuery(page, 20, surface);
   const detailBaseHref = surface === "office" ? "/office/site-manager-reports" : "/fields/site-manager/reports";

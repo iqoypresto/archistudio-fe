@@ -1,6 +1,7 @@
 "use client";
-
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
+import { useReportExitProtection } from "../../hooks/use-report-exit-protection";
+import { useAuthStore } from "@/core/auth/auth.store";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
@@ -11,11 +12,10 @@ import { refreshSupervisorReportQueries, useSubmitNewReportMutation } from "@/wo
 import { usePhotoUploadQueue } from "@/workspaces/fields/supervisor/features/reports/hooks/use-photo-upload-queue";
 import { useSupervisorReportDraft } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-draft";
 import { buildReportPhotoInputs } from "@/workspaces/fields/supervisor/features/reports/lib/report-photo-queue";
-import { useAuthStore } from "@/core/auth/auth.store";
 import { reportApi } from "@/workspaces/fields/supervisor/features/reports/api/supervisor-report.api";
 import { ApiError } from "@/core/api/api-error";
-import { buildDefaultReportValues, buildSubmitReportPayload, isPastProjectCutoff1700, reportFormSchema, type ReportFormValues } from "@/workspaces/fields/supervisor/features/reports/schemas/report.schema";
-import type { SupervisorAreaTaskStatus } from "@/workspaces/fields/supervisor/features/reports/types/report-lock.types";
+import { buildDefaultReportValues, buildSubmitReportPayload, reportFormSchema, type ReportFormValues } from "@/workspaces/fields/supervisor/features/reports/schemas/report.schema";
+import type { SupervisorAreaTaskStatus } from "@/workspaces/fields/supervisor/features/reports/types/report-obligation.types";
 import { NoWorkReportFields } from "./NoWorkReportFields";
 import { PhotoUploadQueue } from "./PhotoUploadQueue";
 import { ReportReview } from "./ReportReview";
@@ -28,11 +28,9 @@ import { FinalSubmitDialog } from "./ReportConfirmations";
 import { ReportFooter } from "./ReportFooter";
 import { ReportUploadExitDialog } from "./ReportUploadExitDialog";
 import { SubmissionScreen, type SubmissionStatus } from "./SubmissionScreen";
-
 const flow = defineStepper([{ id: "details", title: "Keterangan" }, { id: "photos", title: "Foto" }, { id: "confirmation", title: "Konfirmasi" }]);
 const STEP_IDS = ["details", "photos", "confirmation"] as const;
 const isReadyLocally = (items: Array<{ status: string }>) => items.length > 0 && items.length <= 10 && items.every((item) => item.status === "local" || item.status === "uploaded");
-
 export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask: SupervisorAreaTaskStatus; reportDate: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -60,46 +58,13 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
   const [showUploadExit, setShowUploadExit] = useState(false);
   const [cancellingUpload, setCancellingUpload] = useState(false);
   const [cancelUploadError, setCancelUploadError] = useState<string | null>(null);
-  const late = isPastProjectCutoff1700(new Date(), reportDate, areaTask.timezone);
+  const late = areaTask.wouldBeLate;
   const isBusy = !draft.draftReady || busy || stepper.isPending || submitMutation.isPending;
   const shouldWarnBeforeUnload = !showSuccess && (
     form.formState.isDirty || photoQueue.items.length > 0 || draft.draftSaved
   );
-
-  useEffect(() => {
-    if (!shouldWarnBeforeUnload) return;
-    const warnBeforeUnload = (event: BeforeUnloadEvent) => {
-      event.preventDefault();
-      event.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warnBeforeUnload);
-    return () => window.removeEventListener("beforeunload", warnBeforeUnload);
-  }, [shouldWarnBeforeUnload]);
-
-  useEffect(() => {
-    if (submissionStatus !== "uploading" && submissionStatus !== "saving" && submissionStatus !== "unknown") return;
-    const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    const currentState = window.history.state;
-    const interceptBack = (event: PopStateEvent) => {
-      event.stopImmediatePropagation();
-      window.history.pushState(currentState, "", currentUrl);
-      setShowUploadExit(true);
-    };
-    window.addEventListener("popstate", interceptBack, true);
-    return () => window.removeEventListener("popstate", interceptBack, true);
-  }, [submissionStatus]);
-
-  useEffect(() => {
-    if (submissionStatus !== "uploading") return;
-    const cancelOnPageHide = () => {
-      uploadController.current?.abort();
-      const sessionId = activeReportSessionId.current;
-      if (sessionId) reportApi.cancelUploadSessionOnPageHide(sessionId, useAuthStore.getState().accessToken);
-    };
-    window.addEventListener("pagehide", cancelOnPageHide);
-    return () => window.removeEventListener("pagehide", cancelOnPageHide);
-  }, [submissionStatus]);
-
+  useReportExitProtection({ shouldWarnBeforeUnload, submissionStatus, setShowUploadExit,
+    uploadController, activeReportSessionId });
   async function advance(): Promise<void> {
     setStepError(null);
     if (draft.step === 1) {
@@ -115,11 +80,10 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
     router.prefetch("/fields/supervisor/reports");
     setConfirmFinal(true);
   }
-
   async function checkAfterUnknown(): Promise<boolean> {
     setSubmissionStatus("unknown"); setRetryAllowed(false);
     try {
-      const result = await reportApi.listReports({ areaId: areaTask.areaId, reportDate, scope: "own", page: 1, pageSize: 1 }, "field");
+      const result = await reportApi.listReports({ areaId: areaTask.areaId, reportDate, scope: "own", page: 1, pageSize: 1 }, "fields/supervisor");
       const report = result.data[0];
       if (report) { activeReportSessionId.current = null; void refreshSupervisorReportQueries(queryClient); draft.clearDraft(); setSubmitted({ id: report.id, at: report.submittedAt }); setSubmissionStatus(null); setShowSuccess(true); return true; }
       setSubmissionStatus("failed"); setSubmissionMessage("Laporan belum ditemukan. Pengiriman dapat dicoba kembali."); setRetryAllowed(true); return false;
@@ -127,7 +91,6 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
       setSubmissionStatus("unknown"); setSubmissionMessage("Belum bisa memastikan apakah server menerima laporan. Periksa status lagi sebelum mencoba ulang."); setRetryAllowed(false); return false;
     }
   }
-
   async function sendReport(): Promise<void> {
     if (sending.current) return;
     const controller = new AbortController();
@@ -174,7 +137,6 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
       if (activePhotoUpload.current) activePhotoUpload.current = null;
     }
   }
-
   const cancelUploadAndLeave = useCallback(async (): Promise<void> => {
     if (cancellingUpload) return;
     setCancellingUpload(true);
@@ -211,13 +173,11 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
       setCancellingUpload(false);
     }
   }, [cancellingUpload, draft, router]);
-
   const returnToReportList = useCallback((): void => {
     router.replace("/fields/supervisor/reports");
   }, [router]);
   const transferStarted = photoQueue.items.some((photo) => photo.status === "uploading" && photo.progress > 0);
   const uploadProgress = transferStarted ? Math.round(photoQueue.items.reduce((sum, photo) => sum + (photo.status === "uploaded" ? 100 : photo.status === "uploading" ? photo.progress : 0), 0) / photoQueue.items.length) : undefined;
-
   return <div className="report-form-theme space-y-4">
     <ReportContextCard projectName={areaTask.projectName} areaName={areaTask.areaName} reportDate={reportDate} />
     {draft.draftNotice && <p role="status" className="rounded-xl bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">{draft.draftNotice}</p>}

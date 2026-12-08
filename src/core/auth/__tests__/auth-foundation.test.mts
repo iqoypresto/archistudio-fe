@@ -3,202 +3,78 @@ import { after, afterEach, beforeEach, describe, it } from "node:test";
 import { ApiError } from "@/core/api/api-error";
 import { api, configureHttpAuthAdapter } from "@/core/api/http-client";
 import { loginSchema } from "@/core/auth/auth.validation";
-import {
-  ARCHISTUDIO_AUTH_STORAGE_KEY,
-  getDefaultRouteForRole,
-  registerAuthSessionCleanup,
-  useAuthStore,
-} from "@/core/auth/auth.store";
-import { clearStoredFileCache } from "@/core/api/file-cache";
+import { ARCHISTUDIO_AUTH_STORAGE_KEY, getDefaultRouteForRole, useAuthStore } from "@/core/auth/auth.store";
 import type { AuthUserProfile } from "@/core/types/auth.types";
-import {
-  createAxiosErrorResponse,
-  createMemoryStorage,
-} from "@test/helpers/http-mock.helper.mjs";
+import { createAxiosErrorResponse, createMemoryStorage } from "@test/helpers/http-mock.helper.mjs";
 
-const SAMPLE_USER: AuthUserProfile = {
-  id: "user-1",
-  name: "Andi Pengawas",
-  username: "andi.pengawas",
-  phone: "08123456789",
-  role: "SUPERVISOR",
-  jobTitle: "Pengawas Lapangan",
-};
+const user: AuthUserProfile = { id: "user-1", name: "Andi", username: "andi", phone: "08123456789", role: "SUPERVISOR", jobTitle: "Supervisor" };
+const originalAdapter = api.defaults.adapter;
+configureHttpAuthAdapter({ clearSession: () => useAuthStore.getState().clearSession() });
+after(() => configureHttpAuthAdapter(null));
 
-configureHttpAuthAdapter({
-  getAccessToken: () => useAuthStore.getState().accessToken,
-  getRefreshToken: () => useAuthStore.getState().refreshToken,
-  setTokens: (accessToken, refreshToken) =>
-    useAuthStore.getState().setTokens(accessToken, refreshToken),
-  clearSession: () => useAuthStore.getState().clearSession(),
-});
-const unregisterAuthCleanup = registerAuthSessionCleanup(clearStoredFileCache);
-after(() => {
-  unregisterAuthCleanup();
-  configureHttpAuthAdapter(null);
-});
-
-describe("TASK-02 Frontend Auth Foundation", () => {
-  const originalAdapter = api.defaults.adapter;
-
+describe("Cookie authentication — approved architecture revision", () => {
   beforeEach(() => {
-    const memoryStorage = createMemoryStorage();
-    Object.defineProperty(globalThis, "window", {
-      value: { localStorage: memoryStorage },
-      configurable: true,
-    });
+    Object.defineProperty(globalThis, "window", { value: { localStorage: createMemoryStorage() }, configurable: true });
     useAuthStore.getState().clearSession();
   });
-
-  afterEach(() => {
-    api.defaults.adapter = originalAdapter;
+  afterEach(() => { api.defaults.adapter = originalAdapter; });
+  it("validates login input", () => {
+    assert.equal(loginSchema.safeParse({ identifier: "ab", password: "123" }).success, false);
+    assert.equal(loginSchema.parse({ identifier: "  andi ", password: "secret123" }).identifier, "andi");
   });
-
-  it("[AC-01.1] memvalidasi loginSchema (menolak identifier < 3 atau password < 6)", () => {
-    const tooShort = loginSchema.safeParse({ identifier: "ab", password: "123" });
-    assert.equal(tooShort.success, false);
-
-    const valid = loginSchema.parse({
-      identifier: "  08123456789 ",
-      password: "secret123",
-    });
-    assert.equal(valid.identifier, "08123456789");
-    assert.equal(valid.password, "secret123");
-  });
-
-  it("[BR-03] mengelola siklus useAuthStore (storage + hydrate) & default route per role", () => {
-    useAuthStore.getState().setSession({
-      accessToken: "token-a",
-      refreshToken: "refresh-a",
-      user: SAMPLE_USER,
-    });
-
-    const raw = globalThis.window.localStorage.getItem(ARCHISTUDIO_AUTH_STORAGE_KEY);
-    assert.ok(raw && raw.includes("token-a"));
-
-    useAuthStore.setState({ accessToken: null, refreshToken: null, user: null, isHydrated: false });
+  it("keeps profile in memory and deletes legacy credentials instead of restoring them", () => {
+    window.localStorage.setItem(ARCHISTUDIO_AUTH_STORAGE_KEY, JSON.stringify({ accessToken: "stolen", refreshToken: "old" }));
     useAuthStore.getState().hydrateFromStorage();
-    assert.equal(useAuthStore.getState().accessToken, "token-a");
-    assert.equal(useAuthStore.getState().user?.username, "andi.pengawas");
+    assert.equal(window.localStorage.getItem(ARCHISTUDIO_AUTH_STORAGE_KEY), null);
+    assert.equal(useAuthStore.getState().user, null);
+    useAuthStore.getState().setSession({ user });
+    assert.equal(window.localStorage.getItem(ARCHISTUDIO_AUTH_STORAGE_KEY), null);
+    assert.equal(useAuthStore.getState().user?.id, user.id);
+    assert.equal("accessToken" in useAuthStore.getState(), false);
     assert.equal(getDefaultRouteForRole("SUPERVISOR"), "/fields/supervisor/home");
     assert.equal(getDefaultRouteForRole("SITE_MANAGER"), "/fields/site-manager/home");
     assert.equal(getDefaultRouteForRole("OWNER"), "/office/dashboard");
     assert.equal(getDefaultRouteForRole("ADMIN"), "/office/dashboard");
   });
-
-  it("[AC-01.2 / BR-05] menerjemahkan error API menjadi ApiError dan mengirim Bearer header", async () => {
-    useAuthStore.getState().setSession({
-      accessToken: "access-1",
-      refreshToken: "refresh-1",
-      user: SAMPLE_USER,
-    });
-
+  it("sends credentials without an Authorization token and clears disabled sessions", async () => {
+    useAuthStore.getState().setSession({ user });
     api.defaults.adapter = async (config) => {
-      assert.equal(config.withCredentials, undefined);
-      assert.equal(config.headers.Authorization, "Bearer access-1");
-      throw createAxiosErrorResponse(
-        403,
-        {
-          success: false,
-          error: {
-            code: "ACCOUNT_INACTIVE",
-            message: "Akun Anda sedang dinonaktifkan. Hubungi Owner atau Admin.",
-          },
-        },
-        config
-      );
+      assert.equal(config.withCredentials, true);
+      assert.equal(config.headers.Authorization, undefined);
+      throw createAxiosErrorResponse(403, { success: false, error: { code: "ACCOUNT_INACTIVE", message: "Nonaktif" } }, config);
     };
-
-    await assert.rejects(
-      () => api.get("/auth/me"),
-      (err: unknown) =>
-        err instanceof ApiError &&
-        err.statusCode === 403 &&
-        err.code === "ACCOUNT_INACTIVE"
-    );
+    await assert.rejects(() => api.get("/auth/me"), (error: unknown) => error instanceof ApiError && error.code === "ACCOUNT_INACTIVE");
+    assert.equal(useAuthStore.getState().user, null);
   });
-
-  it("[ADR-01] shared-promise auto-refresh memanggil /auth/refresh 1x untuk 2 request 401 paralel", async () => {
-    let refreshCount = 0;
-    useAuthStore.getState().setSession({
-      accessToken: "expired-token",
-      refreshToken: "valid-refresh",
-      user: SAMPLE_USER,
-    });
-
+  it("shares one refresh for parallel expired requests and sends CSRF rather than raw tokens", async () => {
+    let refreshed = false;
+    let count = 0;
     api.defaults.adapter = async (config) => {
-      if (config.url?.includes("/auth/refresh")) {
-        refreshCount += 1;
+      const ok = (data: unknown) => ({ status: 200, statusText: "OK", headers: {}, config, data: { success: true, data } });
+      if (config.url === "/auth/csrf") return ok({ csrfToken: "csrf-before" });
+      if (config.url === "/auth/refresh") {
+        count++;
+        assert.equal(config.headers.get("X-CSRF-Token"), "csrf-before");
+        assert.equal(config.data, undefined);
         await new Promise((resolve) => setTimeout(resolve, 15));
-        return {
-          status: 200,
-          statusText: "OK",
-          headers: {},
-          config,
-          data: {
-            success: true,
-            message: "Sesi diperbarui.",
-            data: { accessToken: "fresh-token", refreshToken: "fresh-refresh" },
-          },
-        };
+        refreshed = true;
+        return ok({ refreshed: true, csrfToken: "csrf-after" });
       }
-
-      if (config.headers.Authorization === "Bearer expired-token") {
-        throw createAxiosErrorResponse(
-          401,
-          { success: false, error: { code: "ACCESS_TOKEN_EXPIRED", message: "Kedaluwarsa" } },
-          config
-        );
-      }
-
-      assert.equal(config.headers.Authorization, "Bearer fresh-token");
-      return {
-        status: 200,
-        statusText: "OK",
-        headers: {},
-        config,
-        data: { success: true, message: "OK", data: { path: config.url } },
-      };
+      if (!refreshed) throw createAxiosErrorResponse(401, { success: false, error: { code: "ACCESS_TOKEN_EXPIRED", message: "Expired" } }, config);
+      return ok({ path: config.url });
     };
-
-    const [resA, resB] = await Promise.all([api.get("/auth/me"), api.get("/projects")]);
-    assert.equal(refreshCount, 1);
-    assert.equal(resA.status, 200);
-    assert.equal(resB.status, 200);
-    assert.equal(useAuthStore.getState().accessToken, "fresh-token");
-    assert.equal(useAuthStore.getState().refreshToken, "fresh-refresh");
+    const results = await Promise.all([api.get("/auth/me"), api.get("/projects")]);
+    assert.equal(count, 1);
+    assert.deepEqual(results.map((result) => result.status), [200, 200]);
   });
-
-  it("membersihkan sesi bila /auth/refresh gagal (REFRESH_TOKEN_INVALID)", async () => {
-    useAuthStore.getState().setSession({
-      accessToken: "expired-token",
-      refreshToken: "bad-refresh",
-      user: SAMPLE_USER,
-    });
-
+  it("clears user state when refresh is revoked, without an endless retry", async () => {
+    useAuthStore.getState().setSession({ user });
     api.defaults.adapter = async (config) => {
-      if (config.url?.includes("/auth/refresh")) {
-        throw createAxiosErrorResponse(
-          401,
-          {
-            success: false,
-            error: { code: "REFRESH_TOKEN_INVALID", message: "Sesi tidak valid." },
-          },
-          config
-        );
-      }
-      throw createAxiosErrorResponse(
-        401,
-        { success: false, error: { code: "ACCESS_TOKEN_EXPIRED", message: "Kedaluwarsa" } },
-        config
-      );
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config, data: { data: { csrfToken: "csrf" } } };
+      const code = config.url === "/auth/refresh" ? "REFRESH_TOKEN_INVALID" : "ACCESS_TOKEN_EXPIRED";
+      throw createAxiosErrorResponse(401, { success: false, error: { code, message: "Sesi berakhir" } }, config);
     };
-
-    await assert.rejects(
-      () => api.get("/auth/me"),
-      (err: unknown) => err instanceof ApiError && err.code === "REFRESH_TOKEN_INVALID"
-    );
-    assert.equal(useAuthStore.getState().accessToken, null);
+    await assert.rejects(() => api.get("/auth/me"), (error: unknown) => error instanceof ApiError && error.code === "REFRESH_TOKEN_INVALID");
     assert.equal(useAuthStore.getState().user, null);
   });
 });

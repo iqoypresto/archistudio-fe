@@ -17,7 +17,7 @@ export const expenseApi = {
     return res.data as Blob;
   },
   async create(payload: CreateExpensePayload) {
-    const res = await api.post<ApiResponse<ExpenseItem>>(apiSurfacePath("field", "/expenses"), payload);
+    const res = await api.post<ApiResponse<ExpenseItem>>(apiSurfacePath("fields/site-manager", "/expenses"), payload);
     return res.data.data;
   },
 };

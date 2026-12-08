@@ -7,7 +7,7 @@ import type {
   UploadSessionStatus,
   UploadSessionTarget,
 } from "@/core/api/upload.types";
-import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
+import { type ApiSurface } from "@/core/api/api-surface";
 import { ApiError } from "@/core/api/api-error";
 import { api } from "./http-client";
 
@@ -27,16 +27,18 @@ export class UploadApi {
     return response.data.data;
   }
 
-  async getStatus(uploadSessionId: string, surface: ApiSurface = "office", signal?: AbortSignal): Promise<UploadSessionStatus> {
+  async getStatus(uploadSessionId: string, _surface: ApiSurface = "office", signal?: AbortSignal): Promise<UploadSessionStatus> {
+    void _surface;
     const response = await api.get<ApiResponse<UploadSessionStatus>>(
-      `${apiSurfacePath(surface, "/uploads/sessions")}/${uploadSessionId}`,
+      `/uploads/sessions/${uploadSessionId}`,
       { signal },
     );
     return response.data.data;
   }
 
-  async cancelSession(uploadSessionId: string, surface: ApiSurface = "office"): Promise<void> {
-    await api.delete(`${apiSurfacePath(surface, "/uploads/sessions")}/${uploadSessionId}`);
+  async cancelSession(uploadSessionId: string, _surface: ApiSurface = "office"): Promise<void> {
+    void _surface;
+    await api.delete(`/uploads/sessions/${uploadSessionId}`);
   }
 
   async uploadFile(
@@ -49,7 +51,7 @@ export class UploadApi {
     onSessionCreated?: (receipt: UploadSessionReceipt) => void,
     signal?: AbortSignal,
   ): Promise<CompletedStoredFile> {
-    const resolvedSurface = surface ?? this.defaultSurface(payload);
+    const resolvedSurface = surface ?? "office";
     const receipt = await this.createSession({
       ...payload,
       file: {
@@ -123,13 +125,10 @@ export class UploadApi {
     }
   }
 
-  private defaultSurface(payload: UploadSessionTarget): ApiSurface {
-    return "reportSessionId" in payload ? "field" : "office";
-  }
-
-  private sessionsPath(payload: UploadSessionTarget | UploadSessionPayload, surface?: ApiSurface): string {
-    const resolvedSurface = surface ?? ("reportSessionId" in payload ? "field" : "office");
-    return apiSurfacePath(resolvedSurface, "/uploads/sessions");
+  private sessionsPath(_payload: UploadSessionTarget | UploadSessionPayload, _surface?: ApiSurface): string {
+    void _payload;
+    void _surface;
+    return "/uploads/sessions";
   }
 }
 

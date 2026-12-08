@@ -1,37 +1,21 @@
 "use client";
 
 import { useMyReportHistoryQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-supervisor-reports";
-import { useMyAreasStatusQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-locks";
+import { useSupervisorHomeQuery } from "../hooks/use-supervisor-home";
 import { SupervisorPageLayout } from "@/workspaces/fields/supervisor/shell/SupervisorPageLayout";
 import { Badge } from "@/shared/components/ui/badge";
-import { getTodayInJakarta } from "@/shared/lib/formatters";
 import { getRoleLabel } from "@/core/auth/role";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { SupervisorHomeReportList } from "./SupervisorHomeReportList";
 import { SupervisorHomeTaskCard } from "./SupervisorHomeTaskCard";
 import { SupervisorHomeWeeklyAnalysis } from "./SupervisorHomeWeeklyAnalysis";
 
-function getCurrentWeekRange() {
-  const start = new Date(`${getTodayInJakarta()}T00:00:00.000Z`);
-  const mondayOffset = (start.getUTCDay() + 6) % 7;
-  start.setUTCDate(start.getUTCDate() - mondayOffset);
-
-  const end = new Date(start);
-  end.setUTCDate(end.getUTCDate() + 6);
-
-  const toDateString = (date: Date) => date.toISOString().slice(0, 10);
-  const format = (date: Date) => new Intl.DateTimeFormat("id-ID", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-
-  return {
-    start: toDateString(start),
-    end: toDateString(end),
-    label: `${format(start)} – ${format(end)}`,
-  };
+function formatWeekRange(start?: string, end?: string): string {
+  if (!start || !end) return "Memuat periode...";
+  const format = (date: string) => new Intl.DateTimeFormat("id-ID", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(new Date(`${date}T00:00:00Z`));
+  return `${format(start)} – ${format(end)}`;
 }
 
 function getGreeting(date: Date): string {
@@ -84,63 +68,33 @@ function HomeHeaderContent() {
 }
 
 export function SupervisorHomeContent() {
-  const week = getCurrentWeekRange();
-  const areasQuery = useMyAreasStatusQuery();
+  const homeQuery = useSupervisorHomeQuery();
   const reportsQuery = useMyReportHistoryQuery({
     page: 1,
     pageSize: 3,
     sortBy: "submittedAt",
     sortOrder: "desc",
   });
-  const onTimeReportsQuery = useMyReportHistoryQuery({
-    scope: "own",
-    dateFrom: week.start,
-    dateTo: week.end,
-    isLate: false,
-    page: 1,
-    pageSize: 1,
-  });
-  const lateReportsQuery = useMyReportHistoryQuery({
-    scope: "own",
-    dateFrom: week.start,
-    dateTo: week.end,
-    isLate: true,
-    page: 1,
-    pageSize: 1,
-  });
-  const overdueThisWeek = areasQuery.data?.reduce((total, area) => total + area.pendingDates.filter(
-    (date) => date < area.todayDate && date >= week.start && date <= week.end,
-  ).length, 0) ?? null;
-  const analysisLoading = areasQuery.isLoading || onTimeReportsQuery.isLoading || lateReportsQuery.isLoading;
-  const analysisError = areasQuery.isError || onTimeReportsQuery.isError || lateReportsQuery.isError;
-
-  function retryWeeklyAnalysis() {
-    void Promise.all([
-      areasQuery.refetch(),
-      onTimeReportsQuery.refetch(),
-      lateReportsQuery.refetch(),
-    ]);
-  }
 
   return (
     <SupervisorPageLayout headerContent={<HomeHeaderContent />}>
       <div className="space-y-6">
         <SupervisorHomeTaskCard
-          areas={areasQuery.data}
-          loading={areasQuery.isLoading}
-          failed={areasQuery.isError}
-          retry={() => void areasQuery.refetch()}
+          areas={homeQuery.data?.reportTasks}
+          loading={homeQuery.isLoading}
+          failed={homeQuery.isError}
+          retry={() => void homeQuery.refetch()}
         />
         <SupervisorHomeWeeklyAnalysis
           counts={{
-            completed: onTimeReportsQuery.isError ? null : onTimeReportsQuery.data?.meta.totalItems ?? null,
-            late: lateReportsQuery.isError ? null : lateReportsQuery.data?.meta.totalItems ?? null,
-            overdue: areasQuery.isError ? null : overdueThisWeek,
+            completed: homeQuery.isError ? null : homeQuery.data?.weeklySummary.completed ?? null,
+            late: homeQuery.isError ? null : homeQuery.data?.weeklySummary.late ?? null,
+            overdue: homeQuery.isError ? null : homeQuery.data?.weeklySummary.overdue ?? null,
           }}
-          weekLabel={week.label}
-          loading={analysisLoading}
-          error={analysisError}
-          onRetry={retryWeeklyAnalysis}
+          weekLabel={formatWeekRange(homeQuery.data?.weeklySummary.weekStart, homeQuery.data?.weeklySummary.weekEnd)}
+          loading={homeQuery.isLoading}
+          error={homeQuery.isError}
+          onRetry={() => void homeQuery.refetch()}
         />
         <SupervisorHomeReportList
           reports={reportsQuery.data?.data}

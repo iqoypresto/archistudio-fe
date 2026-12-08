@@ -74,6 +74,8 @@ describe("Stored File Cache & Preview Deduplication", () => {
   it("fileApi.getCachedEntry memakai URL variant yang tepat dan dibersihkan saat clearSession", async () => {
     const requestedUrls: string[] = [];
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       requestedUrls.push(config.url ?? "");
       return {
         data: new Blob(["ok"], { type: "image/jpeg" }),

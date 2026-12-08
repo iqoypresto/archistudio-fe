@@ -3,7 +3,7 @@ import { ArrowRight, CalendarDays } from "lucide-react";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { cn } from "@/shared/lib/cn";
-import type { SupervisorReportWorkItem } from "@/workspaces/fields/supervisor/features/reports/types/report-lock.types";
+import type { SupervisorReportWorkItem } from "@/workspaces/fields/supervisor/features/reports/types/report-obligation.types";
 
 function formatReportDate(date: string): string {
   return new Intl.DateTimeFormat("id-ID", {
@@ -53,10 +53,15 @@ export function ReportObligationCard({
             </span>
           </div>
 
-          <Link href={actionHref} className={cn(buttonVariants({ variant: "default" }), "min-h-11 w-full justify-center gap-2 rounded-lg bg-[var(--project-action)] px-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-[var(--project-action-hover)]")}>
+          {item.action === "CREATE_REPORT" && !item.canCreate ? (
+            <div className="space-y-1">
+              <button disabled className="min-h-11 w-full rounded-lg bg-muted p-2 text-muted-foreground">Buat laporan</button>
+              <p className="text-sm text-text-secondary">Selesaikan laporan sebelumnya terlebih dahulu.</p>
+            </div>
+          ) : <Link href={actionHref} className={cn(buttonVariants({ variant: "default" }), "min-h-11 w-full justify-center gap-2 rounded-lg bg-[var(--project-action)] px-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-[var(--project-action-hover)]")}>
             <span>{item.action === "VIEW_REPORT" ? "Lihat laporan" : "Buat laporan"}</span>
             <ArrowRight className="size-4" />
-          </Link>
+          </Link>}
         </div>
       </CardContent>
     </Card>

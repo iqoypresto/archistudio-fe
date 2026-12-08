@@ -12,6 +12,8 @@ export interface SupervisorBootstrapArea {
 }
 
 export interface SupervisorBootstrap {
+  expenseAreas?: SupervisorBootstrap["areas"];
+  expenseProjects?: Array<{ id: string; name: string }>;
   role: "SUPERVISOR";
   generatedAt: string;
   areas: SupervisorBootstrapArea[];

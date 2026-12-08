@@ -77,6 +77,8 @@ describe("TASK-11 Frontend Penugasan Multi-Area & Role Read-Only (US-24, BR-09)"
     const calledUrls: string[] = [];
 
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       const url = config.url ?? "";
       const method = (config.method ?? "get").toLowerCase();
       calledUrls.push(`${method.toUpperCase()} ${url}`);

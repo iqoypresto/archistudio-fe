@@ -10,19 +10,27 @@ export interface DashboardSummaryParams {
   projectId?: string;
   date?: string;
   statusFilter?: DashboardStatusFilter;
+  search?: string;
 }
 
 export interface SupervisorLatenessParams {
+  tier?: "ALL" | "GOOD" | "FAIR" | "LOW";
   projectId?: string;
   dateFrom?: string;
   dateTo?: string;
 }
 
 export const dashboardApi = {
+  async getSupervisorLatenessView(params: SupervisorLatenessParams = {}) {
+    return (await api.get<ApiResponse<SupervisorLatenessItem[]> & {
+      summary: { totalSubmitted: number; avgRate: number; needsAttentionCount: number }
+    }>("/office/dashboard/supervisor-lateness", { params })).data;
+  },
   /** Mengambil ringkasan metrik KPI dan status area harian (US-12). */
   async getDashboardSummary(params: DashboardSummaryParams): Promise<DashboardSummaryResponse> {
     const res = await api.get<ApiResponse<DashboardSummaryResponse>>("/office/dashboard/summary", {
       params: {
+        search: params.search,
         ...(params.projectId ? { projectId: params.projectId } : {}),
         ...(params.date ? { date: params.date } : {}),
         ...(params.statusFilter && params.statusFilter !== "ALL"

@@ -38,7 +38,7 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     if (item.storedFileId) return item;
     if (!item.file) return null;
     try {
-      if (item.uploadSessionId) await uploadApi.cancelSession(item.uploadSessionId, "field");
+      if (item.uploadSessionId) await uploadApi.cancelSession(item.uploadSessionId, "fields/supervisor");
       patch(item.id, { status: "signing", progress: 0, errorMessage: null });
       patch(item.id, { status: "uploading", progress: 0 });
       const completed = await uploadApi.uploadFile(
@@ -104,7 +104,7 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     const check = validateSelectedPhotoFiles(0, [file]);
     if (!check.ok) { toast.error(check.message); return; }
 
-    if (current.uploadSessionId) void uploadApi.cancelSession(current.uploadSessionId, "field").catch(() => undefined);
+    if (current.uploadSessionId) void uploadApi.cancelSession(current.uploadSessionId, "fields/supervisor").catch(() => undefined);
     if (current.previewUrl.startsWith("blob:")) URL.revokeObjectURL(current.previewUrl);
     const previewUrl = URL.createObjectURL(file);
     const pending: PhotoQueueItem = {
@@ -169,7 +169,7 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     const removed = currentItems.current.find((item) => item.id === id);
     if (removed?.uploadSessionId) {
       try {
-        await uploadApi.cancelSession(removed.uploadSessionId, "field");
+        await uploadApi.cancelSession(removed.uploadSessionId, "fields/supervisor");
       } catch {
         toast.error("File belum dapat dilepas dari sesi laporan. Coba hapus lagi.");
         return;

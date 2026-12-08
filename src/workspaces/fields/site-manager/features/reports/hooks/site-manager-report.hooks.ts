@@ -14,14 +14,14 @@ export function useSiteManagerReportObligationsQuery() {
   });
 }
 
-export function useSiteManagerReportHistoryQuery(page = 1, pageSize = 20, surface: ApiSurface = "field") {
+export function useSiteManagerReportHistoryQuery(page = 1, pageSize = 20, surface: ApiSurface = "fields/site-manager") {
   return useQuery({
     queryKey: QUERY_KEYS.siteManagerReports.history(surface, page, pageSize),
     queryFn: ({ signal }) => siteManagerReportApi.list(page, pageSize, signal, surface),
   });
 }
 
-export function useSiteManagerReportDetailQuery(reportId: string, surface: ApiSurface = "field") {
+export function useSiteManagerReportDetailQuery(reportId: string, surface: ApiSurface = "fields/site-manager") {
   return useQuery({
     queryKey: QUERY_KEYS.siteManagerReports.detail(surface, reportId),
     queryFn: ({ signal }) => siteManagerReportApi.getById(reportId, signal, surface),

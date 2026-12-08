@@ -23,11 +23,11 @@ describe("Sidebar Project Dropdown Interactivity", () => {
     assert.equal(isProjectRoutePath("/office/dashboard"), false);
     assert.equal(isProjectRoutePath("/office/projects"), true);
     assert.equal(isProjectRoutePath("/office/projects/proj-1"), true);
-    assert.equal(isProjectRoutePath("/field/projects/proj-1/drawings"), false);
+    assert.equal(isProjectRoutePath("/fields/supervisor/projects/proj-1/drawings"), false);
     assert.equal(isProjectRoutePath("/projects"), false);
     assert.equal(computeOpen("/office/dashboard"), false);
     assert.equal(computeOpen("/office/projects"), true);
-    assert.equal(computeOpen("/field/projects/proj-1/drawings"), false);
+    assert.equal(computeOpen("/fields/supervisor/projects/proj-1/drawings"), false);
   });
 
   it("keeps the project section open across route remounts and project switches", () => {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { ProjectFilePreviewDialog } from "@/shared/components/files/ProjectFilePreviewDialog";
@@ -33,14 +33,8 @@ function shiftDays(dateValue: string, days: number): string {
 export function SupervisorFinancePage() {
   const supervisorTheme = true;
   const bootstrap = useSupervisorBootstrapQuery();
-  const areas = useMemo(
-    () => bootstrap.data?.areas.filter((item) => item.area.project.status === "BERJALAN") ?? [],
-    [bootstrap.data?.areas],
-  );
-  const projects = useMemo<Array<{ id: string; name: string }>>(
-    () => [...new Map(areas.map((item) => [item.area.project.id, item.area.project])).values()],
-    [areas],
-  );
+  const areas = bootstrap.data?.expenseAreas ?? [];
+  const projects = bootstrap.data?.expenseProjects ?? [];
 
   const [projectId, setProjectId] = useState("");
   const selectedProjectId = projectId || projects[0]?.id || "";
@@ -56,8 +50,8 @@ export function SupervisorFinancePage() {
   const [proof, setProof] = useState<File | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
 
-  const list = useExpenseListQuery(selectedProjectId, "field", page);
-  const summary = useExpenseSummaryQuery(selectedProjectId, weekStart, "field");
+  const list = useExpenseListQuery(selectedProjectId, "fields/supervisor", page);
+  const summary = useExpenseSummaryQuery(selectedProjectId, weekStart, "fields/supervisor");
   const createExpense = useCreateExpenseMutation();
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -71,7 +65,7 @@ export function SupervisorFinancePage() {
       setProgress(0);
       const uploaded = await uploadApi.uploadFile(
         { purpose: "expense-proof", projectId: selectedProjectId, areaId, expenseId, expenseDate },
-        proof, proof.type as "image/jpeg" | "image/png", setProgress, proof.name, "field",
+        proof, proof.type as "image/jpeg" | "image/png", setProgress, proof.name, "fields/supervisor",
       );
       const proofStoredFileId = uploaded.storedFileId;
       const payload = { expenseId, projectId: selectedProjectId, areaId, category, expenseDate, amount: Number(amount), description: description.trim(), proofStoredFileId };

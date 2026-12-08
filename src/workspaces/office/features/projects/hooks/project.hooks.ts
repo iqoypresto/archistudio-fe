@@ -35,7 +35,7 @@ export function useArchivedProjectsQuery(
 ) {
   return useQuery({
     queryKey: QUERY_KEYS.projects.archivedList("office", params ?? {}),
-    queryFn: ({ signal }) => projectApi.getArchivedProjects(params, signal),
+    queryFn: ({ signal }) => projectApi.getArchiveView(params, signal),
     enabled: options?.enabled ?? true,
   });
 }

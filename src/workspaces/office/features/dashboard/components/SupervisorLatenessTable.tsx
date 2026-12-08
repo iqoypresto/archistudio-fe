@@ -13,15 +13,16 @@ import type { SupervisorLatenessItem } from "@/workspaces/office/features/dashbo
 
 interface SupervisorLatenessTableProps {
   items: SupervisorLatenessItem[];
+  summary?: { totalSubmitted: number; avgRate: number; needsAttentionCount: number };
 }
 
-function resolveTier(percentage: number): { tone: StatusTone; label: string } {
-  if (percentage >= 80) return { tone: "success", label: "Disiplin" };
-  if (percentage >= 60) return { tone: "warning", label: "Cukup" };
+function resolveTier(tier: SupervisorLatenessItem["disciplineTier"]): { tone: StatusTone; label: string } {
+  if (tier === "GOOD") return { tone: "success", label: "Disiplin" };
+  if (tier === "FAIR") return { tone: "warning", label: "Cukup" };
   return { tone: "danger", label: "Perlu Perhatian" };
 }
 
-export function SupervisorLatenessTable({ items }: SupervisorLatenessTableProps) {
+export function SupervisorLatenessTable({ items, summary }: SupervisorLatenessTableProps) {
   if (items.length === 0) {
     return (
       <div className="border-t border-border px-4 py-10 text-center text-sm text-text-secondary">
@@ -30,12 +31,8 @@ export function SupervisorLatenessTable({ items }: SupervisorLatenessTableProps)
     );
   }
 
-  const sorted = [...items].sort((a, b) => a.onTimePercentage - b.onTimePercentage);
-  const totalSubmitted = items.reduce((acc, item) => acc + item.totalReports, 0);
-  const avgRate = Math.round(
-    items.reduce((acc, item) => acc + item.onTimePercentage, 0) / items.length,
-  );
-  const needsAttentionCount = items.filter((item) => item.onTimePercentage < 60).length;
+  const sorted = items;
+  const { totalSubmitted = 0, avgRate = 0, needsAttentionCount = 0 } = summary ?? {};
 
   return (
     <div className="border-t border-border tabular-nums">
@@ -62,7 +59,7 @@ export function SupervisorLatenessTable({ items }: SupervisorLatenessTableProps)
 
       <div className="divide-y divide-border/70 md:hidden">
         {sorted.map((spv) => {
-          const { tone, label } = resolveTier(spv.onTimePercentage);
+          const { tone, label } = resolveTier(spv.disciplineTier);
           return (
             <div key={spv.supervisorId} className="space-y-2.5 p-4">
               <div className="flex items-start justify-between gap-2">
@@ -129,7 +126,7 @@ export function SupervisorLatenessTable({ items }: SupervisorLatenessTableProps)
         </TableHeader>
         <TableBody>
           {sorted.map((spv) => {
-            const { tone, label } = resolveTier(spv.onTimePercentage);
+            const { tone, label } = resolveTier(spv.disciplineTier);
             return (
               <TableRow
                 key={spv.supervisorId}

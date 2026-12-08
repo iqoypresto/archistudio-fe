@@ -28,23 +28,6 @@ const STATUS_LABEL: Record<AreaDailyStatusType, string> = {
   DI_LUAR_JADWAL: "Di Luar Jadwal",
 };
 
-const STATUS_PRIORITY: Record<AreaDailyStatusType, number> = {
-  BELUM_LAPOR: 1,
-  TERLAMBAT: 2,
-  BELUM_DITUGASKAN: 3,
-  TERKIRIM: 4,
-  LIBUR_RUTIN: 5,
-  DI_LUAR_JADWAL: 6,
-};
-
-function sortAreas(items: DashboardAreaStatusItem[]): DashboardAreaStatusItem[] {
-  return [...items].sort((a, b) => {
-    const statusDiff = STATUS_PRIORITY[a.status] - STATUS_PRIORITY[b.status];
-    if (statusDiff !== 0) return statusDiff;
-    return a.areaName.localeCompare(b.areaName);
-  });
-}
-
 export function DashboardAreaTable({ areas }: DashboardAreaTableProps) {
   if (areas.length === 0) {
     return (
@@ -54,7 +37,7 @@ export function DashboardAreaTable({ areas }: DashboardAreaTableProps) {
     );
   }
 
-  const sortedAreas = sortAreas(areas);
+  const sortedAreas = areas;
 
   return (
     <div className="border-t border-border">

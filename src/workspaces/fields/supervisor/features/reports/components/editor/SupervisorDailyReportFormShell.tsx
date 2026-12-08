@@ -3,7 +3,7 @@
 import { useSearchParams } from "next/navigation";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { ErrorState } from "@/shared/components/ui/ErrorState";
-import { useMyAreasStatusQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-locks";
+import { useMyAreasStatusQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-obligations";
 import { SupervisorDailyReportEditor } from "./SupervisorDailyReportEditor";
 
 export function SupervisorDailyReportFormShell() {
@@ -39,6 +39,12 @@ export function SupervisorDailyReportFormShell() {
               description="Anda tidak memiliki penugasan aktif untuk area tersebut."
             />
           );
+        }
+        if (areaTask.nextAllowedReportDate !== reportDate) {
+          return <ErrorState title="Kerjakan laporan tertua terlebih dahulu"
+            description={areaTask.nextAllowedReportDate
+              ? `Tanggal yang dapat dikerjakan: ${areaTask.nextAllowedReportDate}.`
+              : "Tidak ada laporan yang perlu dibuat."} />;
         }
         return (
           <SupervisorDailyReportEditor

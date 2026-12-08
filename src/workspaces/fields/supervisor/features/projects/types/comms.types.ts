@@ -51,6 +51,7 @@ export interface UpdateCommsPayload {
 }
 
 export interface CommsFilterParams {
+  attachmentsOnly?: boolean;
   dateFrom?: string;
   dateTo?: string;
   direction?: CommsDirection;

@@ -12,25 +12,15 @@ interface DashboardKpiCardsProps {
 
 export function DashboardKpiCards({
   metrics,
-  areas,
   systemOverview,
 }: DashboardKpiCardsProps) {
-  const onTimeCount = areas.filter((a) => a.status === "TERKIRIM").length;
-  const lateCount = areas.filter((a) => a.status === "TERLAMBAT").length;
-  const unreportedCount = areas.filter((a) => a.status === "BELUM_LAPOR").length;
-  const holidayCount = areas.filter((a) => a.status === "LIBUR_RUTIN").length;
-  const nonRequiredCount = areas.filter(
-    (a) =>
-      a.status === "LIBUR_RUTIN" ||
-      a.status === "BELUM_DITUGASKAN" ||
-      a.status === "DI_LUAR_JADWAL",
-  ).length;
-  const unassignedCount = areas.filter((a) => a.status === "BELUM_DITUGASKAN").length;
-  const requiredToday = Math.max(metrics.activeAreas - nonRequiredCount, 0);
-  const progressPct =
-    requiredToday > 0
-      ? Math.min(Math.round((metrics.reportsSubmittedToday / requiredToday) * 100), 100)
-      : 0;
+  const onTimeCount = metrics.onTimeCount ?? 0;
+  const lateCount = metrics.lateReports;
+  const unreportedCount = metrics.unreportedCount ?? 0;
+  const holidayCount = metrics.holidayCount ?? 0;
+  const unassignedCount = metrics.unassignedCount ?? 0;
+  const requiredToday = metrics.requiredToday ?? 0;
+  const progressPct = metrics.progressPct ?? 0;
   const hasLate = metrics.lateReports > 0;
   const archivedTotal = systemOverview
     ? systemOverview.projects.completed + systemOverview.projects.archivedManual

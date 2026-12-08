@@ -48,7 +48,7 @@ export function SiteManagerReportForm({ type, areaId: initialAreaId, weekStart }
           item.file.type as SupportedImageMime,
           (percent) => setProgress(Math.min(99, Math.round((index * 100 + percent) / photos.length))),
           item.file.name,
-          "field",
+          "fields/site-manager",
         );
         photoRefs.push({ storedFileId: uploaded.storedFileId, caption: item.caption.trim(), position: index });
       }

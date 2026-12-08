@@ -1,5 +1,7 @@
 # ArchiStudio Frontend Web App (Next.js 16 App Router)
 
+Lihat [implementasi revisi arsitektur](docs/IMPLEMENTASI-REVISI-ARSITEKTUR.md). Auth memakai cookie HttpOnly, CSRF dan pemulihan profil melalui `/auth/me`; token tidak disimpan di localStorage. Gunakan `NEXT_PUBLIC_API_URL=/api/v1` dan `API_PROXY_TARGET` server-side untuk proxy origin yang sama.
+
 > Antarmuka web terintegrasi untuk sistem manajemen proyek konstruksi ArchiStudio Internal Office, dirancang dengan arsitektur **Dual AppShell** yang memisahkan pengalaman desktop kantor (*Office*) dengan antarmuka lapangan ramah perangkat genggam (*Field*).
 
 ---

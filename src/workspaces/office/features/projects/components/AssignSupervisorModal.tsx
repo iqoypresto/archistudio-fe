@@ -24,7 +24,6 @@ import {
 } from "@/shared/components/ui/select";
 import { useUsersQuery } from "@/workspaces/office/features/members/hooks/user.hooks";
 import { formatIdDate } from "@/shared/lib/formatters";
-import { isFieldRole } from "@/core/auth/role";
 import { filterAssignableSupervisors } from "@/workspaces/office/features/projects/schemas/area-access";
 import {
   assignSupervisorFormSchema,
@@ -48,13 +47,13 @@ export function AssignSupervisorModal({
   isSubmitting,
 }: AssignSupervisorModalProps) {
   const { data: usersData, isLoading, isError, refetch } = useUsersQuery(
-    { isActive: true, pageSize: 100 },
+    { isActive: true, role: "SUPERVISOR", pageSize: 100 },
     { enabled: isOpen },
   );
 
   const activeAssignment = targetArea?.activeAssignment;
   const assignableSupervisors = filterAssignableSupervisors(
-    (usersData?.data ?? []).filter((u) => isFieldRole(u.role)),
+    (usersData?.data ?? []),
     activeAssignment?.supervisorId,
   );
 

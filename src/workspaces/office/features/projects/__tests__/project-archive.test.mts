@@ -110,6 +110,8 @@ describe("TASK-17 Frontend Archive Project — Validation, Grouping, RBAC & API 
     const calls: string[] = [];
 
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       const method = (config.method ?? "get").toUpperCase();
       const url = config.url ?? "";
       calls.push(`${method} ${url}`);

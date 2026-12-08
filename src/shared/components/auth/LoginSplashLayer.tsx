@@ -3,22 +3,11 @@
 import { useLayoutEffect, useSyncExternalStore, type ReactNode } from "react";
 import { MotionConfig } from "motion/react";
 import { LoginSplashOverlay } from "./LoginSplashOverlay";
-import { ARCHISTUDIO_AUTH_STORAGE_KEY, useAuthStore } from "@/core/auth/auth.store";
+import { useAuthStore } from "@/core/auth/auth.store";
 
 const SESSION_KEY = "archistudio:login-splash-seen";
 const MOBILE_QUERY = "(max-width: 767px)";
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-function hasStoredSession(): boolean {
-  const storedAuth = window.localStorage.getItem(ARCHISTUDIO_AUTH_STORAGE_KEY);
-  if (!storedAuth) return false;
-  try {
-    const parsed: unknown = JSON.parse(storedAuth);
-    return isStoredSession(parsed);
-  } catch {
-    return false;
-  }
-}
 
 function shouldShowSplash(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
@@ -27,7 +16,7 @@ function shouldShowSplash(): boolean {
   if (!window.matchMedia(MOBILE_QUERY).matches) return false;
 
   try {
-    if (hasStoredSession()) return false;
+    if (useAuthStore.getState().user) return false;
     const storage = window.sessionStorage;
     if (storage.getItem(SESSION_KEY)) return false;
     storage.setItem(SESSION_KEY, "1");
@@ -35,12 +24,6 @@ function shouldShowSplash(): boolean {
   } catch {
     return false;
   }
-}
-
-function isStoredSession(value: unknown): boolean {
-  if (typeof value !== "object" || value === null) return false;
-  const payload = value as Record<string, unknown>;
-  return typeof payload.accessToken === "string" && typeof payload.refreshToken === "string";
 }
 
 function subscribeToSplashState(onChange: () => void): () => void {
@@ -71,7 +54,7 @@ function getServerSplashSnapshot(): number {
 
 export function LoginSplashLayer({ children }: { children: ReactNode }) {
   const isAuthHydrated = useAuthStore((state) => state.isHydrated);
-  const accessToken = useAuthStore((state) => state.accessToken);
+  const user = useAuthStore((state) => state.user);
   const snapshot = useSyncExternalStore(
     subscribeToSplashState,
     getSplashSnapshot,
@@ -84,7 +67,7 @@ export function LoginSplashLayer({ children }: { children: ReactNode }) {
     if (!isAuthHydrated) return;
     const shouldShow = shouldShowSplash();
     setSplashDocumentState(shouldShow, shouldShow);
-  }, [accessToken, isAuthHydrated]);
+  }, [user, isAuthHydrated]);
 
   return (
     <MotionConfig reducedMotion="user">

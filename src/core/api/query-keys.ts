@@ -72,7 +72,7 @@ export const QUERY_KEYS = {
     detail: (surface: QuerySurface, projectId: string) =>
       ["projects", surface, "detail", projectId] as const,
   },
-  reportLocks: {
+  reportObligations: {
     myAreasStatus: ["reports", "my-areas-status"] as const,
     myWorkItems: ["reports", "my-work-items"] as const,
     workItems: (query: unknown) => ["reports", "my-work-items", query] as const,

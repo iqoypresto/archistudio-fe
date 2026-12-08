@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { ErrorState } from "@/shared/components/ui/ErrorState";
@@ -22,12 +22,11 @@ export function SupervisorCommsList({ projectId }: { projectId: string }) {
   const [direction, setDirection] = useState<CommsDirection>("INBOUND");
   const [search, setSearch] = useState("");
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
-  const projectQuery = useProjectDetailQuery(projectId, "field");
-  const commsQuery = useProjectCommsQuery(projectId, undefined, { enabled: canView }, "field");
-  const files = useMemo(() => (commsQuery.data ?? []).filter((entry) => entry.attachmentContentPath)
-    .map(mapAttachment).sort((a, b) => compareDates(b.uploadedAt, a.uploadedAt)), [commsQuery.data]);
-  const inbound = files.filter((file) => file.direction === "INBOUND");
-  const outbound = files.filter((file) => file.direction === "OUTBOUND");
+  const projectQuery = useProjectDetailQuery(projectId, "fields/supervisor");
+  const commsQuery = useProjectCommsQuery(projectId, { direction, search, attachmentsOnly: true }, { enabled: canView }, "fields/supervisor");
+  const files = (commsQuery.data ?? []).map(mapAttachment);
+  const inbound = files;
+  const outbound = files;
   const countLabel = commsQuery.isLoading ? "Memuat dokumen…" : `${files.length} file komunikasi`;
 
   if (!canView) return <ErrorState title="Comms tidak tersedia" description="Akun ini tidak memiliki akses ke komunikasi project." />;
@@ -73,8 +72,7 @@ function DirectionPanel({ direction, files, isLoading, isError, error, search, o
   search: string; onSearch: (value: string) => void; onRetry: () => void; onOpen: (file: ProjectFilePreviewItem) => void;
 }) {
   const incoming = direction === "INBOUND";
-  const query = search.trim().toLocaleLowerCase("id-ID");
-  const filtered = query ? files.filter((file) => file.fileName.toLocaleLowerCase("id-ID").includes(query)) : files;
+  const filtered = files;
   const documents = `${filtered.length} dokumen ${incoming ? "masuk" : "keluar"}`;
 
   return (
@@ -87,8 +85,8 @@ function DirectionPanel({ direction, files, isLoading, isError, error, search, o
       <h2 className="text-xl font-bold">{documents}</h2>
       <AsyncStateView isLoading={isLoading} isError={isError} error={error} data={filtered}
         isEmpty={(items) => items.length === 0} onRetry={onRetry}
-        emptyTitle={query ? "Dokumen tidak ditemukan" : `Belum ada dokumen Comms ${incoming ? "In" : "Out"}`}
-        emptyDescription={query ? "Coba kata kunci nama dokumen yang lain." : "Dokumen yang diunggah akan muncul di sini."}>
+        emptyTitle={search.trim() ? "Dokumen tidak ditemukan" : `Belum ada dokumen Comms ${incoming ? "In" : "Out"}`}
+        emptyDescription={search.trim() ? "Coba kata kunci nama dokumen yang lain." : "Dokumen yang diunggah akan muncul di sini."}>
         {(items) => <div className="space-y-3">{items.map((file) => <ProjectFileCard key={file.id} file={file} onOpen={onOpen} />)}</div>}
       </AsyncStateView>
     </div>
@@ -101,8 +99,4 @@ function mapAttachment(entry: CommsEntryItem): CommsFile {
   return { id: entry.id, fileName: entry.attachmentName ?? entry.subject, mimeType: entry.attachmentMime ?? "application/octet-stream",
     sizeBytes: entry.attachmentBytes ?? 0, uploadedAt: entry.attachmentUploadedAt ?? entry.createdAt, contentPath: entry.attachmentContentPath ?? "",
     secondaryLabel: entry.createdBy?.name ? `Pengunggah: ${entry.createdBy.name}` : undefined, direction: entry.direction };
-}
-
-function compareDates(left: string | null, right: string | null): number {
-  return new Date(right ?? 0).getTime() - new Date(left ?? 0).getTime();
 }

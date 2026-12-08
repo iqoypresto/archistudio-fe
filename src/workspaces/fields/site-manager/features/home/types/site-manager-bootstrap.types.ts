@@ -12,6 +12,8 @@ export interface SiteManagerBootstrapArea {
 }
 
 export interface SiteManagerBootstrap {
+  expenseAreas?: SiteManagerBootstrap["areas"];
+  expenseProjects?: Array<{ id: string; name: string }>;
   role: "SITE_MANAGER";
   generatedAt: string;
   areas: SiteManagerBootstrapArea[];

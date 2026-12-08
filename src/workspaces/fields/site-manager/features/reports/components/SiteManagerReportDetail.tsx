@@ -16,7 +16,7 @@ function formatSubmittedAt(iso: string): string {
 
 export function SiteManagerReportDetail({
   reportId,
-  surface = "field",
+  surface = "fields/site-manager",
 }: {
   reportId: string;
   surface?: ApiSurface;

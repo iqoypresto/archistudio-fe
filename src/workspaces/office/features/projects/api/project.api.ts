@@ -2,7 +2,7 @@ import { api } from "@/core/api/http-client";
 import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
 import type { ApiResponse } from "@/core/types/api.types";
 import type {
-  ArchivedProjectItem,
+  ArchivedProjectItem, ArchiveProjectView,
   ArchiveFilterParams,
   CreateProjectPayload,
   PaginatedProjectsResponse,
@@ -14,6 +14,9 @@ import type {
 } from "@/workspaces/office/features/projects/types/project.types";
 
 export const projectApi = {
+  async getArchiveView(params?: ArchiveFilterParams, signal?: AbortSignal): Promise<ArchiveProjectView> {
+    return (await api.get<{ archiveView: ArchiveProjectView }>("/office/projects/archive", { params, signal })).data.archiveView;
+  },
   /** Mengambil daftar project aktif berpaginasi (US-04). */
   async getProjects(
     params?: ProjectFilterParams,

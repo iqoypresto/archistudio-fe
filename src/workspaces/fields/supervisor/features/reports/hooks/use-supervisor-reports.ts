@@ -11,9 +11,10 @@ import type {
 
 export async function refreshSupervisorReportQueries(queryClient: QueryClient): Promise<void> {
   await Promise.all([
+    queryClient.invalidateQueries({ queryKey: ["supervisor-home"] }),
     queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reports.fieldHistory }),
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reportLocks.myAreasStatus, refetchType: "none" }),
-    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reportLocks.myWorkItems, refetchType: "all" }),
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reportObligations.myAreasStatus, refetchType: "none" }),
+    queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reportObligations.myWorkItems, refetchType: "all" }),
   ]);
 }
 
@@ -42,7 +43,7 @@ export function useMyReportHistoryQuery(query: ListReportsQuery, enabled = true)
   return useQuery({
     queryKey: QUERY_KEYS.reports.fieldHistoryList(query),
     enabled,
-    queryFn: ({ signal }) => reportApi.listReports(query, "field", signal),
+    queryFn: ({ signal }) => reportApi.listReports(query, "fields/supervisor", signal),
   });
 }
 

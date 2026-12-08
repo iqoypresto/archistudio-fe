@@ -39,6 +39,12 @@ export interface DashboardKpiMetrics {
   activeAreas: number;
   reportsSubmittedToday: number;
   lateReports: number;
+  onTimeCount?: number;
+  unreportedCount?: number;
+  holidayCount?: number;
+  unassignedCount?: number;
+  requiredToday?: number;
+  progressPct?: number;
 }
 
 export interface DashboardProjectOverview {
@@ -91,6 +97,7 @@ export interface DashboardSummaryResponse {
 }
 
 export interface SupervisorLatenessItem {
+  disciplineTier?: "GOOD" | "FAIR" | "LOW";
   supervisorId: string;
   supervisorName: string;
   supervisorUsername: string;

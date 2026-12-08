@@ -48,13 +48,11 @@ export function MemberContent() {
   const [userToEdit, setUserToEdit] = useState<UserListItem | null>(null);
   const [userToResetPassword, setUserToResetPassword] = useState<UserListItem | null>(null);
   const [userToToggleStatus, setUserToToggleStatus] = useState<UserListItem | null>(null);
-
   const usersQuery = useUsersQuery(filters, { keepPreviousData: true });
   const summary = usersQuery.data?.summary;
-  const activeCount = summary?.active ?? usersQuery.data?.data.filter((u) => u.isActive).length ?? 0;
+  const activeCount = summary?.active ?? 0;
   const inactiveCount =
-    summary?.inactive ?? usersQuery.data?.data.filter((u) => !u.isActive).length ?? 0;
-
+    summary?.inactive ?? 0;
   const createMutation = useCreateUserMutation(() => setIsFormModalOpen(false));
   const updateMutation = useUpdateUserMutation(() => {
     setIsFormModalOpen(false);
@@ -62,11 +60,9 @@ export function MemberContent() {
   });
   const resetPasswordMutation = useResetPasswordMutation(() => setUserToResetPassword(null));
   const toggleStatusMutation = useToggleUserStatusMutation(() => setUserToToggleStatus(null));
-
   const handleFilterChange = (updates: Partial<UserFilterParams>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
   };
-
   const handleResetFilters = () => {
     setFilters({ page: 1, pageSize: 10, sortBy: "name", sortOrder: "asc" });
   };

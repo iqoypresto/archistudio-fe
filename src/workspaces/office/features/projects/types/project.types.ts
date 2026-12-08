@@ -91,6 +91,13 @@ export interface ProjectFilterParams {
 }
 
 export interface ArchiveFilterParams {
+  archiveType?: "ALL" | "COMPLETED" | "MANUAL";
   year?: number;
   search?: string;
+}
+
+export interface ArchiveProjectView {
+  groups: Array<{ year: number; projects: ArchivedProjectItem[] }>;
+  years: Array<{ year: number; count: number }>;
+  total: number; completed: number; manual: number;
 }

@@ -11,6 +11,8 @@ describe("TASK-18 Frontend PDF periodik", () => {
     let requestUrl = "";
     let requestParams: unknown;
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       requestUrl = config.url ?? "";
       requestParams = config.params;
       return { config, status: 400, statusText: "Bad Request", headers: {},
@@ -30,6 +32,8 @@ describe("TASK-18 Frontend PDF periodik", () => {
     let requestUrl = "";
     let requestParams: unknown;
     api.defaults.adapter = async (config) => {
+      if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
+        data: { success: true, data: { csrfToken: "test-csrf" } } };
       requestUrl = config.url ?? "";
       requestParams = config.params;
       return { config, status: 400, statusText: "Bad Request", headers: {},

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { Search } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Input } from "@/shared/components/ui/input";
@@ -15,14 +15,10 @@ import type { DrawingItem } from "@/workspaces/fields/supervisor/features/projec
 export function SupervisorDrawingList({ projectId }: { projectId: string }) {
   const [search, setSearch] = useState("");
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
-  const projectQuery = useProjectDetailQuery(projectId, "field");
-  const drawingsQuery = useProjectDrawingsQuery(projectId, undefined, undefined, "field");
-  const files = useMemo(() => (drawingsQuery.data ?? []).filter((item) => !item.archivedAt)
-    .map(mapDrawing).sort((a, b) => compareDates(b.uploadedAt, a.uploadedAt)), [drawingsQuery.data]);
-  const filteredFiles = useMemo(() => {
-    const query = search.trim().toLocaleLowerCase("id-ID");
-    return query ? files.filter((file) => file.fileName.toLocaleLowerCase("id-ID").includes(query)) : files;
-  }, [files, search]);
+  const projectQuery = useProjectDetailQuery(projectId, "fields/supervisor");
+  const drawingsQuery = useProjectDrawingsQuery(projectId, { search, archiveStatus: "ACTIVE" }, undefined, "fields/supervisor");
+  const files = (drawingsQuery.data ?? []).map(mapDrawing);
+  const filteredFiles = files;
 
   return (
     <div className="space-y-5 text-[var(--project-text-heading)]">
@@ -52,8 +48,4 @@ export function SupervisorDrawingList({ projectId }: { projectId: string }) {
 function mapDrawing(item: DrawingItem): ProjectFilePreviewItem {
   return { id: item.id, fileName: item.fileName, mimeType: item.mimeType, sizeBytes: item.sizeBytes,
     uploadedAt: item.uploadedAt, contentPath: item.contentPath };
-}
-
-function compareDates(left: string | null, right: string | null): number {
-  return new Date(right ?? 0).getTime() - new Date(left ?? 0).getTime();
 }

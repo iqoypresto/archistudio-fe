@@ -10,6 +10,10 @@ import { api } from "@/core/api/http-client";
 import { uploadApi } from "@/core/api/upload.api";
 
 export const projectDocumentApi = {
+  async getDocumentView(projectId: string, params?: ProjectDocumentFilterParams) {
+    return (await api.get<ApiResponse<ProjectDocumentItem[]> & { countsByType: Record<ProjectDocumentType, number> }>(
+      `/office/projects/${projectId}/documents`, { params })).data;
+  },
   async getDocuments(projectId: string, params?: ProjectDocumentFilterParams): Promise<ProjectDocumentItem[]> {
     const response = await api.get<ApiResponse<ProjectDocumentItem[]>>(`/office/projects/${projectId}/documents`, { params });
     return response.data.data;
