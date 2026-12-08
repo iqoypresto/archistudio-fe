@@ -18,4 +18,6 @@ Status: disinkronkan dengan BE `develop` `a4a8328` dan FE `develop` `57677bd` pa
 
 `history/` menyimpan peta sebelum refactor. Dokumen visual seperti `supervisor-mobile-redesign-plan.md`, `supervisor-direct-submit.md`, `login-splash-motion.md` dan wireframe adalah referensi desain pada tanggal dibuat; cek route dan aturan saat ini pada `06` dan source sebelum dipakai untuk implementasi baru. Catatan implementasi adalah laporan historis.
 
+Koreksi setelah peninjauan pengguna: revisi laporan SPV yang muncul pada PRD lama **dibatalkan oleh tim**, bukan fitur tertinggal. Ekspor expense saat ini CSV. Dokumen aktif memuat aktor, aturan dan acceptance criteria, matriks role, model/constraint, route, layar serta rencana uji E2E yang lebih rinci daripada ringkasan audit awal. `TREE-SRC-FE.md` dibuat ulang dari seluruh file source yang dilacak Git.
+
 Jika ada perbedaan: keputusan produk terbaru pengguna → kode untuk fakta implementasi → dokumen aktif ini. Kebutuhan yang belum ada pada kode ditandai gap, tidak diasumsikan selesai. Perubahan lintas sistem harus memperbarui salinan di kedua repo pada pekerjaan yang sama. Jangan commit `.env`/credential.
