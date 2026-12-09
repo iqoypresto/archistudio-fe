@@ -38,7 +38,7 @@ Access/refresh token berada dalam cookie HttpOnly. CSRF disimpan di memori. Prof
 
 ## Pengujian
 
-Verifikasi terakhir: **20 suite, 78 tes** (9 Desember 2026). Pengujian mencakup auth, routing, API client, upload, cache privat, form, izin UI, dokumen dan PDF.
+Verifikasi terakhir: **25 suite, 98 tes** (9 Desember 2026). Pengujian mencakup auth, routing, API client, upload, cache privat, form, izin UI, dokumen dan PDF.
 
 `upload-client.test.mts` memeriksa callback/progres/signal, pembatalan sesi ketika upload gagal, serta penerusan signal pada status request. Pengujian laporan dan arsip memeriksa kontrak BE, tanpa helper cutoff atau pengelompokan bisnis di FE.
 
@@ -52,4 +52,8 @@ Form SPV menerima maksimal **15 foto** JPG/JPEG/PNG/HEIC/HEIF; HEIC memakai plac
 
 PDF masih dibuat BE; preview browser tidak dijadikan sumber PDF. Timeout FE 75 detik, cache hasil privat ditangani BE. Dashboard hanya Owner memicu POST maintenance terpisah setelah data tampil; kegagalan maintenance tidak menghambat halaman. Tidak dibuat role Developer atau cron baru.
 
-Tarik pasangan BE/FE `fix/upload-report-hardening`. Untuk checkout baru, `npm ci` dari lockfile; konfigurasi proxy tetap seperti sebelumnya. Pastikan BE sudah mendapat migrasi integritas sebelum memakai FE baru. Tes/typecheck/lint/build FE lulus (46 halaman statis); **pengujian manual belum dijalankan**. Lihat [dokumen tim](docs/README.md), [implementasi](docs/IMPLEMENTASI-PERBAIKAN-UPLOAD-DAN-LAPORAN-2026-12-09.md) dan [checklist manual](docs/UJI-MANUAL-UPLOAD-LAPORAN-2026-12-09.md).
+Untuk paket terbaru, ambil pasangan BE/FE `develop`; bagian ini menjelaskan hardening upload sebelumnya. Untuk checkout baru, `npm ci` dari lockfile; konfigurasi proxy tetap seperti sebelumnya. Pastikan BE sudah mendapat migrasi integritas sebelum memakai FE baru. Tes/typecheck/lint/build FE lulus (46 halaman statis); **pengujian manual belum dijalankan**. Lihat [dokumen tim](docs/README.md), [implementasi](docs/IMPLEMENTASI-PERBAIKAN-UPLOAD-DAN-LAPORAN-2026-12-09.md) dan [checklist manual](docs/UJI-MANUAL-UPLOAD-LAPORAN-2026-12-09.md).
+
+## Paket SPV — 9 Desember 2026
+
+Baca [catatan rilis tim](docs/CATATAN-RILIS-SPV-2026-12-09.md) untuk Home, laporan/riwayat, keuangan, tiga picker DD/MM/YYYY, perlindungan Back, batas 10 bukti, hasil pengujian dan urutan deployment pasangan FE–BE. Migrasi/backfill database terhubung sudah terverifikasi; lingkungan lain tetap harus menjalankan migrasi yang diperlukan. Uji manual akun/perangkat nyata dicatat terpisah.

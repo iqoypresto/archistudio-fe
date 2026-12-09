@@ -84,6 +84,8 @@ const eslintConfig = defineConfig([
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
+    // Unmodified third-party worker bundle; byte parity is checked in expense-proof.test.mts.
+    "public/vendor/browser-image-compression.js",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

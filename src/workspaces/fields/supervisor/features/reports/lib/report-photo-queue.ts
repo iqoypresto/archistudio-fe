@@ -4,7 +4,7 @@ import type { PersistedReportPhoto } from "@/workspaces/fields/supervisor/featur
 import { isSupportedImageMime, resolvePhotoMime } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
 import type { PhotoQueueItem } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
 import type { ReportPhotoInput } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
-import imageCompression from "browser-image-compression";
+import { compressSupervisorImage } from "@/workspaces/fields/supervisor/lib/prepare-supervisor-image";
 
 export function applyQueueItemPatch(items: PhotoQueueItem[], id: string, change: Partial<PhotoQueueItem>) {
   return items.map((item) => item.id === id ? { ...item, ...change } : item);
@@ -48,9 +48,7 @@ async function prepareReportPhoto(file: File, id: string, signal?: AbortSignal):
   const contentType: SupportedImageMime = isSupportedImageMime(resolvePhotoMime(file)) ? resolvePhotoMime(file) as SupportedImageMime : "image/jpeg";
   const exifResult = await readPhotoTakenAt(file);
   if (signal?.aborted) throw signal.reason ?? new Error("Kompresi foto dibatalkan.");
-  const compressed = contentType === "image/heic" || contentType === "image/heif" ? file : await imageCompression(file, {
-    maxSizeMB: 0.8, maxWidthOrHeight: 1600, useWebWorker: true, fileType: contentType, signal,
-  });
+  const compressed = contentType === "image/heic" || contentType === "image/heif" ? file : await compressSupervisorImage(file, contentType, signal);
   if (signal?.aborted) throw signal.reason ?? new Error("Kompresi foto dibatalkan.");
   return {
     id, fileName: file.name, contentType, previewUrl: URL.createObjectURL(compressed),

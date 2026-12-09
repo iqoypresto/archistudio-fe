@@ -239,15 +239,15 @@ export function OfficeFinanceContent() {
                     </div>
                     <div className="flex shrink-0 items-center justify-between gap-3 sm:justify-end">
                       <span className="text-sm font-semibold text-text-primary">{rupiah(item.amount)}</span>
-                      <Button
+{(item.proofPhotos?.length ? item.proofPhotos : [{ storedFileId: item.proofStoredFileId, contentPath: item.proofContentPath }]).map((photo, index) => (                      <Button key={photo.storedFileId}
                         type="button"
                         variant="outline"
                         size="sm"
                         className="h-10 gap-1.5 text-xs sm:h-9"
-                        onClick={() => openProjectFile(proofFile(item), setPreviewFile)}
+                        onClick={() => openProjectFile(proofFile({ ...item, proofStoredFileId: photo.storedFileId, proofContentPath: photo.contentPath }), setPreviewFile)}
                       >
-                        <Eye className="size-3.5" /> Lihat Bukti
-                      </Button>
+                        <Eye className="size-3.5" /> Lihat Bukti {index + 1}
+                      </Button>))}
                     </div>
                   </li>
                 ))}

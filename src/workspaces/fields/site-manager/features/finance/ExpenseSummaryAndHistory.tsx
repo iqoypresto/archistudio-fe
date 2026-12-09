@@ -169,15 +169,15 @@ export function ExpenseSummaryAndHistory({
                       <p className="text-xs text-text-secondary">{item.description}</p>
                     </div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <Button
+{(item.proofPhotos?.length ? item.proofPhotos : [{ storedFileId: item.proofStoredFileId, contentPath: item.proofContentPath }]).map((photo, index) => (                      <Button key={photo.storedFileId}
                         type="button"
                         variant="outline"
                         size="sm"
                         className="h-9 gap-1.5 text-xs"
-                        onClick={() => openProjectFile({ id: item.proofStoredFileId, fileName: `bukti-${item.expenseDate.slice(0, 10)}.jpg`, mimeType: "image/jpeg", sizeBytes: 0, uploadedAt: null, contentPath: item.proofContentPath }, onPreviewFile)}
+                        onClick={() => openProjectFile({ id: photo.storedFileId, fileName: `bukti-${item.expenseDate.slice(0, 10)}.jpg`, mimeType: "image/jpeg", sizeBytes: 0, uploadedAt: null, contentPath: photo.contentPath }, onPreviewFile)}
                       >
-                        <Eye className="size-3.5" /> Lihat Bukti
-                      </Button>
+                        <Eye className="size-3.5" /> Lihat Bukti {index + 1}
+                      </Button>))}
                     </div>
                   </li>
                 ))}

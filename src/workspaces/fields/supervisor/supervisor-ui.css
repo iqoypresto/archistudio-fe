@@ -1,0 +1,164 @@
+/* Hallmark · shape: app screen · theme: existing SPV · genre: modern-minimal
+ * signature: field report and expense records · scope: approved SPV improvements · v2.0.0 */
+/* Critique: preserve the established brown shell; improve legibility, portal tokens and async states. */
+
+:root {
+  --spv-project-canvas: #faf8f6;
+  --spv-project-surface: #ffffff;
+  --spv-project-hero-start: #895137;
+  --spv-project-hero-mid: #995f40;
+  --spv-project-hero-end: #a06647;
+  --spv-project-child-hero-start: #6f4637;
+  --spv-project-child-hero-mid: #7c503e;
+  --spv-project-child-hero-end: #895b45;
+  --spv-project-text-heading: #1d1c1b;
+  --spv-project-text-secondary: #545454;
+  --spv-project-text-body: #242220;
+  --spv-project-text-empty: #38332f;
+  --spv-project-accent: #a75024;
+  --spv-project-border: #e8d9cf;
+  --spv-project-card-shadow: 0 3px 12px rgba(89, 53, 33, 0.06);
+  --spv-project-action: #9c471d;
+  --spv-project-action-hover: #823b19;
+  --spv-project-nav-active-start: #b55726;
+  --spv-project-nav-active-end: #9c471d;
+  --spv-project-nav-border: #eee6e0;
+  --spv-project-nav-surface: rgba(255, 255, 255, 0.95);
+  --spv-project-nav-shadow: 0 8px 28px rgba(65, 45, 33, 0.16);
+  --spv-project-nav-text: #393633;
+  --spv-project-nav-hover: #f7f3ef;
+  --spv-project-status-preparation-bg: #e9e8ea;
+  --spv-project-status-preparation-fg: #4d4a50;
+  --spv-project-status-running-bg: #e4efdd;
+  --spv-project-status-running-fg: #356b3b;
+  --spv-project-status-complete-bg: #e3e9f2;
+  --spv-project-status-complete-fg: #355a7b;
+  --spv-project-skeleton: #eee4dd;
+  --spv-project-illustration-shadow: #f4e4da;
+  --spv-project-illustration-paper: #fff9f4;
+  --spv-project-illustration-outline: #ae8068;
+  --spv-project-illustration-drawing: #d0a58e;
+  --spv-project-illustration-line: #ba7a54;
+  --spv-project-illustration-folder: #fff5ed;
+  --spv-project-illustration-folder-outline: #9b4a22;
+  --spv-project-illustration-rays: #c97848;
+  --spv-surface-input: #fffaf7;
+  --spv-text-muted: #71665f;
+  --spv-primary-soft: #f6e8df;
+  --spv-primary-foreground: #ffffff;
+  --spv-popover: #fffaf7;
+  --spv-secondary: #f7f3ef;
+  --spv-secondary-foreground: #393633;
+  --spv-muted: #f7f3ef;
+  --spv-accent: #f6e8df;
+  --spv-expense-meal: #386ea3;
+  --spv-expense-transport: #278478;
+  --spv-expense-lodging: #88567b;
+  --spv-expense-material: #b97827;
+  --spv-expense-other: #69786b;
+  --spv-font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* SPV portal surfaces retain the same declared tokens as the application shell. */
+.supervisor-ui {
+  --project-canvas: var(--spv-project-canvas);
+  --project-surface: var(--spv-project-surface);
+  --project-hero-start: var(--spv-project-hero-start);
+  --project-hero-mid: var(--spv-project-hero-mid);
+  --project-hero-end: var(--spv-project-hero-end);
+  --project-child-hero-start: var(--spv-project-child-hero-start);
+  --project-child-hero-mid: var(--spv-project-child-hero-mid);
+  --project-child-hero-end: var(--spv-project-child-hero-end);
+  --project-text-heading: var(--spv-project-text-heading);
+  --project-text-secondary: var(--spv-project-text-secondary);
+  --project-text-body: var(--spv-project-text-body);
+  --project-text-empty: var(--spv-project-text-empty);
+  --project-accent: var(--spv-project-accent);
+  --project-border: var(--spv-project-border);
+  --project-card-shadow: var(--spv-project-card-shadow);
+  --project-action: var(--spv-project-action);
+  --project-action-hover: var(--spv-project-action-hover);
+  --project-nav-active-start: var(--spv-project-nav-active-start);
+  --project-nav-active-end: var(--spv-project-nav-active-end);
+  --project-nav-border: var(--spv-project-nav-border);
+  --project-nav-surface: var(--spv-project-nav-surface);
+  --project-nav-shadow: var(--spv-project-nav-shadow);
+  --project-nav-text: var(--spv-project-nav-text);
+  --project-nav-hover: var(--spv-project-nav-hover);
+  --project-status-preparation-bg: var(--spv-project-status-preparation-bg);
+  --project-status-preparation-fg: var(--spv-project-status-preparation-fg);
+  --project-status-running-bg: var(--spv-project-status-running-bg);
+  --project-status-running-fg: var(--spv-project-status-running-fg);
+  --project-status-complete-bg: var(--spv-project-status-complete-bg);
+  --project-status-complete-fg: var(--spv-project-status-complete-fg);
+  --project-skeleton: var(--spv-project-skeleton);
+  --project-illustration-shadow: var(--spv-project-illustration-shadow);
+  --project-illustration-paper: var(--spv-project-illustration-paper);
+  --project-illustration-outline: var(--spv-project-illustration-outline);
+  --project-illustration-drawing: var(--spv-project-illustration-drawing);
+  --project-illustration-line: var(--spv-project-illustration-line);
+  --project-illustration-folder: var(--spv-project-illustration-folder);
+  --project-illustration-folder-outline: var(--spv-project-illustration-folder-outline);
+  --project-illustration-rays: var(--spv-project-illustration-rays);
+}
+.supervisor-mobile.project-mobile-shell,
+.supervisor-ui {
+  color-scheme: light;
+  --canvas: var(--project-canvas);
+  --surface: var(--project-surface);
+  --surface-input: var(--spv-surface-input);
+  --surface-active: var(--project-nav-hover);
+  --text-primary: var(--project-text-heading);
+  --text-secondary: var(--project-text-secondary);
+  --text-muted: var(--spv-text-muted);
+  --primary: var(--project-action);
+  --primary-hover: var(--project-action-hover);
+  --primary-soft: var(--spv-primary-soft);
+  --primary-foreground: var(--spv-primary-foreground);
+  --background: var(--project-canvas);
+  --foreground: var(--project-text-heading);
+  --card: var(--project-surface);
+  --card-foreground: var(--project-text-heading);
+  --popover: var(--spv-popover);
+  --popover-foreground: var(--project-text-heading);
+  --secondary: var(--spv-secondary);
+  --secondary-foreground: var(--spv-secondary-foreground);
+  --muted: var(--spv-muted);
+  --muted-foreground: var(--project-text-secondary);
+  --accent: var(--spv-accent);
+  --accent-foreground: var(--project-action);
+  --border: var(--project-border);
+  --input: var(--project-border);
+  --ring: var(--project-action);
+}
+
+.supervisor-ui {
+  --spv-font-family: var(--font-inter, ui-sans-serif), system-ui, sans-serif;
+  font-family: var(--spv-font-family);
+  --expense-meal: var(--spv-expense-meal);
+  --expense-transport: var(--spv-expense-transport);
+  --expense-lodging: var(--spv-expense-lodging);
+  --expense-material: var(--spv-expense-material);
+  --expense-other: var(--spv-expense-other);
+}
+.supervisor-mobile.project-mobile-shell {
+  --expense-meal: var(--spv-expense-meal);
+  --expense-transport: var(--spv-expense-transport);
+  --expense-lodging: var(--spv-expense-lodging);
+  --expense-material: var(--spv-expense-material);
+  --expense-other: var(--spv-expense-other);
+}
+
+.supervisor-ui :focus-visible,
+.supervisor-mobile :focus-visible {
+  outline: 2px solid var(--project-action);
+  outline-offset: 2px;
+}
+.supervisor-ui [data-slot="button"]:active,
+.supervisor-mobile [data-slot="button"]:active { opacity: 0.85; }
+.supervisor-ui [data-slot="button"]:disabled { opacity: 0.5; }
+.supervisor-ui [data-slot="button"],
+.supervisor-mobile [data-slot="button"] { transition-property: color, background-color, border-color, box-shadow, opacity, transform; }
+@media (prefers-reduced-motion: reduce) {
+  .supervisor-ui *, .supervisor-mobile * { animation: none !important; transition: none !important; }
+}

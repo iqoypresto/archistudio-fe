@@ -1,3 +1,4 @@
+import { supervisorDateLabel } from "@/workspaces/fields/supervisor/lib/supervisor-date";
 import type { DailyReportListItem } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
 
 const BUSINESS_TIME_ZONE = "Asia/Jakarta";
@@ -48,10 +49,10 @@ export function formatSupervisorHistoryDate(dateKey: string): string {
 
 export function formatSupervisorHistoryDateRange(from?: string, to?: string): string {
   if (from && to) {
-    return `${formatAtJakarta(from, { day: "numeric", month: "short", year: "numeric" })} – ${formatAtJakarta(to, { day: "numeric", month: "short", year: "numeric" })}`;
+    return `${supervisorDateLabel(from)} – ${supervisorDateLabel(to)}`;
   }
-  if (from) return `Dari ${formatAtJakarta(from, { day: "numeric", month: "short", year: "numeric" })}`;
-  if (to) return `Sampai ${formatAtJakarta(to, { day: "numeric", month: "short", year: "numeric" })}`;
+  if (from) return `Dari ${supervisorDateLabel(from)}`;
+  if (to) return `Sampai ${supervisorDateLabel(to)}`;
   return "Semua tanggal";
 }
 

@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { FileText, RefreshCw } from "lucide-react";
+import { FileText } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { ServerPagination } from "@/shared/components/ui/ServerPagination";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
 import type { useMyReportHistoryQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-supervisor-reports";
 import type { SupervisorHistoryFilters } from "./supervisor-history.types";
 import { SupervisorHistoryReportList } from "./SupervisorHistoryReportList";
@@ -24,77 +25,18 @@ export function SupervisorHistoryResults({
   onPageChange,
   onClearFilters,
 }: SupervisorHistoryResultsProps) {
-  if (query.isPending) return <HistoryLoading />;
-
-  if (query.isError) {
-    return (
-      <div role="alert" className="flex flex-col items-center gap-3 rounded-[1.125rem] px-4 py-8 text-center">
-        <p className="text-base font-semibold text-[var(--project-text-heading)]">Riwayat laporan belum bisa dimuat.</p>
-        <p className="max-w-sm text-sm leading-5 text-[var(--project-text-secondary)]">Periksa koneksi internet, lalu coba muat kembali.</p>
-        <Button
-          type="button"
-          onClick={() => void query.refetch()}
-          className="min-h-12 gap-2 bg-[var(--project-action)] text-white hover:bg-[var(--project-action-hover)]"
-        >
-          <RefreshCw className="size-4" aria-hidden="true" />
-          Coba lagi
-        </Button>
-      </div>
-    );
-  }
-
-  const result = query.data;
-  if (!result || result.data.length === 0) {
-    const hasActiveFilter = Boolean(filters.dateFrom || filters.dateTo);
-    const hasSearch = Boolean(search.trim());
-    if (!hasActiveFilter && !hasSearch) {
-      return (
-        <EmptyHistory
-          title="Belum ada laporan yang pernah dikirim"
-          description="Laporan yang sudah Anda kirim akan muncul di sini."
-        />
-      );
-    }
-
-    return (
-      <EmptyHistory
-        title="Tidak ada laporan yang cocok"
-        description={buildNoMatchDescription(filters, search)}
-        action={(
-          <Button
-            type="button"
-            onClick={onClearFilters}
-            className="min-h-12 bg-[var(--project-action)] px-5 text-white hover:bg-[var(--project-action-hover)]"
-          >
-            Hapus filter
-          </Button>
-        )}
-      />
-    );
-  }
-
-  return (
-    <section aria-busy={query.isFetching || undefined} className="space-y-4">
-      <SupervisorHistoryReportList
-        reports={result.data}
-      />
-      <ServerPagination
-        meta={result.meta}
-        onPageChange={onPageChange}
-        isUpdating={query.isFetching}
-      />
-    </section>
-  );
-}
-
-function HistoryLoading() {
-  return (
-    <div className="space-y-4" aria-busy="true" aria-label="Memuat riwayat laporan">
-      <Skeleton className="h-8 w-full rounded-[1rem] bg-[var(--project-skeleton)]" />
-      <Skeleton className="h-28 w-full rounded-[1.125rem] bg-[var(--project-skeleton)]" />
-      <Skeleton className="h-28 w-full rounded-[1.125rem] bg-[var(--project-skeleton)]" />
-    </div>
-  );
+  const filtered = Boolean(filters.dateFrom || filters.dateTo || search.trim());
+  return <AsyncStateView isLoading={query.isPending} isError={query.isError} error={query.error} data={query.data}
+    onRetry={() => void query.refetch()} loadingFallback={<SupervisorContentSkeleton variant="history" />}>
+    {result => result.data.length === 0 ? <EmptyHistory
+      title={filtered ? "Tidak ada laporan yang cocok" : "Belum ada laporan yang pernah dikirim"}
+      description={filtered ? buildNoMatchDescription(filters, search) : "Laporan yang sudah Anda kirim akan muncul di sini."}
+      action={filtered ? <Button type="button" onClick={onClearFilters}>Hapus filter</Button> : undefined} />
+      : <section aria-busy={query.isFetching || undefined} className="space-y-4">
+        <SupervisorHistoryReportList reports={result.data} />
+        <ServerPagination meta={result.meta} onPageChange={onPageChange} isUpdating={query.isFetching} />
+      </section>}
+  </AsyncStateView>;
 }
 
 function EmptyHistory({ title, description, action }: {

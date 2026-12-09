@@ -1,8 +1,9 @@
 "use client";
 
 import { CheckCircle2, TriangleAlert } from "lucide-react";
+import { SupervisorDialogContent } from "@/workspaces/fields/supervisor/components/SupervisorDialog";
 import { Button } from "@/shared/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 
 export function FinalSubmitDialog({ open, onOpenChange, onConfirm, busy, projectName, areaName, reportDate, reportType, photoCount, late }: {
   open: boolean; onOpenChange: (open: boolean) => void; onConfirm: () => void; busy: boolean;
@@ -10,7 +11,7 @@ export function FinalSubmitDialog({ open, onOpenChange, onConfirm, busy, project
 }) {
   const StatusIcon = late ? TriangleAlert : CheckCircle2;
   return <Dialog open={open} onOpenChange={(next) => { if (!busy) onOpenChange(next); }}>
-    <DialogContent role="alertdialog" aria-labelledby="final-submit-title" aria-describedby="final-submit-description" showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto gap-4 border border-[#e8d9cf] bg-[#fffaf7] text-[#1d1c1b]">
+    <SupervisorDialogContent role="alertdialog" aria-labelledby="final-submit-title" aria-describedby="final-submit-description" showCloseButton={false} className="max-h-[calc(100dvh-2rem)] overflow-y-auto gap-4 border border-[#e8d9cf] bg-[#fffaf7] text-[#1d1c1b]">
       <DialogHeader>
         <DialogTitle id="final-submit-title" className="text-lg font-bold text-[#1d1c1b]">Kirim laporan ini sekarang?</DialogTitle>
         <DialogDescription id="final-submit-description" className="text-[#64564d]">Foto akan diunggah dan laporan akan disimpan. Setelah terkirim, laporan tercatat untuk tanggal ini.</DialogDescription>
@@ -30,6 +31,6 @@ export function FinalSubmitDialog({ open, onOpenChange, onConfirm, busy, project
         <Button type="button" variant="outline" disabled={busy} onClick={() => onOpenChange(false)} className="min-h-12 min-w-0 w-full whitespace-nowrap border-[#d8c3b6] bg-white px-2 text-sm text-[#75442d] hover:bg-[#f7eee8]">Batal</Button>
         <Button type="button" disabled={busy} className="min-h-12 min-w-0 w-full whitespace-nowrap bg-[#9c471d] px-2 text-sm text-white hover:bg-[#823b19]" onClick={onConfirm}>Kirim laporan</Button>
       </DialogFooter>
-    </DialogContent>
+    </SupervisorDialogContent>
   </Dialog>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
 
 import Link from "next/link";
 import { ArrowRight, CalendarDays, FileImage, MapPin, MessageCircle, Users } from "lucide-react";
@@ -25,7 +26,7 @@ export function SupervisorProjectDetail(props: Props) {
 
   return (
     <div className="space-y-5 text-[var(--project-text-heading)]">
-      <AsyncStateView isLoading={isLoading} isError={isError} error={error} data={project}
+      <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="project-detail" />} isLoading={isLoading} isError={isError} error={error} data={project}
         onRetry={onRetry} emptyTitle="Project tidak ditemukan">
         {(item) => (
           <div className="space-y-5">

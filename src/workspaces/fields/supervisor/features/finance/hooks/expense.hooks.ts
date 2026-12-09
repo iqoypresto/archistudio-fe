@@ -1,16 +1,21 @@
 import { QUERY_KEYS } from "@/core/api/query-keys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { expenseApi } from "@/workspaces/fields/supervisor/features/finance/api/expense.api";
-import type { ApiSurface } from "@/core/api/api-surface";
-import type { CreateExpensePayload } from "@/workspaces/fields/supervisor/features/finance/types/expense.types";
+import { expenseApi } from "../api/expense.api";
+import type { CreateExpensePayload } from "../types/expense.types";
 
-export function useExpenseListQuery(projectId: string, surface: ApiSurface = "fields/supervisor", page = 1, enabled = true) {
-  return useQuery({ queryKey: QUERY_KEYS.expenses.list(surface, projectId, page), enabled: Boolean(projectId) && enabled, queryFn: ({ signal }) => expenseApi.list(projectId, surface, signal, page), staleTime: 30_000 });
+export function useExpenseContextQuery() {
+  return useQuery({ queryKey: [...QUERY_KEYS.expenses.all, "supervisor-context"], queryFn: ({ signal }) => expenseApi.context(signal) });
 }
-export function useExpenseSummaryQuery(projectId: string, weekStart: string, surface: ApiSurface = "fields/supervisor", enabled = true) {
-  return useQuery({ queryKey: QUERY_KEYS.expenses.summary(surface, projectId, weekStart), enabled: Boolean(projectId && weekStart) && enabled, queryFn: ({ signal }) => expenseApi.summary(projectId, weekStart, surface, signal), staleTime: 30_000 });
+export function useExpenseListQuery(projectId: string, areaId: string, weekStart: string, page: number) {
+  return useQuery({ queryKey: [...QUERY_KEYS.expenses.all, "supervisor-list", projectId, areaId, weekStart, page],
+    enabled: Boolean(projectId && areaId), queryFn: ({ signal }) => expenseApi.list(projectId, "fields/supervisor", signal, page, areaId, weekStart) });
+}
+export function useExpenseSummaryQuery(projectId: string, areaId: string, weekStart: string) {
+  return useQuery({ queryKey: [...QUERY_KEYS.expenses.all, "supervisor-summary", projectId, areaId, weekStart],
+    enabled: Boolean(projectId && areaId), queryFn: ({ signal }) => expenseApi.summary(projectId, weekStart, "fields/supervisor", signal, areaId) });
 }
 export function useCreateExpenseMutation() {
   const client = useQueryClient();
-  return useMutation({ mutationFn: (payload: CreateExpensePayload) => expenseApi.create(payload), onSuccess: () => client.invalidateQueries({ queryKey: QUERY_KEYS.expenses.all }) });
+  return useMutation({ mutationFn: ({ signal, ...payload }: CreateExpensePayload & { signal?: AbortSignal }) => expenseApi.create(payload, signal),
+    onSuccess: () => client.invalidateQueries({ queryKey: QUERY_KEYS.expenses.all, refetchType: "none" }) });
 }

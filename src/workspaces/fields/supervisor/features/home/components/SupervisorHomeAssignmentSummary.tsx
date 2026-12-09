@@ -1,68 +1,62 @@
-import { AlertCircle, CheckCircle2, Clock3 } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 
-type WeeklyCounts = {
-  completed: number | null;
+type AssignmentCounts = {
+  onTime: number | null;
   late: number | null;
-  overdue: number | null;
+  missing: number | null;
 };
 
 const metrics = [
   {
-    key: "completed",
-    label: "Selesai",
-    icon: CheckCircle2,
+    key: "onTime",
+    label: "Tepat Waktu",
     tone: "text-status-success-fg",
   },
   {
     key: "late",
     label: "Terlambat",
-    icon: Clock3,
     tone: "text-status-warning-fg",
   },
   {
-    key: "overdue",
-    label: "Belum dikirim",
-    icon: AlertCircle,
+    key: "missing",
+    label: "Belum Dikirim",
     tone: "text-status-danger-fg",
   },
 ] as const;
 
-export function SupervisorHomeWeeklyAnalysis({
+export function SupervisorHomeAssignmentSummary({
   counts,
-  weekLabel,
+  scopeLabel,
   loading,
   error,
   onRetry,
 }: {
-  counts: WeeklyCounts;
-  weekLabel: string;
+  counts: AssignmentCounts;
+  scopeLabel: string;
   loading: boolean;
   error: boolean;
   onRetry: () => void;
 }) {
   return (
     <section aria-labelledby="weekly-analysis-title" className="space-y-3">
-      <div className="flex items-baseline justify-between gap-3">
+      <div className="space-y-1">
         <h2 id="weekly-analysis-title" className="text-lg font-bold text-[var(--project-text-heading)]">
-          Analisis Mingguan
+          Ringkasan Laporan
         </h2>
-        <p className="shrink-0 text-xs text-[var(--project-text-secondary)]">{weekLabel}</p>
+        <p className="text-sm text-[var(--project-text-secondary)]">{scopeLabel}</p>
       </div>
 
       <div className="grid grid-cols-3 gap-2" aria-busy={loading || undefined}>
         {loading
           ? metrics.map((metric) => <Skeleton key={metric.key} className="h-20 rounded-2xl" />)
           : metrics.map((metric) => {
-            const Icon = metric.icon;
             const value = counts[metric.key];
             return (
               <Card key={metric.key} className={`min-w-0 rounded-2xl border border-[var(--project-border)] bg-white py-0 shadow-none ${metric.tone}`}>
                 <CardContent className="flex min-h-20 flex-col justify-between p-3">
                   <div className="flex items-center justify-center gap-1.5">
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
                     <h3 className="text-xs font-semibold leading-tight">{metric.label}</h3>
                   </div>
                   <p className="w-full text-center text-2xl font-bold leading-none tabular-nums" aria-label={`${metric.label}: ${value ?? "data tidak tersedia"}`}>

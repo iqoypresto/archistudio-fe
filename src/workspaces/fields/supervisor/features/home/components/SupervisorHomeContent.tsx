@@ -3,20 +3,14 @@
 import { useMyReportHistoryQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-supervisor-reports";
 import { useSupervisorHomeQuery } from "../hooks/use-supervisor-home";
 import { SupervisorPageLayout } from "@/workspaces/fields/supervisor/shell/SupervisorPageLayout";
+import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
 import { Badge } from "@/shared/components/ui/badge";
 import { getRoleLabel } from "@/core/auth/role";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { SupervisorHomeReportList } from "./SupervisorHomeReportList";
 import { SupervisorHomeTaskCard } from "./SupervisorHomeTaskCard";
-import { SupervisorHomeWeeklyAnalysis } from "./SupervisorHomeWeeklyAnalysis";
-
-function formatWeekRange(start?: string, end?: string): string {
-  if (!start || !end) return "Memuat periode...";
-  const format = (date: string) => new Intl.DateTimeFormat("id-ID", {
-    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
-  }).format(new Date(`${date}T00:00:00Z`));
-  return `${format(start)} – ${format(end)}`;
-}
+import { SupervisorHomeAssignmentSummary } from "./SupervisorHomeAssignmentSummary";
 
 function getGreeting(date: Date): string {
   const hour = Number(new Intl.DateTimeFormat("en-GB", {
@@ -79,23 +73,28 @@ export function SupervisorHomeContent() {
   return (
     <SupervisorPageLayout headerContent={<HomeHeaderContent />}>
       <div className="space-y-6">
+        <AsyncStateView isLoading={homeQuery.isLoading} isError={homeQuery.isError} error={homeQuery.error} data={homeQuery.data}
+          onRetry={() => void homeQuery.refetch()} loadingFallback={<SupervisorContentSkeleton variant="home-summary" />}>
+          {home => <div className="space-y-6">
         <SupervisorHomeTaskCard
-          areas={homeQuery.data?.reportTasks}
-          loading={homeQuery.isLoading}
-          failed={homeQuery.isError}
+          areas={home.reportTasks}
+          loading={false}
+          failed={false}
           retry={() => void homeQuery.refetch()}
         />
-        <SupervisorHomeWeeklyAnalysis
+        <SupervisorHomeAssignmentSummary
           counts={{
-            completed: homeQuery.isError ? null : homeQuery.data?.weeklySummary.completed ?? null,
-            late: homeQuery.isError ? null : homeQuery.data?.weeklySummary.late ?? null,
-            overdue: homeQuery.isError ? null : homeQuery.data?.weeklySummary.overdue ?? null,
+            onTime: home.assignmentSummary.onTime ?? null,
+            late: home.assignmentSummary.late ?? null,
+            missing: home.assignmentSummary.missing ?? null,
           }}
-          weekLabel={formatWeekRange(homeQuery.data?.weeklySummary.weekStart, homeQuery.data?.weeklySummary.weekEnd)}
-          loading={homeQuery.isLoading}
-          error={homeQuery.isError}
+          scopeLabel={home.reportTasks[0] ? `Selama penugasan di ${home.reportTasks[0].areaName}, ${home.reportTasks[0].projectName}` : "Selama penugasan aktif"}
+          loading={false}
+          error={false}
           onRetry={() => void homeQuery.refetch()}
         />
+          </div>}
+        </AsyncStateView>
         <SupervisorHomeReportList
           reports={reportsQuery.data?.data}
           loading={reportsQuery.isLoading}

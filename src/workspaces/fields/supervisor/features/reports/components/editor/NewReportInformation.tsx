@@ -1,17 +1,8 @@
 "use client";
 
-export function formatReportDate(value: string): string {
-  const date = new Date(`${value}T00:00:00.000Z`);
-  if (Number.isNaN(date.getTime())) return value;
+import { supervisorDateLabel } from "@/workspaces/fields/supervisor/lib/supervisor-date";
 
-  return new Intl.DateTimeFormat("id-ID", {
-    weekday: "long",
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  }).format(date);
-}
+export const formatReportDate = supervisorDateLabel;
 
 export function ReportContextCard({ projectName, areaName, reportDate }: {
   projectName: string;

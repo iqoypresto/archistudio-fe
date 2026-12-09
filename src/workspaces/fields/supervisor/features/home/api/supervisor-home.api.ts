@@ -4,7 +4,7 @@ import type { SupervisorAreaTaskStatus } from "../../reports/types/report-obliga
 export interface SupervisorHomeData {
   generatedAt: string;
   reportTasks: SupervisorAreaTaskStatus[];
-  weeklySummary: { weekStart: string; weekEnd: string; completed: number; late: number; overdue: number };
+  assignmentSummary: { onTime: number; late: number; missing: number };
 }
 export const supervisorHomeApi = {
   async get(signal?: AbortSignal): Promise<SupervisorHomeData> {

@@ -1,3 +1,4 @@
+import { Button } from "@/shared/components/ui/button";
 import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { buttonVariants } from "@/shared/components/ui/button";
@@ -55,7 +56,7 @@ export function ReportObligationCard({
 
           {item.action === "CREATE_REPORT" && !item.canCreate ? (
             <div className="space-y-1">
-              <button disabled className="min-h-11 w-full rounded-lg bg-muted p-2 text-muted-foreground">Buat laporan</button>
+              <Button disabled className="min-h-11 w-full rounded-lg bg-muted p-2 text-muted-foreground">Buat laporan</Button>
               <p className="text-sm text-text-secondary">Selesaikan laporan sebelumnya terlebih dahulu.</p>
             </div>
           ) : <Link href={actionHref} className={cn(buttonVariants({ variant: "default" }), "min-h-11 w-full justify-center gap-2 rounded-lg bg-[var(--project-action)] px-2 text-center text-sm font-semibold text-white shadow-sm hover:bg-[var(--project-action-hover)]")}>

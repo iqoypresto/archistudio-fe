@@ -37,7 +37,7 @@ export function SupervisorPageContent({
 
   return (
     <div className={cn(
-      "relative z-10 min-h-[70dvh] rounded-t-[2rem] bg-[var(--project-canvas)] px-4 pb-8 pt-6 [&_button]:min-h-12",
+      "relative z-10 min-h-[70dvh] min-w-0 max-w-full rounded-t-[2rem] bg-[var(--project-canvas)] px-4 pb-8 pt-6 [&_button]:min-h-12",
       overlapClass,
     )}>
       {children}

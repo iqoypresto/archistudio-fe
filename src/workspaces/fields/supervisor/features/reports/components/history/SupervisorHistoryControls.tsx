@@ -92,13 +92,13 @@ export function SupervisorHistoryControls({
               )}
             </div>
             {activeFilterCount > 1 && (
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => onApplyFilters({})}
                 className="min-h-12 shrink-0 px-1 text-sm font-semibold text-[var(--project-action)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--project-action)]"
               >
                 Hapus semua
-              </button>
+              </Button>
             )}
           </div>
         )}
@@ -122,7 +122,7 @@ function FilterChip({ prefix, value, removeLabel, onRemove }: {
   onRemove: () => void;
 }) {
   return (
-    <button
+    <Button variant="ghost"
       type="button"
       aria-label={removeLabel}
       onClick={onRemove}
@@ -130,6 +130,6 @@ function FilterChip({ prefix, value, removeLabel, onRemove }: {
     >
       <span className="min-w-0 break-words"><span className="font-semibold text-[var(--project-action)]">{prefix}</span> {value}</span>
       <X className="size-4 shrink-0 text-[var(--project-text-heading)]" aria-hidden="true" />
-    </button>
+    </Button>
   );
 }

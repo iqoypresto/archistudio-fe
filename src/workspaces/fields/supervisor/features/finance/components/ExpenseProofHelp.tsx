@@ -1,0 +1,26 @@
+"use client";
+
+import { Info } from "lucide-react";
+import { Button } from "@/shared/components/ui/button";
+import { Dialog, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
+import { SupervisorDialogContent } from "@/workspaces/fields/supervisor/components/SupervisorDialog";
+
+export function ExpenseProofHelp() {
+  return <div className="flex min-w-0 flex-wrap items-center gap-x-2">
+    <p id="expense-proof-help" className="text-sm text-text-secondary">Foto struk atau nota (JPG/PNG).</p>
+    <Dialog>
+      <DialogTrigger render={<Button type="button" variant="ghost" className="min-h-11 gap-1 px-1 text-sm text-primary" />}>
+        <Info className="size-4" />Ketentuan foto
+      </DialogTrigger>
+      <SupervisorDialogContent className="max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] min-w-0 max-w-md overflow-y-auto [overflow-wrap:anywhere]">
+        <DialogHeader><DialogTitle>Ketentuan bukti foto</DialogTitle>
+          <DialogDescription>Gunakan foto struk, nota, atau bukti pengeluaran yang terbaca jelas.</DialogDescription></DialogHeader>
+        <ul className="list-disc space-y-2 pl-5 text-sm leading-6">
+          <li>Maksimal 10 foto, format JPG atau PNG. Foto diperiksa dan dikompresi otomatis sebelum diunggah.</li>
+          <li>Ukuran hasil maksimal 5 MiB. Foto awal yang lebih besar dapat dipilih untuk dikompresi.</li>
+          <li>Tunggu status Siap diunggah sebelum meninjau dan menyimpan catatan.</li>
+        </ul>
+      </SupervisorDialogContent>
+    </Dialog>
+  </div>;
+}

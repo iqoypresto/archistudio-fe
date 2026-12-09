@@ -1,4 +1,5 @@
 "use client";
+import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
 
 import { useState } from "react";
 import { Search } from "lucide-react";
@@ -7,7 +8,7 @@ import { ErrorState } from "@/shared/components/ui/ErrorState";
 import { Input } from "@/shared/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
 import { ProjectFileCard } from "@/shared/components/files/ProjectFileCard";
-import { ProjectFilePreviewDialog } from "@/shared/components/files/ProjectFilePreviewDialog";
+import { SupervisorFilePreview } from "@/workspaces/fields/supervisor/components/SupervisorFilePreview";
 import { useProjectCommsQuery } from "@/workspaces/fields/supervisor/features/projects/hooks/comms.hooks";
 import { useProjectDetailQuery } from "@/workspaces/fields/supervisor/features/projects/hooks/project.hooks";
 import { isCommsAllowedRole } from "@/shared/lib/comms-role";
@@ -62,7 +63,7 @@ export function SupervisorCommsList({ projectId }: { projectId: string }) {
             onOpen={(file) => openProjectFile(file, setPreviewFile)} />
         </TabsContent>
       </Tabs>
-      <ProjectFilePreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} />
+      <SupervisorFilePreview file={previewFile} onClose={() => setPreviewFile(null)} />
     </div>
   );
 }
@@ -83,7 +84,7 @@ function DirectionPanel({ direction, files, isLoading, isError, error, search, o
           aria-label={`Cari dokumen Comms ${incoming ? "In" : "Out"}`} className="h-14 rounded-[1.125rem] border-[var(--project-border)] bg-white pl-12 text-base text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
       </label>
       <h2 className="text-xl font-bold">{documents}</h2>
-      <AsyncStateView isLoading={isLoading} isError={isError} error={error} data={filtered}
+      <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="files" />} isLoading={isLoading} isError={isError} error={error} data={filtered}
         isEmpty={(items) => items.length === 0} onRetry={onRetry}
         emptyTitle={search.trim() ? "Dokumen tidak ditemukan" : `Belum ada dokumen Comms ${incoming ? "In" : "Out"}`}
         emptyDescription={search.trim() ? "Coba kata kunci nama dokumen yang lain." : "Dokumen yang diunggah akan muncul di sini."}>

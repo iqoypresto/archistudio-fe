@@ -4,7 +4,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
 import type { ReportFormValues } from "@/workspaces/fields/supervisor/features/reports/schemas/report.schema";
-import { cn } from "@/shared/lib/cn";
+import { RadioGroup, RadioGroupItem } from "@/shared/components/ui/radio-group";
 import type { WeatherType } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
 
 const WEATHER_OPTIONS: Array<{
@@ -36,20 +36,13 @@ export function WorkReportFields({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <fieldset className="grid grid-cols-3 gap-2.5" aria-label="Kondisi cuaca">
-          <legend className="col-span-3 mb-2 text-base font-semibold text-text-primary">Cuaca Lapangan</legend>
-          {WEATHER_OPTIONS.map((opt) => {
-            const Icon = opt.icon;
-            const active = selectedWeather === opt.value;
-            return <label key={opt.value} className={cn(
-                  "flex min-h-20 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border px-2 py-2.5 text-sm font-semibold transition-colors",
-                  active ? "border-primary bg-primary-soft text-primary" : "border-border bg-surface-input text-text-secondary hover:bg-surface-active/60", disabled && "cursor-not-allowed opacity-60") }>
-                <input type="radio" name="weather" value={opt.value} checked={active} disabled={disabled} onChange={() => setValue("weather", opt.value, { shouldValidate: true })} className="sr-only" />
-                <Icon className="size-5" />
-                <span>{opt.label}</span>
-              </label>;
-          })}
-        </fieldset>
+        <Label id="weather-label" className="text-base font-semibold">Cuaca Lapangan</Label>
+        <RadioGroup aria-labelledby="weather-label" name="weather" value={selectedWeather} disabled={disabled}
+          onValueChange={value => { if (value === "CERAH" || value === "BERAWAN" || value === "HUJAN") setValue("weather", value, { shouldValidate: true }); }} className="grid grid-cols-3 gap-2.5">
+          {WEATHER_OPTIONS.map(option => <RadioGroupItem key={option.value} value={option.value} className="flex min-h-20 flex-col items-center justify-center gap-1 text-sm font-semibold">
+            <option.icon className="size-5" /><span>{option.label}</span>
+          </RadioGroupItem>)}
+        </RadioGroup>
         {errors.weather && (
           <p className="text-sm font-medium text-status-danger-fg">
             {errors.weather.message}

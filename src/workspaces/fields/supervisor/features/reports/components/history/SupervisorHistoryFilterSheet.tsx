@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
+import { SupervisorDatePicker } from "@/workspaces/fields/supervisor/components/SupervisorDatePicker";
 import {
   Select,
   SelectContent,
@@ -68,7 +68,7 @@ export function SupervisorHistoryFilterSheet({
         side="bottom"
         closeButtonLabel="Tutup filter"
         overlayClassName="bg-black/55 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none"
-        className="max-h-[88svh] gap-3 overflow-y-auto rounded-t-[1.5rem] border border-[#e8d9cf] bg-[#fffaf7] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 text-[#1d1c1b] shadow-[0_-16px_40px_rgba(29,28,27,0.2)]"
+        className="supervisor-ui max-h-[88svh] gap-3 overflow-y-auto rounded-t-[1.5rem] border border-[#e8d9cf] bg-[#fffaf7] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 text-[#1d1c1b] shadow-[0_-16px_40px_rgba(29,28,27,0.2)]"
       >
         <div aria-hidden="true" className="mx-auto h-1.5 w-12 shrink-0 rounded-full bg-[#d8c3b6]" />
         <SheetHeader className="px-1 pb-1 pt-5">
@@ -85,7 +85,7 @@ export function SupervisorHistoryFilterSheet({
               <SelectTrigger aria-label="Urutan tanggal laporan" className="min-h-12 min-w-0 border-[#e8d9cf] bg-white text-base text-[#1d1c1b]">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent>
+              <SelectContent className="supervisor-ui">
                 <SelectItem value="desc">Terbaru</SelectItem>
                 <SelectItem value="asc">Terlama</SelectItem>
               </SelectContent>
@@ -97,11 +97,11 @@ export function SupervisorHistoryFilterSheet({
             <div className="grid min-w-0 grid-cols-1 gap-3 min-[380px]:grid-cols-2">
               <label className="grid min-w-0 gap-1.5 text-sm text-[#64564d]">
                 Dari
-                <Input type="date" value={draft.dateFrom ?? ""} max={draft.dateTo} onChange={(event) => changeDateFrom(event.target.value)} aria-label="Tanggal mulai" className="min-h-12 min-w-0 border-[#e8d9cf] bg-white text-base text-[#1d1c1b]" />
+                <SupervisorDatePicker value={draft.dateFrom ?? ""} max={draft.dateTo} onChange={changeDateFrom} label="Tanggal mulai" clearable />
               </label>
               <label className="grid min-w-0 gap-1.5 text-sm text-[#64564d]">
                 Sampai
-                <Input type="date" value={draft.dateTo ?? ""} min={draft.dateFrom} onChange={(event) => changeDateTo(event.target.value)} aria-label="Tanggal akhir" className="min-h-12 min-w-0 border-[#e8d9cf] bg-white text-base text-[#1d1c1b]" />
+                <SupervisorDatePicker value={draft.dateTo ?? ""} min={draft.dateFrom} onChange={changeDateTo} label="Tanggal akhir" clearable />
               </label>
             </div>
           </fieldset>

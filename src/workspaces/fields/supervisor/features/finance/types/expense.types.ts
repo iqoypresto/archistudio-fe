@@ -11,6 +11,7 @@ export interface ExpenseItem {
   description: string;
   proofStoredFileId: string;
   proofContentPath: string;
+  proofPhotos?: { storedFileId: string; sortOrder: number; contentPath: string }[];
   project: { id: string; code: string; name: string };
   area: { id: string; code: string; name: string };
   supervisor: { id: string; name: string };
@@ -26,11 +27,14 @@ export interface ExpenseSummary {
 
 export interface CreateExpensePayload {
   expenseId: string;
-  projectId: string;
-  areaId: string;
+  projectId?: string;
+  areaId?: string;
   category: ExpenseCategory;
   expenseDate: string;
   amount: number;
   description: string;
   proofStoredFileId: string;
+  proofStoredFileIds?: string[];
 }
+
+export type ExpenseSubmissionPhase = "idle" | "uploading" | "saving" | "success" | "failed";

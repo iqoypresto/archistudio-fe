@@ -5,9 +5,11 @@ import { usePathname } from "next/navigation";
 import { SupervisorPageContent, SupervisorPageHeader } from "./SupervisorPageLayout";
 import { cn } from "@/shared/lib/cn";
 import { SupervisorBottomNavigation } from "./SupervisorBottomNavigation";
+import { useSupervisorModalBack } from "../hooks/use-supervisor-modal-back";
 
 export function SupervisorAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  useSupervisorModalBack(pathname);
   const isHome = pathname === "/fields/supervisor/home";
   const isProjectsHome = pathname === "/fields/supervisor/projects";
   const isReportDetail = /^\/fields\/supervisor\/reports\/[^/]+$/.test(pathname);
@@ -19,7 +21,7 @@ export function SupervisorAppShell({ children }: { children: ReactNode }) {
   const showNavigation = isMainPage || isReportDetail;
 
   return (
-    <div className="supervisor-mobile project-mobile-shell relative isolate mx-auto flex min-h-dvh w-full max-w-md flex-col bg-canvas shadow-xs">
+    <div className="supervisor-mobile project-mobile-shell relative isolate mx-auto flex min-h-dvh w-full min-w-0 max-w-md overflow-x-clip flex-col bg-canvas shadow-xs">
       {!isMainPage && (
         <SupervisorPageHeader variant="child" prominentTitle={pathname === "/fields/supervisor/reports/new"}>
           {getChildPageTitle(pathname)}
@@ -27,7 +29,7 @@ export function SupervisorAppShell({ children }: { children: ReactNode }) {
       )}
 
       <main className={cn(
-        "flex-1 text-base text-text-primary",
+        "min-w-0 max-w-full flex-1 text-base text-text-primary",
         isMainPage ? "bg-[var(--project-canvas)] p-0" : "p-0",
         showNavigation
           ? isProjectsHome
@@ -51,6 +53,7 @@ export function SupervisorAppShell({ children }: { children: ReactNode }) {
 
 function getChildPageTitle(pathname: string): string {
   if (pathname === "/fields/supervisor/reports/new") return "Laporan Baru";
+  if (pathname === "/fields/supervisor/finance/new") return "Catat Pengeluaran";
   if (pathname === "/fields/supervisor/finance") return "Laporan Keuangan";
   if (pathname.startsWith("/fields/supervisor/reports/")) return "Detail Laporan";
   if (pathname.endsWith("/drawings")) return "Gambar";

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
+import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import type { DailyReportListItem } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
 
@@ -73,28 +74,12 @@ export function SupervisorHomeReportList({ reports, loading, failed, retry }: Re
           Lihat semua riwayat <ChevronRight className="size-4" />
         </Button>
       </div>
-      {loading ? (
-        <div className="flex flex-col gap-2" aria-busy="true" aria-label="Memuat laporan terbaru">
-          <Skeleton className="h-16 w-full rounded-xl" />
-          <Skeleton className="h-16 w-full rounded-xl" />
-          <Skeleton className="h-16 w-full rounded-xl" />
-        </div>
-      ) : failed ? (
-        <Card className="gap-0 rounded-[1.125rem] border border-(--project-border) bg-(--project-surface) py-0">
-          <CardContent className="p-5">
-            <p className="text-base text-(--project-text-secondary)">Laporan terbaru belum dapat dimuat.</p>
-            <Button type="button" variant="outline" onClick={retry} className="mt-3 min-h-12">Coba lagi</Button>
-          </CardContent>
-        </Card>
-      ) : reports?.length ? (
-        <ReportRows reports={reports} />
-      ) : (
-        <Card className="gap-0 rounded-[1.125rem] border border-dashed border-(--project-border) bg-(--project-surface) py-0 shadow-none">
-          <CardContent className="p-5 text-base text-(--project-text-secondary)">
-            Belum ada laporan terkirim. Laporan yang berhasil dikirim akan muncul di sini.
-          </CardContent>
-        </Card>
-      )}
+      <AsyncStateView isLoading={loading} isError={failed} data={reports} onRetry={retry}
+        isEmpty={items => items.length === 0} emptyTitle="Belum ada laporan terkirim"
+        emptyDescription="Laporan yang berhasil dikirim akan muncul di sini."
+        loadingFallback={<div className="space-y-2"><Skeleton className="h-16 w-full rounded-xl" /><Skeleton className="h-16 w-full rounded-xl" /><Skeleton className="h-16 w-full rounded-xl" /></div>}>
+        {items => <ReportRows reports={items} />}
+      </AsyncStateView>
     </section>
   );
 }

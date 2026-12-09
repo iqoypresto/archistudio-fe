@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Image as ImageIcon } from "lucide-react";
-import { Dialog, DialogTrigger } from "@/shared/components/ui/dialog";
+import { Button } from "@/shared/components/ui/button";
 import { StoredFileImage } from "@/shared/components/files/StoredFileImage";
 import { formatShortTimezone } from "@/shared/lib/formatters";
 import type { DailyReportPhotoDto } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
@@ -45,16 +45,7 @@ function PhotoTile({
   const label = caption || `Foto ${index + 1}`;
 
   return (
-    <DialogTrigger
-      onClick={onOpen}
-      render={
-        <button
-          type="button"
-          aria-label={`Buka pratinjau foto ${index + 1}${caption ? `: ${caption}` : ""}`}
-          className="group flex min-w-0 flex-col overflow-hidden rounded-xl bg-transparent text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9c471d] focus-visible:ring-offset-2"
-        />
-      }
-    >
+    <Button type="button" variant="ghost" onClick={onOpen} aria-label={`Buka pratinjau foto ${index + 1}`} className="group flex h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden rounded-xl p-0 text-left whitespace-normal">
       <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#f7eee8]">
         <StoredFileImage
           contentPath={photo.contentPath}
@@ -85,7 +76,7 @@ function PhotoTile({
           </dl>
         )}
       </div>
-    </DialogTrigger>
+    </Button>
   );
 }
 
@@ -99,12 +90,7 @@ export function SupervisorReportPhotoGallery({
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
 
   return (
-    <Dialog
-      open={activeIndex !== null}
-      onOpenChange={(open) => {
-        if (!open) setActiveIndex(null);
-      }}
-    >
+    <>
       <ReportDetailSectionCard
         title="Foto"
         trailing={<span className="shrink-0 text-xs font-medium text-[#6b605c]">{photos.length} foto</span>}
@@ -135,6 +121,6 @@ export function SupervisorReportPhotoGallery({
         activeIndex={activeIndex}
         setActiveIndex={setActiveIndex}
       />
-    </Dialog>
+    </>
   );
 }

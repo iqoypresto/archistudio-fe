@@ -1,146 +1,51 @@
 "use client";
 
-import { uploadApi } from "@/core/api/upload.api";
-import type { ProjectFilePreviewItem } from "@/shared/components/files/project-file.types";
-import { ProjectFilePreviewDialog } from "@/shared/components/files/ProjectFilePreviewDialog";
-import { Button } from "@/shared/components/ui/button";
-import { PageHeader } from "@/shared/components/ui/PageHeader";
-import { PageInfoDialog } from "@/shared/components/ui/PageInfoDialog";
-import { useCreateExpenseMutation, useExpenseListQuery, useExpenseSummaryQuery } from "@/workspaces/fields/supervisor/features/finance/hooks/expense.hooks";
-import { useSupervisorBootstrapQuery } from "@/workspaces/fields/supervisor/features/finance/hooks/supervisor-bootstrap.hooks";
-import type { ExpenseCategory } from "@/workspaces/fields/supervisor/features/finance/types/expense.types";
+import Link from "next/link";
 import { Plus } from "lucide-react";
-import { useState, type FormEvent } from "react";
-import { toast } from "sonner";
-import { ExpenseFormCard } from "./ExpenseFormCard";
+import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
+import { SupervisorPageLayout, SupervisorPageTitle } from "@/workspaces/fields/supervisor/shell/SupervisorPageLayout";
+import { ExpenseProjectContext } from "./ExpenseProjectContext";
+import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
+import { useExpenseContextQuery } from "../hooks/expense.hooks";
+import { useExpenseNavigation } from "../hooks/use-expense-navigation";
+import type { ExpenseContext } from "../types/expense-context.types";
 import { ExpenseSummaryAndHistory } from "./ExpenseSummaryAndHistory";
 
-const todayJakarta = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-
-function mondayOf(dateValue: string): string {
-  const d = new Date(`${dateValue}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
-  return d.toISOString().slice(0, 10);
-}
-
-function shiftDays(dateValue: string, days: number): string {
-  const d = new Date(`${dateValue}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-}
-
 export function SupervisorFinancePage() {
-  const supervisorTheme = true;
-  const bootstrap = useSupervisorBootstrapQuery();
-  const areas = bootstrap.data?.expenseAreas ?? [];
-  const projects = bootstrap.data?.expenseProjects ?? [];
-
-  const [projectId, setProjectId] = useState("");
-  const selectedProjectId = projectId || projects[0]?.id || "";
-  const [weekStart, setWeekStart] = useState(() => mondayOf(todayJakarta()));
-  const [page, setPage] = useState(1);
-  const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
-  const [isFormOpen, setFormOpen] = useState(false);
-  const [areaId, setAreaId] = useState("");
-  const [category, setCategory] = useState<ExpenseCategory>("MEAL");
-  const [expenseDate, setExpenseDate] = useState(todayJakarta);
-  const [amount, setAmount] = useState("");
-  const [description, setDescription] = useState("");
-  const [proof, setProof] = useState<File | null>(null);
-  const [progress, setProgress] = useState<number | null>(null);
-
-  const list = useExpenseListQuery(selectedProjectId, "fields/supervisor", page);
-  const summary = useExpenseSummaryQuery(selectedProjectId, weekStart, "fields/supervisor");
-  const createExpense = useCreateExpenseMutation();
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!selectedProjectId || !areaId || !proof || !description.trim() || Number(amount) <= 0) {
-      toast.error("Lengkapi proyek, area, kategori, tanggal, nominal, keterangan, dan bukti foto.");
-      return;
-    }
-    const expenseId = crypto.randomUUID();
-    try {
-      setProgress(0);
-      const uploaded = await uploadApi.uploadFile(
-        { purpose: "expense-proof", projectId: selectedProjectId, areaId, expenseId, expenseDate },
-        proof, proof.type as "image/jpeg" | "image/png", setProgress, proof.name,
-      );
-      const proofStoredFileId = uploaded.storedFileId;
-      const payload = { expenseId, projectId: selectedProjectId, areaId, category, expenseDate, amount: Number(amount), description: description.trim(), proofStoredFileId };
-      await createExpense.mutateAsync(payload);
-      setAmount(""); setDescription(""); setProof(null); setFormOpen(false); setProgress(null);
-      toast.success("Pengeluaran berhasil dicatat.");
-    } catch (error) {
-      setProgress(null);
-      toast.error(error instanceof Error ? error.message : "Pengeluaran gagal disimpan.");
-    }
-  }
-
-  return (
-    <div className="supervisor-finance-theme space-y-4 px-4 py-5 tabular-nums">
-      <PageHeader
-        title="Laporan Keuangan"
-        titleSuffix={
-          <PageInfoDialog
-            title="Tentang Laporan Keuangan"
-            description="Catat setiap pengeluaran operasional pada proyek aktif beserta bukti fotonya."
-          />
-        }
-        action={
-          <Button type="button" size="sm" onClick={() => setFormOpen((v) => !v)} className="h-11 w-full gap-1.5 text-xs sm:h-9 sm:w-auto">
-            <Plus className="size-3.5" /> Catat Pengeluaran
-          </Button>
-        }
-      />
-
-      {isFormOpen && (
-        <ExpenseFormCard
-          supervisorTheme={supervisorTheme}
-          areas={areas}
-          selectedProjectId={selectedProjectId}
-          areaId={areaId}
-          category={category}
-          expenseDate={expenseDate}
-          maxDate={todayJakarta()}
-          amount={amount}
-          description={description}
-          proof={proof}
-          progress={progress}
-          isPending={createExpense.isPending}
-          onAreaChange={setAreaId}
-          onCategoryChange={setCategory}
-          onDateChange={setExpenseDate}
-          onAmountChange={setAmount}
-          onDescriptionChange={setDescription}
-          onProofChange={setProof}
-          onCancel={() => setFormOpen(false)}
-          onSubmit={submit}
-        />
-      )}
-
-      <ExpenseSummaryAndHistory
-        supervisorTheme={supervisorTheme}
-        projects={projects}
-        selectedProjectId={selectedProjectId}
-        weekStart={weekStart}
-        weekEnd={shiftDays(weekStart, 6)}
-        summary={summary.data}
-        items={list.data?.data}
-        meta={list.data?.meta}
-        page={page}
-        isLoading={list.isLoading}
-        isError={list.isError}
-        error={list.error}
-        onProjectChange={(nextId) => { setProjectId(nextId); setAreaId(""); setPage(1); }}
-        onShiftWeek={(days) => setWeekStart((d) => shiftDays(d, days))}
-        onRetry={() => void list.refetch()}
-        onPageChange={setPage}
-        onPreviewFile={setPreviewFile}
-      />
-
-      <ProjectFilePreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} showImageRetry={supervisorTheme} />
+  const query = useExpenseContextQuery();
+  return <SupervisorPageLayout headerContent={<SupervisorPageTitle>Laporan Keuangan</SupervisorPageTitle>}>
+    <div className="space-y-5 tabular-nums">
+      <AsyncStateView isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data}
+        onRetry={() => void query.refetch()} loadingFallback={<SupervisorContentSkeleton variant="finance" />}>
+        {context => <FinanceContent context={context} />}
+      </AsyncStateView>
     </div>
-  );
+  </SupervisorPageLayout>;
+}
+
+function FinanceContent({ context }: { context: ExpenseContext }) {
+  const navigation = useExpenseNavigation();
+  const options = [...(context.active ? [context.active] : []), ...context.history];
+  const selected = navigation.areaId ? options.find(item => item.area.id === navigation.areaId) : options[0];
+  return <>
+    <div className="space-y-3">
+      {selected && <ExpenseProjectContext context={selected} active={selected.area.id === context.active?.area.id} />}
+      {options.length > 1 ? <div className="space-y-2">
+        <label htmlFor="expense-context" className="text-sm font-medium">Konteks pengeluaran</label>
+        <Select value={selected?.area.id ?? ""} onValueChange={value => { if (value) navigation.setArea(value); }}>
+          <SelectTrigger id="expense-context" className="h-auto min-h-12 text-base"><SelectValue>{selected ? `${selected.project.name} / ${selected.area.name}` : "Pilih konteks"}</SelectValue></SelectTrigger>
+          <SelectContent className="supervisor-ui" alignItemWithTrigger={false}>
+            {options.map(item => <SelectItem key={item.area.id} value={item.area.id}>{item.project.name} / {item.area.name}{item.area.id === context.active?.area.id ? " (aktif)" : " (riwayat)"}</SelectItem>)}
+          </SelectContent>
+        </Select>
+      </div> : null}
+      {context.active ? <Link href="/fields/supervisor/finance/new" className={buttonVariants({ className: "min-h-12 w-full gap-2 text-base" })}><Plus className="size-5" />Catat Pengeluaran</Link>
+        : <p role="status" className="rounded-xl border border-border p-4 text-base text-text-secondary">Tidak ada penugasan aktif. Anda tetap dapat membaca riwayat pengeluaran.</p>}
+      {selected && selected.area.id !== context.active?.area.id && <p className="text-sm text-text-secondary">Konteks riwayat. Pengeluaran baru selalu mengikuti penugasan aktif.</p>}
+    </div>
+    {selected ? <ExpenseSummaryAndHistory key={`${selected.area.id}:${navigation.weekStart}`} context={selected} navigation={navigation} />
+      : <p className="py-8 text-center text-text-secondary">Belum ada pengeluaran yang dapat ditampilkan.</p>}
+  </>;
 }

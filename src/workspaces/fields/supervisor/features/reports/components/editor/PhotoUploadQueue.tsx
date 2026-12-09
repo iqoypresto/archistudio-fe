@@ -1,10 +1,13 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import Image from "next/image";
-import { Camera, Loader2, Trash2 } from "lucide-react";
+import { StoredFileImage } from "@/shared/components/files/StoredFileImage";
+import { Camera, Loader2, Trash2, Pencil } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
+import { PhotoCaptionDialog } from "./PhotoCaptionDialog";
+import { Progress } from "@/shared/components/ui/progress";
 import { StatusBadge } from "@/shared/components/ui/StatusBadge";
 import { MAX_REPORT_PHOTOS } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
 import type { PhotoQueueItem } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
@@ -18,6 +21,8 @@ export function PhotoUploadQueue({ items, disabled, onAddFiles, onReplaceFile, o
   onCaptionChange: (id: string, caption: string) => void;
   onRemove: (id: string) => void;
 }) {
+  const [captionId, setCaptionId] = useState<string | null>(null);
+  const captionPhoto = items.find(item => item.id === captionId);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const replacementId = useRef<string | null>(null);
   const canAddMore = items.length < MAX_REPORT_PHOTOS;
@@ -56,22 +61,28 @@ export function PhotoUploadQueue({ items, disabled, onAddFiles, onReplaceFile, o
       {items.map((item, index) => <article key={item.id} className="min-w-0 space-y-2 rounded-2xl border border-border bg-surface p-2 shadow-xs">
         <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary">
           {item.previewUrl && !["image/heic", "image/heif"].includes(item.contentType) && <Image src={item.previewUrl} alt={`Foto laporan ${index + 1}`} fill unoptimized sizes="(max-width: 640px) 45vw, 240px" className="object-cover" />}
-          {(!item.previewUrl || ["image/heic", "image/heif"].includes(item.contentType)) && <div className="grid h-full place-items-center p-2 text-center text-sm text-text-secondary">{item.storedFileId ? "Foto tersimpan" : item.file ? "Foto iPhone siap dikirim" : "Foto perlu dipilih ulang"}</div>}
-          <button type="button" aria-label={`Hapus foto ${index + 1}`} disabled={disabled || item.status === "uploading"} onClick={() => onRemove(item.id)} style={{ width: 32, height: 32, minWidth: 32, minHeight: 32, maxWidth: 32, maxHeight: 32, borderRadius: "50%" }} className="absolute right-2 top-2 grid place-items-center bg-white text-primary shadow">
+          {item.status === "uploaded" && item.storedFileId && ["image/heic", "image/heif"].includes(item.contentType)
+            ? <StoredFileImage contentPath={`/files/${item.storedFileId}/content`} variant="thumb" alt={`Foto laporan ${index + 1}`} className="size-full object-cover" fallbackClassName="size-full" />
+            : (!item.previewUrl || ["image/heic", "image/heif"].includes(item.contentType)) && <div className="grid h-full place-items-center p-2 text-center text-sm text-text-secondary">{item.storedFileId ? "Foto tersimpan" : item.file ? "Foto iPhone siap dikirim" : "Foto perlu dipilih ulang"}</div>}
+          <Button type="button" aria-label={`Hapus foto ${index + 1}`} disabled={disabled || item.status === "uploading"} onClick={() => onRemove(item.id)} variant="secondary" size="icon" className="absolute right-2 top-2 !size-11 !min-h-11 !min-w-11 rounded-full bg-surface text-primary shadow">
             <Trash2 aria-hidden="true" className="size-4" />
-          </button>
-          {item.status === "uploading" && item.progress > 0 && <div role="progressbar" aria-label={`Progres unggah foto ${index + 1}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={item.progress} className="absolute inset-x-2 bottom-2 h-2 overflow-hidden rounded-full bg-white/70"><div className="h-full bg-primary transition-[width]" style={{ width: `${item.progress}%` }} /></div>}
+          </Button>
+          {item.status === "uploading" && <Progress value={item.progress} aria-label={`Progres unggah foto ${index + 1}`} className="absolute inset-x-2 bottom-2 w-auto" />}
         </div>
-        <Input aria-label={`Keterangan foto ${index + 1}`} value={item.caption} disabled={disabled} onChange={(event) => onCaptionChange(item.id, event.target.value)} placeholder="Keterangan foto" className="h-10 rounded-xl px-2 text-sm" />
-        <div role="status" className="flex min-h-8 items-center justify-between gap-1 text-xs">
-          <StatusBadge tone={item.status === "failed" ? "danger" : item.status === "uploaded" ? "success" : item.status === "local" ? "muted" : "info"}>
+        <div role="status" className="flex min-h-8 w-full flex-col items-stretch gap-2 text-sm [&_[data-slot=badge]]:w-full [&_[data-slot=badge]]:justify-center [&_[data-slot=badge]]:whitespace-normal">
+          <StatusBadge className="h-auto min-h-8 w-full justify-center whitespace-normal px-2 py-1 text-center text-sm leading-5" tone={item.status === "failed" ? "danger" : item.status === "uploaded" ? "success" : item.status === "local" ? "muted" : "info"}>
             {item.status === "compressing" || item.status === "signing" ? <><Loader2 className="mr-1 inline size-3 animate-spin" />Menyiapkan…</> : item.status === "failed" ? "Gagal" : item.status === "uploading" ? (item.progress > 0 ? `Mengunggah ${item.progress}%` : "Mengunggah…") : item.status === "uploaded" ? "Terunggah" : "Siap dikirim"}
           </StatusBadge>
-          {item.status === "failed" && item.file && <button type="button" disabled={disabled} className="font-semibold text-status-danger-fg underline disabled:opacity-50" onClick={() => onRetry(item.id)}>Coba lagi</button>}
-          {item.status === "failed" && !item.file && <button type="button" disabled={disabled} className="font-semibold text-primary underline disabled:opacity-50" onClick={() => openReplacementPicker(item.id)}>Pilih ulang</button>}
+          {item.status === "failed" && item.file && <Button type="button" disabled={disabled} variant="outline" className="w-full whitespace-normal font-semibold text-status-danger-fg underline disabled:opacity-50" onClick={() => onRetry(item.id)}>Coba lagi</Button>}
+          {item.status === "failed" && !item.file && <Button type="button" disabled={disabled} variant="outline" className="w-full whitespace-normal font-semibold text-primary underline disabled:opacity-50" onClick={() => openReplacementPicker(item.id)}>Pilih ulang</Button>}
+        </div>
+        <div className="space-y-2">
+          {item.caption.trim() && <p className="line-clamp-2 break-words px-1 text-sm leading-5 text-text-secondary">{item.caption}</p>}
+          <Button type="button" variant="outline" disabled={disabled} onClick={() => setCaptionId(item.id)} className="h-auto min-h-11 w-full whitespace-normal px-2 text-sm"><Pencil className="size-4 shrink-0" />{item.caption ? "Edit" : "Tambah"} keterangan</Button>
         </div>
       </article>)}
-      {items.length > 0 && canAddMore && <button type="button" disabled={disabled} onClick={openAddPicker} aria-label="Tambah foto" className="grid aspect-square place-items-center rounded-2xl border border-dashed border-primary/70 text-primary"><Camera aria-hidden="true" className="size-9" /></button>}
+      {items.length > 0 && canAddMore && <Button type="button" disabled={disabled} onClick={openAddPicker} variant="outline" aria-label="Tambah foto" className="grid h-auto aspect-square place-items-center rounded-2xl border border-dashed border-primary/70 text-primary"><Camera aria-hidden="true" className="size-9" /></Button>}
     </div>
+    {captionPhoto && <PhotoCaptionDialog key={captionPhoto.id} photo={captionPhoto} index={items.findIndex(item => item.id === captionPhoto.id)} total={items.length} disabled={disabled} onClose={() => setCaptionId(null)} onSave={onCaptionChange} />}
   </div>;
 }

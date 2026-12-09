@@ -11,6 +11,7 @@ export interface ExpenseItem {
   description: string;
   proofStoredFileId: string;
   proofContentPath: string;
+  proofPhotos?: { storedFileId: string; sortOrder: number; contentPath: string }[];
   project: { id: string; code: string; name: string };
   area: { id: string; code: string; name: string };
   supervisor: { id: string; name: string };

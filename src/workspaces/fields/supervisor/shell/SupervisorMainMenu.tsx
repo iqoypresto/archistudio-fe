@@ -60,7 +60,7 @@ export function SupervisorMainMenu({ tone = "hero" }: { tone?: "hero" | "surface
         side="right"
         overlayClassName="bg-black/55 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none"
         closeButtonLabel="Tutup menu"
-        className="supervisor-main-menu-panel h-full overflow-y-auto rounded-l-[1.5rem] border-l border-[var(--project-border)] !bg-white px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1rem)] text-[var(--project-text-heading)] shadow-2xl"
+        className="supervisor-ui supervisor-main-menu-panel h-full overflow-y-auto rounded-l-[1.5rem] border-l border-[var(--project-border)] !bg-white px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1rem)] text-[var(--project-text-heading)] shadow-2xl"
       >
         <SheetHeader className="flex-row items-center gap-3 px-0 py-2 pr-10">
           {view !== "menu" && (

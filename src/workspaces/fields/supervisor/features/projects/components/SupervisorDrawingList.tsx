@@ -1,11 +1,12 @@
 "use client";
+import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
 
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Input } from "@/shared/components/ui/input";
 import { ProjectFileCard } from "@/shared/components/files/ProjectFileCard";
-import { ProjectFilePreviewDialog } from "@/shared/components/files/ProjectFilePreviewDialog";
+import { SupervisorFilePreview } from "@/workspaces/fields/supervisor/components/SupervisorFilePreview";
 import { useProjectDrawingsQuery } from "@/workspaces/fields/supervisor/features/projects/hooks/drawing.hooks";
 import { useProjectDetailQuery } from "@/workspaces/fields/supervisor/features/projects/hooks/project.hooks";
 import { openProjectFile } from "@/shared/components/files/project-file.utils";
@@ -33,14 +34,14 @@ export function SupervisorDrawingList({ projectId }: { projectId: string }) {
         <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama file"
           aria-label="Cari nama file gambar" className="h-14 rounded-[1.125rem] border-[var(--project-border)] bg-white pl-12 text-base text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
       </label>
-      <AsyncStateView isLoading={drawingsQuery.isLoading} isError={drawingsQuery.isError} error={drawingsQuery.error}
+      <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="files" />} isLoading={drawingsQuery.isLoading} isError={drawingsQuery.isError} error={drawingsQuery.error}
         data={filteredFiles} isEmpty={(items) => items.length === 0} onRetry={() => void drawingsQuery.refetch()}
         emptyTitle={search.trim() ? "File tidak ditemukan" : "Belum ada gambar di project ini"}
         emptyDescription={search.trim() ? "Coba kata kunci nama file yang lain." : "Gambar project yang tersedia akan muncul di sini."}>
         {(items) => <div className="space-y-3">{items.map((file) => <ProjectFileCard key={file.id} file={file}
           onOpen={(item) => openProjectFile(item, setPreviewFile)} />)}</div>}
       </AsyncStateView>
-      <ProjectFilePreviewDialog file={previewFile} onClose={() => setPreviewFile(null)} />
+      <SupervisorFilePreview file={previewFile} onClose={() => setPreviewFile(null)} />
     </div>
   );
 }

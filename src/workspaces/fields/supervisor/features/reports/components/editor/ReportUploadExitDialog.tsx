@@ -1,7 +1,8 @@
 "use client";
 
+import { SupervisorDialogContent } from "@/workspaces/fields/supervisor/components/SupervisorDialog";
 import { Button } from "@/shared/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 
 export function ReportUploadExitDialog({
   open,
@@ -21,7 +22,7 @@ export function ReportUploadExitDialog({
   onCancelUpload: () => void;
 }) {
   return <Dialog open={open} onOpenChange={(next) => { if (!cancelling) onOpenChange(next); }}>
-    <DialogContent
+    <SupervisorDialogContent
       role="alertdialog"
       aria-labelledby="upload-exit-title"
       aria-describedby="upload-exit-description"
@@ -45,6 +46,6 @@ export function ReportUploadExitDialog({
           {cancelling ? "Membatalkan…" : "Batalkan upload & keluar"}
         </Button>}
       </DialogFooter>
-    </DialogContent>
+    </SupervisorDialogContent>
   </Dialog>;
 }
