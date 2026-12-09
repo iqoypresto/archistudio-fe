@@ -89,7 +89,7 @@ export function ReportReview({
         <div className="mt-3 border-t border-border" />
         <div className="mt-3 flex items-center gap-2 overflow-x-auto">
           {photos.slice(0, 4).map((photo, index) =>
-            photo.previewUrl ? (
+            photo.previewUrl && !["image/heic", "image/heif"].includes(photo.contentType) ? (
               <Image
                 key={photo.id}
                 src={photo.previewUrl}

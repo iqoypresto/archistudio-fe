@@ -1,4 +1,5 @@
 "use client";
+import { listenForLogout } from "@/core/auth/auth-lifecycle";
 
 import { useEffect, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -27,6 +28,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     configureHttpAuthAdapter({
       clearSession: () => useAuthStore.getState().clearSession(),
     });
+    const unlistenLogout = listenForLogout(() => useAuthStore.getState().clearSession(false));
     const unregisterAuthCleanup = registerAuthSessionCleanup(clearStoredFileCache);
     let previousUserId = useAuthStore.getState().user?.id ?? null;
     const unsubscribe = useAuthStore.subscribe((state) => {
@@ -39,6 +41,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       queryClient.clear();
     });
     return () => {
+      unlistenLogout();
       unsubscribe();
       unregisterAuthCleanup();
       configureHttpAuthAdapter(null);

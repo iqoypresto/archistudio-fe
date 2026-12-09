@@ -42,7 +42,7 @@ class ReportApi {
   }
 
   async submitNew(payload: SubmitReportPayload & { sessionId: string }): Promise<DailyReportDetail> {
-    const res = await api.post<ApiResponse<DailyReportDetail>>(apiSurfacePath("fields/supervisor", "/reports/submit"), payload);
+    const res = await api.post<ApiResponse<DailyReportDetail>>(apiSurfacePath("fields/supervisor", "/reports/submit"), payload, { timeout: 45_000 });
     return res.data.data;
   }
 

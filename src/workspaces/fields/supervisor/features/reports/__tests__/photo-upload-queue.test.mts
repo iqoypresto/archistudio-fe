@@ -33,14 +33,14 @@ function makeQueueItem(
 }
 
 describe("TASK-06 Frontend Upload Validation & Retry Queue", () => {
-  it("[AC-08.2 / BR-16] menolak jumlah foto < 1 atau > 10 serta format selain JPG/PNG/WebP", () => {
+  it("[AC-08.2 / BR-16] menolak jumlah foto < 1 atau > 15 serta format selain JPG/PNG/HEIC", () => {
     const emptyCheck = validateSelectedPhotoFiles(0, []);
     assert.equal(emptyCheck.ok, false);
     if (!emptyCheck.ok) {
       assert.equal(emptyCheck.code, "INVALID_PHOTO_COUNT");
     }
 
-    const overLimitCheck = validateSelectedPhotoFiles(9, [
+    const overLimitCheck = validateSelectedPhotoFiles(14, [
       { name: "a.jpg", type: "image/jpeg", size: 1024 },
       { name: "b.png", type: "image/png", size: 1024 },
     ]);
@@ -49,6 +49,9 @@ describe("TASK-06 Frontend Upload Validation & Retry Queue", () => {
       assert.equal(overLimitCheck.code, "INVALID_PHOTO_COUNT");
     }
 
+    assert.equal(validateSelectedPhotoFiles(14, [{ name: "ok.jpg", type: "image/jpeg", size: 1024 }]).ok, true);
+    assert.equal(validateSelectedPhotoFiles(0, [{ name: "iphone.heic", type: "image/heic", size: 1024 }]).ok, true);
+    assert.equal(validateSelectedPhotoFiles(0, [{ name: "new.webp", type: "image/webp", size: 1024 }]).ok, false);
     const badMimeCheck = validateSelectedPhotoFiles(0, [
       { name: "dokumen.pdf", type: "application/pdf", size: 2048 },
     ]);
@@ -58,7 +61,7 @@ describe("TASK-06 Frontend Upload Validation & Retry Queue", () => {
     }
 
     const validCheck = validateSelectedPhotoFiles(1, [
-      { name: "progres.webp", type: "image/webp", size: 50_000 },
+      { name: "progres.heic", type: "image/heic", size: 50_000 },
     ]);
     assert.equal(validCheck.ok, true);
   });

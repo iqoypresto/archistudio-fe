@@ -1,5 +1,6 @@
 "use client";
 
+import { useOwnerMaintenance } from "../hooks/use-owner-maintenance";
 import { useState } from "react";
 import { DashboardAreaTable } from "@/workspaces/office/features/dashboard/components/DashboardAreaTable";
 import { DashboardFilterBar } from "@/workspaces/office/features/dashboard/components/DashboardFilterBar";
@@ -44,6 +45,7 @@ export function DashboardContent() {
     { enabled: activeTab === "supervisors" },
   );
 
+  useOwnerMaintenance(Boolean(summaryQuery.data));
   const filteredAreas = summaryQuery.data?.areas ?? [];
   const filteredSupervisors = latenessQuery.data?.data ?? [];
 

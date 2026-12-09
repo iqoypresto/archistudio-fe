@@ -1,3 +1,4 @@
+import { clearPrivateClientState, publishLogout } from "./auth-lifecycle";
 import { create } from "zustand";
 import type { AuthUserProfile } from "@/core/types/auth.types";
 import type { UserRole } from "./role";
@@ -8,7 +9,7 @@ export interface AuthState {
   isHydrated: boolean;
   setSession: (payload: { user: AuthUserProfile }) => void;
   setUser: (user: AuthUserProfile) => void;
-  clearSession: () => void;
+  clearSession: (broadcast?: boolean) => void;
   hydrateFromStorage: () => void;
 }
 const cleanupListeners = new Set<() => void>();
@@ -28,12 +29,14 @@ export function getDefaultRouteForRole(role: UserRole): string {
 export const useAuthStore = create<AuthState>((set, get) => ({
   user: null, isHydrated: false,
   setSession: ({ user }) => {
-    if (get().user?.id && get().user?.id !== user.id) cleanupListeners.forEach((listener) => listener());
+    if (get().user?.id && get().user?.id !== user.id) { clearPrivateClientState(); cleanupListeners.forEach((listener) => listener()); }
     removeLegacyCredentials();
     set({ user, isHydrated: true });
   },
   setUser: (user) => set({ user }),
-  clearSession: () => {
+  clearSession: (broadcast = true) => {
+    clearPrivateClientState();
+    if (broadcast) publishLogout();
     cleanupListeners.forEach((listener) => listener());
     removeLegacyCredentials();
     set({ user: null, isHydrated: true });
