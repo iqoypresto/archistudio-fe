@@ -18,10 +18,14 @@ describe("Shared upload client after removing workspace arguments", () => {
         data: { success: true, data } });
       if (config.url === "/auth/csrf") return respond({ csrfToken: "test-csrf" });
       calls.push(`${config.method} ${config.url}`);
-      assert.equal(config.signal, controller.signal);
+      assert.ok(config.signal);
+      assert.equal(config.signal.aborted, controller.signal.aborted);
       assert.equal(config.headers.get("X-CSRF-Token"), "test-csrf");
       if (config.url === "/uploads/sessions") {
-        assert.deepEqual(JSON.parse(config.data), { purpose: "drawing", projectId: "project", file: {
+        const payload = JSON.parse(config.data);
+        assert.match(payload.file.requestId, /^[0-9a-f-]{36}$/);
+        delete payload.file.requestId;
+        assert.deepEqual(payload, { purpose: "drawing", projectId: "project", file: {
           fileName: "photo.jpg", contentType: "image/jpeg", fileSizeBytes: 4 } });
         return respond(receipt);
       }

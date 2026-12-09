@@ -1,6 +1,6 @@
 # Peta arsitektur FE aktif
 
-Snapshot 8 Desember 2026; [versi sebelum refactor](history/ARSITEKTUR-FE-2026-12-07.md) adalah riwayat dan masih menyebut Bearer/localStorage.
+Snapshot diperbarui 9 Desember 2026; [versi sebelum refactor](history/ARSITEKTUR-FE-2026-12-07.md) adalah riwayat dan masih menyebut Bearer/localStorage.
 
 ```text
 fe/src/
@@ -65,4 +65,12 @@ Office dan SM mengunduh export expense sebagai Blob bernama `pengeluaran-<weekSt
 
 ## Konfigurasi Next dan batas verifikasi
 
-`next.config.ts` memakai rewrite `/api/:path*` ke `API_PROXY_TARGET` bila `NEXT_PUBLIC_API_URL` relatif, header keamanan dasar, dan CSP **Report-Only**. Mode satu origin mengurangi masalah cookie lintas situs; produksi tetap memerlukan HTTPS, CORS yang tepat, uji cookie pada browser target, dan evaluasi CSP enforcement. Tes FE memakai Node test runner; audit terakhir mencatat 20 suite/76 test lulus dan build 46 halaman. Hasil itu tidak menguji perilaku nyata pada semua viewport, koneksi Drive atau database production.
+`next.config.ts` memakai rewrite `/api/:path*` ke `API_PROXY_TARGET` bila `NEXT_PUBLIC_API_URL` relatif, header keamanan dasar, dan CSP **Report-Only**. Mode satu origin mengurangi masalah cookie lintas situs; produksi tetap memerlukan HTTPS, CORS yang tepat, uji cookie pada browser target, dan evaluasi CSP enforcement. Tes FE memakai Node test runner; audit terakhir mencatat 20 suite/78 test lulus dan build 46 halaman. Hasil itu tidak menguji perilaku nyata pada semua viewport, koneksi Drive atau database production.
+
+## Modul perbaikan unggah/laporan
+
+`core/auth/auth-lifecycle.ts` mengelola auth generation, abort signal, penghapusan draft privat dan broadcast logout. `auth.store.ts` serta `shared/providers/AppProviders.tsx` menghubungkannya ke cache/session serta event antartab. `core/api/upload.api.ts` menggabungkan signal pemanggil dengan signal sesi dan memberi completion timeout/retry terbatas.
+
+Fitur reports SPV memisahkan penyimpanan sementara per akun (`supervisor-report-session.ts`, `use-report-draft.ts`), policy foto (`photo-queue.schema.ts`), dua worker upload (`report-photo-queue.ts`, `use-photo-upload-queue.ts`), serta alur editor existing (`report-form-flow.ts`). `PhotoUploadQueue` dan `ReportReview` menangani HEIC dengan placeholder bila belum dapat dipreview. Kuota 15 serta format baru mengikuti BE; JPEG/PNG dikompresi FE, HEIC dinormalisasi BE.
+
+`office/features/dashboard/hooks/use-owner-maintenance.ts` memanggil API maintenance hanya untuk Owner setelah data utama siap; error tidak menahan dashboard. `office/features/daily-reports/api/pdf-export.api.ts` memakai timeout 75 detik; cache PDF privat tetap BE, bukan cache gambar preview FE. [Checklist browser](UJI-MANUAL-UPLOAD-LAPORAN-2026-12-09.md) belum dijalankan.

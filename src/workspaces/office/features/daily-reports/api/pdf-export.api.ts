@@ -49,7 +49,7 @@ async function requestPdfFile(
   params: Record<string, string>,
   fallback: string,
 ): Promise<GeneratedPdfFile> {
-  const response = await api.get(path, { params, responseType: "blob", validateStatus: () => true });
+  const response = await api.get(path, { params, responseType: "blob", timeout: 75_000, validateStatus: () => true });
   if (response.status >= 400) await throwPdfError(response.data as Blob, response.status);
   return {
     blob: new Blob([response.data as BlobPart], { type: "application/pdf" }),

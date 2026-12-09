@@ -5,7 +5,7 @@ import { useAuthStore } from "@/core/auth/auth.store";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { defineStepper } from "@stepperize/react/headless";
+import { flow, STEP_IDS, isReadyLocally } from "../../lib/report-form-flow";
 import { useForm, useWatch } from "react-hook-form";
 import { Card, CardContent } from "@/shared/components/ui/card";
 import { refreshSupervisorReportQueries, useSubmitNewReportMutation } from "@/workspaces/fields/supervisor/features/reports/hooks/use-supervisor-reports";
@@ -28,9 +28,6 @@ import { FinalSubmitDialog } from "./ReportConfirmations";
 import { ReportFooter } from "./ReportFooter";
 import { ReportUploadExitDialog } from "./ReportUploadExitDialog";
 import { SubmissionScreen, type SubmissionStatus } from "./SubmissionScreen";
-const flow = defineStepper([{ id: "details", title: "Keterangan" }, { id: "photos", title: "Foto" }, { id: "confirmation", title: "Konfirmasi" }]);
-const STEP_IDS = ["details", "photos", "confirmation"] as const;
-const isReadyLocally = (items: Array<{ status: string }>) => items.length > 0 && items.length <= 10 && items.every((item) => item.status === "local" || item.status === "uploaded");
 export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask: SupervisorAreaTaskStatus; reportDate: string }) {
   const router = useRouter();
   const queryClient = useQueryClient();
@@ -73,7 +70,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
       return;
     }
     if (draft.step === 2) {
-      if (!isReadyLocally(photoQueue.items)) { setStepError(photoQueue.items.some((photo) => photo.status === "failed") ? "Perbaiki foto gagal atau pilih ulang foto yang belum tersedia sebelum melanjutkan." : "Pilih minimal 1 dan maksimal 10 foto sebelum melanjutkan."); return; }
+      if (!isReadyLocally(photoQueue.items)) { setStepError(photoQueue.items.some((photo) => photo.status === "failed") ? "Perbaiki foto gagal atau pilih ulang foto yang belum tersedia sebelum melanjutkan." : "Pilih minimal 1 dan maksimal 15 foto sebelum melanjutkan."); return; }
       await stepper.next({ data: photoQueue.items.map(({ id, fileName, caption }) => ({ id, fileName, caption })), complete: true });
       return;
     }
@@ -173,9 +170,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
       setCancellingUpload(false);
     }
   }, [cancellingUpload, draft, router]);
-  const returnToReportList = useCallback((): void => {
-    router.replace("/fields/supervisor/reports");
-  }, [router]);
+  const returnToReportList = useCallback(() => router.replace("/fields/supervisor/reports"), [router]);
   const transferStarted = photoQueue.items.some((photo) => photo.status === "uploading" && photo.progress > 0);
   const uploadProgress = transferStarted ? Math.round(photoQueue.items.reduce((sum, photo) => sum + (photo.status === "uploaded" ? 100 : photo.status === "uploading" ? photo.progress : 0), 0) / photoQueue.items.length) : undefined;
   return <div className="report-form-theme space-y-4">

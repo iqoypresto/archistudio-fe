@@ -1,3 +1,4 @@
+import { getAuthGeneration } from "@/core/auth/auth-lifecycle";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { UseFormReturn } from "react-hook-form";
 import { buildDefaultReportValues, type ReportFormValues } from "@/workspaces/fields/supervisor/features/reports/schemas/report.schema";
@@ -48,6 +49,7 @@ export function useSupervisorReportDraft({
   restorePhotos: (items: PersistedReportPhoto[]) => void;
   requireReselection: () => void;
 }) {
+  const [authGeneration] = useState(getAuthGeneration);
   const draftKey = useMemo(() => supervisorReportDraftKey(areaId, reportDate), [areaId, reportDate]);
   const [step, setStep] = useState<ReportStep>(1);
   const [uploadSession, setUploadSession] = useState<UploadSession | null>(null);
@@ -91,7 +93,7 @@ export function useSupervisorReportDraft({
   }, [form, requireReselection, restorePhotos, draftKey]);
 
   const persist = useCallback((values: ReportFormValues) => {
-    if (!draftReady || completed) return;
+    if (!draftReady || completed || getAuthGeneration() !== authGeneration) return;
     const persistedPhotos = photos.map(toPersistedPhoto);
     const hasWork = hasMeaningfulValues(values) || step > 1 || Boolean(uploadSession) || persistedPhotos.length > 0;
     if (!hasWork) {
@@ -114,7 +116,7 @@ export function useSupervisorReportDraft({
     });
     setDraftSaved(saved);
     setStorageWarning(saved ? null : "Browser tidak dapat menyimpan isian sementara. Jangan tutup tab sebelum laporan terkirim.");
-  }, [completed, draftReady, photos, step, draftKey, uploadSession]);
+  }, [authGeneration, completed, draftReady, photos, step, draftKey, uploadSession]);
 
   useEffect(() => {
     if (!draftReady) return;

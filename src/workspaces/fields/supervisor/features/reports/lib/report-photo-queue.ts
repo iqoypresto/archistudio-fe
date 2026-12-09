@@ -1,7 +1,7 @@
 import type { SupportedImageMime } from "@/core/api/upload.types";
 import { readPhotoTakenAt } from "@/workspaces/fields/supervisor/features/reports/lib/photo-exif";
 import type { PersistedReportPhoto } from "@/workspaces/fields/supervisor/features/reports/lib/supervisor-report-session";
-import { isSupportedImageMime } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
+import { isSupportedImageMime, resolvePhotoMime } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
 import type { PhotoQueueItem } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
 import type { ReportPhotoInput } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
 import imageCompression from "browser-image-compression";
@@ -45,10 +45,10 @@ export function requireQueueReselection(items: PhotoQueueItem[]): PhotoQueueItem
 }
 
 async function prepareReportPhoto(file: File, id: string, signal?: AbortSignal): Promise<PhotoQueueItem> {
-  const contentType: SupportedImageMime = isSupportedImageMime(file.type) ? file.type : "image/jpeg";
+  const contentType: SupportedImageMime = isSupportedImageMime(resolvePhotoMime(file)) ? resolvePhotoMime(file) as SupportedImageMime : "image/jpeg";
   const exifResult = await readPhotoTakenAt(file);
   if (signal?.aborted) throw signal.reason ?? new Error("Kompresi foto dibatalkan.");
-  const compressed = await imageCompression(file, {
+  const compressed = contentType === "image/heic" || contentType === "image/heif" ? file : await imageCompression(file, {
     maxSizeMB: 0.8, maxWidthOrHeight: 1600, useWebWorker: true, fileType: contentType, signal,
   });
   if (signal?.aborted) throw signal.reason ?? new Error("Kompresi foto dibatalkan.");
@@ -81,4 +81,16 @@ export function buildReportPhotoInputs(items: PhotoQueueItem[]): ReportPhotoInpu
       sortOrder, takenAt: item.takenAt,
     };
   });
+}
+
+export async function uploadPhotoBatch(items: PhotoQueueItem[], upload: (item: PhotoQueueItem, order: number, signal: AbortSignal) => Promise<PhotoQueueItem | null>, signal: AbortSignal): Promise<PhotoQueueItem[] | null> {
+  const results: Array<PhotoQueueItem | null> = new Array(items.length).fill(null);
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(2, items.length) }, async () => {
+    while (!signal.aborted) {
+      const index = next++; const item = items[index]; if (!item) return;
+      results[index] = await upload(item, index + 1, signal);
+    }
+  }));
+  return results.every((item): item is PhotoQueueItem => item !== null) ? results : null;
 }

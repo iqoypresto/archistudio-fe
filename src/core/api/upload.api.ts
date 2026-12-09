@@ -1,3 +1,4 @@
+import { getAuthSignal } from "@/core/auth/auth-lifecycle";
 import { ApiError } from "@/core/api/api-error";
 import type {
   CompletedStoredFile,
@@ -48,9 +49,11 @@ class UploadApi {
     onSessionCreated?: (receipt: UploadSessionReceipt) => void,
     signal?: AbortSignal,
   ): Promise<CompletedStoredFile> {
+    signal = signal ? AbortSignal.any([signal, getAuthSignal()]) : getAuthSignal();
     const receipt = await this.createSession({
       ...payload,
       file: {
+        requestId: crypto.randomUUID(),
         fileName: fileName || file.name || "upload",
         contentType,
         fileSizeBytes: file.size,
@@ -108,16 +111,25 @@ class UploadApi {
         }
       }
 
-      const response = await api.post<ApiResponse<CompletedStoredFile>>(
-        `${SESSIONS_PATH}/${receipt.uploadSessionId}/complete`,
-        undefined,
-        { signal },
-      );
+      const completed = await this.completeSession(receipt.uploadSessionId, signal);
       onProgress?.(100);
-      return response.data.data;
+      return completed;
     } catch (error) {
       await this.cancelSession(receipt.uploadSessionId).catch(() => undefined);
       throw error;
+    }
+  }
+
+  private async completeSession(id: string, signal?: AbortSignal): Promise<CompletedStoredFile> {
+    for (let attempt = 0; ; attempt += 1) {
+      try {
+        const response = await api.post<ApiResponse<CompletedStoredFile>>(`${SESSIONS_PATH}/${id}/complete`, undefined, { signal, timeout: 60_000 });
+        return response.data.data;
+      } catch (error) {
+        const temporary = isTransientUploadError(error) || error instanceof ApiError && ["CONFLICT", "RATE_LIMITED"].includes(error.code);
+        if (signal?.aborted || !temporary || attempt >= 2) throw error;
+        await wait(500 * 2 ** attempt);
+      }
     }
   }
 

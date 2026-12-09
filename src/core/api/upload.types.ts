@@ -1,10 +1,11 @@
-export type SupportedImageMime = "image/jpeg" | "image/png" | "image/webp";
+export type SupportedImageMime = "image/jpeg" | "image/png" | "image/webp" | "image/heic" | "image/heif";
 export type UploadFileMime = SupportedImageMime | "application/pdf" | "application/msword" |
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document" | "application/vnd.ms-excel" |
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export type ProjectDocumentType = "QUOTATION" | "BAST" | "INVOICE";
 
 interface UploadFileDescriptor {
+  requestId?: string;
   fileName: string;
   contentType: UploadFileMime;
   fileSizeBytes: number;

@@ -43,10 +43,10 @@ export function PhotoUploadQueue({ items, disabled, onAddFiles, onReplaceFile, o
     <div className="rounded-2xl border border-dashed border-primary/70 bg-surface-input px-4 py-5 text-center">
       <Camera aria-hidden="true" className="mx-auto size-10 text-primary" />
       <Button type="button" disabled={disabled || !canAddMore} onClick={openAddPicker} className="mt-3 min-h-11 rounded-xl bg-primary px-5 text-base font-semibold text-primary-foreground">
-        {canAddMore ? "Ambil atau Pilih Foto" : "Maksimal 10 Foto Tercapai"}
+        {canAddMore ? "Ambil atau Pilih Foto" : "Maksimal 15 Foto Tercapai"}
       </Button>
-      <p className="mt-2 text-sm text-text-secondary">Minimal 1, maksimal 10 foto</p>
-      <Input ref={inputRef} type="file" accept="image/*" multiple className="hidden" onChange={(event) => {
+      <p className="mt-2 text-sm text-text-secondary">Minimal 1, maksimal 15 foto</p>
+      <Input ref={inputRef} type="file" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif" multiple className="hidden" onChange={(event) => {
         handleFileSelection(event.target.files);
         event.target.value = "";
       }} />
@@ -55,8 +55,8 @@ export function PhotoUploadQueue({ items, disabled, onAddFiles, onReplaceFile, o
     <div className="grid grid-cols-2 gap-3">
       {items.map((item, index) => <article key={item.id} className="min-w-0 space-y-2 rounded-2xl border border-border bg-surface p-2 shadow-xs">
         <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary">
-          {item.previewUrl && <Image src={item.previewUrl} alt={`Foto laporan ${index + 1}`} fill unoptimized sizes="(max-width: 640px) 45vw, 240px" className="object-cover" />}
-          {!item.previewUrl && <div className="grid h-full place-items-center p-2 text-center text-sm text-text-secondary">{item.storedFileId ? "Foto tersimpan" : "Foto perlu dipilih ulang"}</div>}
+          {item.previewUrl && !["image/heic", "image/heif"].includes(item.contentType) && <Image src={item.previewUrl} alt={`Foto laporan ${index + 1}`} fill unoptimized sizes="(max-width: 640px) 45vw, 240px" className="object-cover" />}
+          {(!item.previewUrl || ["image/heic", "image/heif"].includes(item.contentType)) && <div className="grid h-full place-items-center p-2 text-center text-sm text-text-secondary">{item.storedFileId ? "Foto tersimpan" : item.file ? "Foto iPhone siap dikirim" : "Foto perlu dipilih ulang"}</div>}
           <button type="button" aria-label={`Hapus foto ${index + 1}`} disabled={disabled || item.status === "uploading"} onClick={() => onRemove(item.id)} style={{ width: 32, height: 32, minWidth: 32, minHeight: 32, maxWidth: 32, maxHeight: 32, borderRadius: "50%" }} className="absolute right-2 top-2 grid place-items-center bg-white text-primary shadow">
             <Trash2 aria-hidden="true" className="size-4" />
           </button>

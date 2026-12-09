@@ -1,12 +1,10 @@
 # Tree dan indeks source FE aktif
 
-Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Daftar ini memuat **semua file source yang terlacak Git**, bukan `node_modules`, `.next`, file lokal, atau snapshot sebelum refactor. Versi lama ada di [history/TREE-SRC-FE-2026-12-07.md](history/TREE-SRC-FE-2026-12-07.md).
+Snapshot 9 Desember 2026, branch `fix/upload-report-hardening`. Daftar mencakup seluruh file source yang dilacak dan file baru yang disertakan pada commit ini (git ls-files cached/others exclude-standard src), tanpa node_modules, .next atau output lokal. Versi sebelum refactor tetap di [history/TREE-SRC-FE-2026-12-07.md](history/TREE-SRC-FE-2026-12-07.md).
 
-## Cara membaca
+Alur data: page → komponen → hook → API fitur → core HTTP client → BE. Parent folder bertanda kurung adalah route group, bukan segmen URL. Lihat [arsitektur FE](ARSITEKTUR-FE.md), [kontrak UI](06-ui-design.md), dan [implementasi unggah/laporan](IMPLEMENTASI-PERBAIKAN-UPLOAD-DAN-LAPORAN-2026-12-09.md).
 
-`src/app` menentukan URL/layout; `src/core` menampung auth dan HTTP; `src/shared` komponen dan helper presentasi; `src/workspaces/office`, `fields/supervisor`, `fields/site-manager` memisahkan fitur. Jalur data: page → komponen → hook → API fitur → `core/api/http-client.ts` → BE. Parent folder bertanda kurung adalah route group dan tidak muncul dalam URL. [ARSITEKTUR-FE.md](ARSITEKTUR-FE.md) menjelaskan dependensi dan [06-ui-design.md](06-ui-design.md) menjelaskan alur per layar.
-
-## Pohon file terlacak
+## Pohon source dalam commit
 
 ```text
 └── src/
@@ -139,6 +137,7 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
     │   ├── auth/
     │   │   ├── __tests__/
     │   │   │   └── auth-foundation.test.mts
+    │   │   ├── auth-lifecycle.ts
     │   │   ├── auth.api.ts
     │   │   ├── auth.hooks.ts
     │   │   ├── auth.store.ts
@@ -160,46 +159,46 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
     │   │   ├── files/
     │   │   │   ├── ImageDocumentCanvas.tsx
     │   │   │   ├── PdfDocumentCanvas.tsx
-    │   │   │   ├── project-file.types.ts
-    │   │   │   ├── project-file.utils.ts
     │   │   │   ├── ProjectFileCard.tsx
     │   │   │   ├── ProjectFilePreviewDialog.tsx
     │   │   │   ├── StoredFileImage.tsx
+    │   │   │   ├── project-file.types.ts
+    │   │   │   ├── project-file.utils.ts
     │   │   │   └── use-stored-file-url.ts
     │   │   └── ui/
     │   │       ├── AsyncStateView.tsx
+    │   │       ├── EmptyState.tsx
+    │   │       ├── ErrorState.tsx
+    │   │       ├── ModalContextStrip.tsx
+    │   │       ├── PageHeader.tsx
+    │   │       ├── PageInfoDialog.tsx
+    │   │       ├── PaginationPageSizeSelect.tsx
+    │   │       ├── PasswordInput.tsx
+    │   │       ├── SegmentedControl.tsx
+    │   │       ├── ServerDataTable.tsx
+    │   │       ├── ServerPagination.tsx
+    │   │       ├── StatusBadge.tsx
+    │   │       ├── StatusIndicator.tsx
+    │   │       ├── UnderlineTabsNav.tsx
     │   │       ├── badge.tsx
     │   │       ├── button-group.tsx
     │   │       ├── button.tsx
     │   │       ├── card.tsx
     │   │       ├── combobox.tsx
     │   │       ├── dialog.tsx
-    │   │       ├── EmptyState.tsx
-    │   │       ├── ErrorState.tsx
     │   │       ├── input-group.tsx
     │   │       ├── input.tsx
     │   │       ├── label.tsx
-    │   │       ├── ModalContextStrip.tsx
-    │   │       ├── PageHeader.tsx
-    │   │       ├── PageInfoDialog.tsx
     │   │       ├── pagination.tsx
-    │   │       ├── PaginationPageSizeSelect.tsx
-    │   │       ├── PasswordInput.tsx
-    │   │       ├── SegmentedControl.tsx
     │   │       ├── select.tsx
-    │   │       ├── ServerDataTable.tsx
-    │   │       ├── ServerPagination.tsx
     │   │       ├── sheet.tsx
     │   │       ├── sidebar-context.tsx
     │   │       ├── sidebar.tsx
     │   │       ├── skeleton.tsx
     │   │       ├── sonner.tsx
-    │   │       ├── StatusBadge.tsx
-    │   │       ├── StatusIndicator.tsx
     │   │       ├── table.tsx
     │   │       ├── tabs.tsx
-    │   │       ├── textarea.tsx
-    │   │       └── UnderlineTabsNav.tsx
+    │   │       └── textarea.tsx
     │   ├── hooks/
     │   │   └── use-debounced-value.ts
     │   ├── lib/
@@ -319,6 +318,7 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
         │       │   │       └── project-status.ts
         │       │   └── reports/
         │       │       ├── __tests__/
+        │       │       │   ├── auth-lifecycle.test.mts
         │       │       │   ├── daily-report-submission.test.mts
         │       │       │   ├── photo-upload-queue.test.mts
         │       │       │   └── report-photo-exif.test.mts
@@ -352,14 +352,14 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
         │       │       │   │   ├── SupervisorDailyReportFormShell.tsx
         │       │       │   │   └── WorkReportFields.tsx
         │       │       │   ├── history/
-        │       │       │   │   ├── supervisor-history-date.utils.ts
-        │       │       │   │   ├── supervisor-history.types.ts
         │       │       │   │   ├── SupervisorHistoryContent.tsx
         │       │       │   │   ├── SupervisorHistoryControls.tsx
         │       │       │   │   ├── SupervisorHistoryFilterSheet.tsx
         │       │       │   │   ├── SupervisorHistoryReportList.tsx
         │       │       │   │   ├── SupervisorHistoryResults.tsx
-        │       │       │   │   └── SupervisorReportCard.tsx
+        │       │       │   │   ├── SupervisorReportCard.tsx
+        │       │       │   │   ├── supervisor-history-date.utils.ts
+        │       │       │   │   └── supervisor-history.types.ts
         │       │       │   └── obligations/
         │       │       │       ├── ReportObligationCard.tsx
         │       │       │       └── SupervisorReportObligationsContent.tsx
@@ -371,6 +371,7 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
         │       │       │   └── use-supervisor-reports.ts
         │       │       ├── lib/
         │       │       │   ├── photo-exif.ts
+        │       │       │   ├── report-form-flow.ts
         │       │       │   ├── report-photo-queue.ts
         │       │       │   └── supervisor-report-session.ts
         │       │       ├── schemas/
@@ -381,12 +382,12 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
         │       │           ├── report-obligation.types.ts
         │       │           └── report.types.ts
         │       └── shell/
-        │           ├── supervisor-nav.config.ts
         │           ├── SupervisorAppShell.tsx
         │           ├── SupervisorBottomNavigation.tsx
         │           ├── SupervisorMainMenu.tsx
         │           ├── SupervisorPageLayout.tsx
-        │           └── SupervisorRouteLoading.tsx
+        │           ├── SupervisorRouteLoading.tsx
+        │           └── supervisor-nav.config.ts
         └── office/
             ├── features/
             │   ├── agent-payments/
@@ -440,7 +441,8 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
             │   │   ├── __tests__/
             │   │   │   └── dashboard-and-pdf.test.mts
             │   │   ├── api/
-            │   │   │   └── dashboard.api.ts
+            │   │   │   ├── dashboard.api.ts
+            │   │   │   └── owner-maintenance.api.ts
             │   │   ├── components/
             │   │   │   ├── DashboardAreaMobileList.tsx
             │   │   │   ├── DashboardAreaTable.tsx
@@ -455,7 +457,8 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
             │   │   │   ├── PdfExportReadinessPanel.tsx
             │   │   │   └── SupervisorLatenessTable.tsx
             │   │   ├── hooks/
-            │   │   │   └── dashboard.hooks.ts
+            │   │   │   ├── dashboard.hooks.ts
+            │   │   │   └── use-owner-maintenance.ts
             │   │   ├── schemas/
             │   │   │   └── dashboard.validation.ts
             │   │   └── types/
@@ -540,9 +543,9 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
             │   │   │   ├── ArchiveYearTable.tsx
             │   │   │   ├── AreaCard.tsx
             │   │   │   ├── AreaFormModal.tsx
-            │   │   │   ├── AssignmentHistoryDrawer.tsx
             │   │   │   ├── AssignSiteManagerModal.tsx
             │   │   │   ├── AssignSupervisorModal.tsx
+            │   │   │   ├── AssignmentHistoryDrawer.tsx
             │   │   │   ├── ConfirmArchiveProjectDialog.tsx
             │   │   │   ├── ConfirmCompleteProjectDialog.tsx
             │   │   │   ├── ProjectArchiveContent.tsx
@@ -593,66 +596,18 @@ Dibentuk dari `git ls-files src` pada branch dokumentasi, 8 Desember 2026. Dafta
                 ├── __tests__/
                 │   ├── floating-add-project.test.mts
                 │   └── sidebar-navigation.test.mts
-                ├── floating-add-project.helpers.ts
                 ├── FloatingAddProjectButton.tsx
-                ├── office-nav.config.ts
                 ├── OfficeAppShell.tsx
                 ├── OfficeRouteGuard.tsx
                 ├── OfficeRouteLoading.tsx
                 ├── OfficeSidebar.tsx
-                ├── ProjectNavigation.tsx
                 ├── ProjectNavList.tsx
+                ├── ProjectNavigation.tsx
                 ├── ProjectSwitcher.tsx
-                ├── sidebar-nav.store.ts
-                └── WorkspaceBreadcrumbs.tsx
+                ├── WorkspaceBreadcrumbs.tsx
+                ├── floating-add-project.helpers.ts
+                ├── office-nav.config.ts
+                └── sidebar-nav.store.ts
 ```
 
-## Halaman App Router
-
-| URL | File page.tsx |
-| --- | --- |
-| `/login` | `src/app/(auth)/login/page.tsx` |
-| `/fields/site-manager/finance` | `src/app/(fields)/fields/site-manager/finance/page.tsx` |
-| `/fields/site-manager/history` | `src/app/(fields)/fields/site-manager/history/page.tsx` |
-| `/fields/site-manager/home` | `src/app/(fields)/fields/site-manager/home/page.tsx` |
-| `/fields/site-manager` | `src/app/(fields)/fields/site-manager/page.tsx` |
-| `/fields/site-manager/projects/[projectId]` | `src/app/(fields)/fields/site-manager/projects/[projectId]/page.tsx` |
-| `/fields/site-manager/projects` | `src/app/(fields)/fields/site-manager/projects/page.tsx` |
-| `/fields/site-manager/reports/[reportId]` | `src/app/(fields)/fields/site-manager/reports/[reportId]/page.tsx` |
-| `/fields/site-manager/reports/new` | `src/app/(fields)/fields/site-manager/reports/new/page.tsx` |
-| `/fields/site-manager/reports` | `src/app/(fields)/fields/site-manager/reports/page.tsx` |
-| `/fields/site-manager/supervisor-reports/[reportId]` | `src/app/(fields)/fields/site-manager/supervisor-reports/[reportId]/page.tsx` |
-| `/fields/site-manager/supervisor-reports` | `src/app/(fields)/fields/site-manager/supervisor-reports/page.tsx` |
-| `/fields/supervisor/finance` | `src/app/(fields)/fields/supervisor/finance/page.tsx` |
-| `/fields/supervisor/history` | `src/app/(fields)/fields/supervisor/history/page.tsx` |
-| `/fields/supervisor/home` | `src/app/(fields)/fields/supervisor/home/page.tsx` |
-| `/fields/supervisor` | `src/app/(fields)/fields/supervisor/page.tsx` |
-| `/fields/supervisor/projects/[projectId]/comms` | `src/app/(fields)/fields/supervisor/projects/[projectId]/comms/page.tsx` |
-| `/fields/supervisor/projects/[projectId]/drawings` | `src/app/(fields)/fields/supervisor/projects/[projectId]/drawings/page.tsx` |
-| `/fields/supervisor/projects/[projectId]` | `src/app/(fields)/fields/supervisor/projects/[projectId]/page.tsx` |
-| `/fields/supervisor/projects` | `src/app/(fields)/fields/supervisor/projects/page.tsx` |
-| `/fields/supervisor/reports/[reportId]` | `src/app/(fields)/fields/supervisor/reports/[reportId]/page.tsx` |
-| `/fields/supervisor/reports/new` | `src/app/(fields)/fields/supervisor/reports/new/page.tsx` |
-| `/fields/supervisor/reports` | `src/app/(fields)/fields/supervisor/reports/page.tsx` |
-| `/office/archive` | `src/app/(office)/office/archive/page.tsx` |
-| `/office/dashboard` | `src/app/(office)/office/dashboard/page.tsx` |
-| `/office/finance` | `src/app/(office)/office/finance/page.tsx` |
-| `/office/hr/agent/payment` | `src/app/(office)/office/hr/agent/payment/page.tsx` |
-| `/office/hr/freelance/payment` | `src/app/(office)/office/hr/freelance/payment/page.tsx` |
-| `/office/members` | `src/app/(office)/office/members/page.tsx` |
-| `/office` | `src/app/(office)/office/page.tsx` |
-| `/office/projects/[projectId]/comms/in` | `src/app/(office)/office/projects/[projectId]/comms/in/page.tsx` |
-| `/office/projects/[projectId]/comms/out` | `src/app/(office)/office/projects/[projectId]/comms/out/page.tsx` |
-| `/office/projects/[projectId]/document-in/reports/daily` | `src/app/(office)/office/projects/[projectId]/document-in/reports/daily/page.tsx` |
-| `/office/projects/[projectId]/document-in/reports/monthly` | `src/app/(office)/office/projects/[projectId]/document-in/reports/monthly/page.tsx` |
-| `/office/projects/[projectId]/document-out` | `src/app/(office)/office/projects/[projectId]/document-out/page.tsx` |
-| `/office/projects/[projectId]/drawings` | `src/app/(office)/office/projects/[projectId]/drawings/page.tsx` |
-| `/office/projects/[projectId]` | `src/app/(office)/office/projects/[projectId]/page.tsx` |
-| `/office/projects` | `src/app/(office)/office/projects/page.tsx` |
-| `/office/reports/[reportId]` | `src/app/(office)/office/reports/[reportId]/page.tsx` |
-| `/office/reports` | `src/app/(office)/office/reports/page.tsx` |
-| `/office/site-manager-reports/[reportId]` | `src/app/(office)/office/site-manager-reports/[reportId]/page.tsx` |
-| `/office/site-manager-reports` | `src/app/(office)/office/site-manager-reports/page.tsx` |
-| `/` | `src/app/page.tsx` |
-
-Jumlah file source terlacak: **407**; halaman App Router: **43**. Jumlah ini berasal dari checkout saat dokumen dibuat; jalankan `git ls-files src` bila branch source berubah.
+Total file source: **412**.

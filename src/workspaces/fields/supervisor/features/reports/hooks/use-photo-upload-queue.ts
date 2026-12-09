@@ -1,17 +1,23 @@
 "use client";
-
 import { uploadApi } from "@/core/api/upload.api";
 import type { SupportedImageMime } from "@/core/api/upload.types";
-import { applyQueueItemPatch, prepareCancellableReportPhoto, requireQueueReselection, restoreReportPhotoQueue } from "@/workspaces/fields/supervisor/features/reports/lib/report-photo-queue";
+import { applyQueueItemPatch, uploadPhotoBatch, prepareCancellableReportPhoto, requireQueueReselection, restoreReportPhotoQueue } from "@/workspaces/fields/supervisor/features/reports/lib/report-photo-queue";
 import type { PersistedReportPhoto } from "@/workspaces/fields/supervisor/features/reports/lib/supervisor-report-session";
-import { canSubmitPhotoQueue, validateSelectedPhotoFiles } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
+import { canSubmitPhotoQueue, validateSelectedPhotoFiles, resolvePhotoMime } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
 import type { PhotoQueueItem } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
+import { getAuthGeneration, getAuthSignal } from "@/core/auth/auth-lifecycle";
+import { registerAuthSessionCleanup } from "@/core/auth/auth.store";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
-
 export function usePhotoUploadQueue(params: { areaId: string; reportDate: string }) {
   const [items, setItems] = useState<PhotoQueueItem[]>([]);
   const currentItems = useRef(items);
+  const generation = useRef(getAuthGeneration());
+  useEffect(() => registerAuthSessionCleanup(() => {
+    for (const controller of compressionControllers.current.values()) controller.abort();
+    for (const item of currentItems.current) if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
+    currentItems.current = []; setItems([]);
+  }), []);
   const compressionControllers = useRef(new Map<string, AbortController>());
   useEffect(() => { currentItems.current = items; }, [items]);
   useEffect(() => () => {
@@ -22,6 +28,7 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     }
   }, []);
   const updateItems = useCallback((updater: (current: PhotoQueueItem[]) => PhotoQueueItem[]) => {
+    if (generation.current !== getAuthGeneration()) return;
     setItems((current) => {
       const next = updater(current);
       currentItems.current = next;
@@ -74,7 +81,7 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     if (!check.ok) { toast.error(check.message); return []; }
     const pending: PhotoQueueItem[] = files.map((file) => ({
       id: crypto.randomUUID(), fileName: file.name,
-      contentType: file.type as SupportedImageMime, previewUrl: URL.createObjectURL(file),
+      contentType: resolvePhotoMime(file) as SupportedImageMime, previewUrl: URL.createObjectURL(file),
       file, status: "compressing", progress: 10, caption: "", storedFileId: null, uploadSessionId: null,
       takenAt: null, errorMessage: null,
     }));
@@ -104,7 +111,7 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     const pending: PhotoQueueItem = {
       ...current,
       fileName: file.name,
-      contentType: file.type as SupportedImageMime,
+      contentType: resolvePhotoMime(file) as SupportedImageMime,
       previewUrl,
       file,
       status: "compressing",
@@ -125,15 +132,9 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     }
   }, [patch]);
 
-  const uploadItems = useCallback(async (selected: PhotoQueueItem[], sessionId: string, signal?: AbortSignal): Promise<PhotoQueueItem[] | null> => {
-    const results = await Promise.all(selected.map((item, index) => uploadItem(item, sessionId, index + 1, signal)));
-    const uploadedItems: PhotoQueueItem[] = [];
-    for (const item of results) {
-      if (!item) return null;
-      uploadedItems.push(item);
-    }
-    return uploadedItems;
-  }, [uploadItem]);
+  const uploadItems = useCallback((selected: PhotoQueueItem[], sessionId: string, signal?: AbortSignal) =>
+    uploadPhotoBatch(selected, (item, order, combined) => uploadItem(item, sessionId, order, combined),
+      signal ? AbortSignal.any([signal, getAuthSignal()]) : getAuthSignal()), [uploadItem]);
 
   const retryPhoto = useCallback(async (id: string, sessionId?: string) => {
     let item = currentItems.current.find((photo) => photo.id === id);
