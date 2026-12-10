@@ -12,7 +12,7 @@ export function clearPrivateClientState() {
   if (typeof window === "undefined") return;
   try {
     const keys = Array.from({ length: window.sessionStorage.length }, (_, index) => window.sessionStorage.key(index));
-    for (const key of keys) if (key?.startsWith(REPORT_PREFIX)) window.sessionStorage.removeItem(key);
+    for (const key of keys) if ((key?.startsWith(REPORT_PREFIX) || key?.startsWith("archistudio:site-manager-report:"))) window.sessionStorage.removeItem(key);
   } catch { /* Restricted storage must not prevent logout. */ }
 }
 

@@ -1,3 +1,4 @@
+import "@/workspaces/fields/site-manager/site-manager-ui.css";
 import type { ReactNode } from "react";
 import { AuthBootstrap } from "@/app/auth/AuthBootstrap";
 import { SiteManagerAppShell } from "@/workspaces/fields/site-manager/shell/SiteManagerAppShell";

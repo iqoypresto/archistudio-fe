@@ -29,6 +29,7 @@ interface DailyReportListItem {
   signedByName: string | null;
   signedByTitle: string | null;
   photoCount: number;
+  preview?: string;
   area: { id: string; code: string; name: string };
   project: {
     id: string;

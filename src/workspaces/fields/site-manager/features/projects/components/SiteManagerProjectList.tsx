@@ -1,48 +1,13 @@
 "use client";
-
+import { useState } from "react";
 import Link from "next/link";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { useSiteManagerBootstrapQuery } from "@/workspaces/fields/site-manager/features/home/hooks/use-site-manager-bootstrap";
-import { cn } from "@/shared/lib/cn";
-
+import { useManagedProjects } from "../hooks/manager-project.hooks";
 export function SiteManagerProjectList() {
-  const query = useSiteManagerBootstrapQuery();
-  return <AsyncStateView isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data?.areas}
-    isEmpty={(areas) => areas.length === 0} onRetry={() => void query.refetch()}
-    emptyTitle="Belum ada project kelolaan" emptyDescription="Project muncul setelah Area ditetapkan kepada Anda.">
-    {(areas) => (
-      <div className="space-y-3">
-        {areas.map(({ area, assignmentId, supervisor }) => (
-          <Card key={assignmentId} className="rounded-2xl border-0 bg-surface py-0 text-text-primary shadow-none ring-1 ring-border">
-            <CardHeader className="gap-1 px-4 pt-4 pb-3">
-              <p className="text-xs font-medium text-text-secondary">{area.project.code} · {area.code}</p>
-              <CardTitle className="text-lg font-semibold tracking-tight text-text-primary">
-                <Link className="underline-offset-4 hover:underline" href={`/fields/site-manager/projects/${area.project.id}`}>{area.project.name}</Link>
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="px-4 pb-4">
-              <dl className="grid gap-x-4 gap-y-3 border-t border-border pt-3 text-sm min-[380px]:grid-cols-2">
-                <div className="min-w-0">
-                  <dt className="text-xs font-medium text-text-secondary">Area:</dt>
-                  <dd className="mt-1 break-words font-medium text-text-primary">{area.name}</dd>
-                </div>
-                <div className="min-w-0">
-                  <dt className="text-xs font-medium text-text-secondary">Supervisor:</dt>
-                  <dd className="mt-1">
-                    <span className={cn(
-                      "inline-flex max-w-full break-words text-sm font-medium",
-                      supervisor ? "text-text-primary" : "rounded-full bg-status-warning-bg px-2 py-1 text-status-warning-fg",
-                    )}>
-                      {supervisor?.name ?? "Belum ditugaskan"}
-                    </span>
-                  </dd>
-                </div>
-              </dl>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    )}
-  </AsyncStateView>;
+ const [page, setPage] = useState(1); const query = useManagedProjects(page);
+ return <section className="space-y-4"><AsyncStateView isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data?.data} isEmpty={items => !items.length} onRetry={() => void query.refetch()} emptyTitle="Belum ada project kelolaan">
+ {items => <div className="space-y-3">{items.map(p => <Card key={p.id}><CardHeader><CardTitle>{p.code} · {p.name}</CardTitle></CardHeader><CardContent className="space-y-2"><p>{p.areaCount} area · {p.supervisorCount} Supervisor</p><p>{p.unassignedSupervisorCount} area belum ditugaskan Supervisor</p><Link href={`/fields/site-manager/projects/${p.id}`} className={buttonVariants({ variant: "outline" })}>Detail project</Link></CardContent></Card>)}</div>}
+ </AsyncStateView>{query.data && query.data.meta.totalPages > 1 && <div className="flex justify-between"><Button variant="outline" disabled={!query.data.meta.hasPreviousPage} onClick={() => setPage(page - 1)}>Sebelumnya</Button><span>{page}/{query.data.meta.totalPages}</span><Button variant="outline" disabled={!query.data.meta.hasNextPage} onClick={() => setPage(page + 1)}>Berikutnya</Button></div>}</section>;
 }
