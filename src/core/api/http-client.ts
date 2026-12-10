@@ -1,6 +1,7 @@
 import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import type { ApiResponse } from "@/core/types/api.types";
 import { ApiError } from "./api-error";
+import { decodeBinaryApiError } from "./binary-error";
 
 interface RetryConfig extends InternalAxiosRequestConfig { _retry?: boolean; _csrfRetry?: boolean; }
 export interface HttpAuthAdapter { clearSession(): void; }
@@ -53,6 +54,7 @@ api.interceptors.response.use((response) => {
   if (response.config.url?.includes("/auth/logout")) csrfToken = null;
   return response;
 }, async (error: AxiosError) => {
+  await decodeBinaryApiError(error);
   const parsed = ApiError.fromAxiosError(error);
   const request = error.config as RetryConfig | undefined;
   if (request && parsed.code === "CSRF_INVALID" && !request._csrfRetry) {

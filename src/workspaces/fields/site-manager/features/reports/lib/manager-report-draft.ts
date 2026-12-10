@@ -1,0 +1,19 @@
+import type { ManagerPhoto, ManagerReportValues } from "../schemas/manager-report.schema";
+export const MANAGER_DRAFT_PREFIX = "archistudio:site-manager-report:";
+export interface ManagerDraft { reportId: string; values: ManagerReportValues; step: number; sessionStarted: boolean; uncertain?: boolean; photos: ManagerPhoto[] }
+export function managerDraftKey(userId: string, type: string, areaId?: string, weekStart?: string) {
+  return `${MANAGER_DRAFT_PREFIX}${userId}:${type}:${areaId ?? "choose"}:${weekStart ?? "urgent"}`;
+}
+export function readManagerDraft(key: string): ManagerDraft | null {
+  try {
+    const raw: unknown = JSON.parse(sessionStorage.getItem(key) ?? "null");
+    if (!raw || typeof raw !== "object" || !("reportId" in raw) || !("values" in raw) || !("photos" in raw)) return null;
+    const draft = raw as ManagerDraft;
+    if (typeof draft.reportId !== "string" || !Array.isArray(draft.photos) || draft.photos.length > 20) return null;
+    return { ...draft, step: Math.max(0, Math.min(2, draft.step || 0)), photos: draft.photos.map(p => ({ id: p.id, name: p.name, caption: p.caption, storedFileId: p.storedFileId, uploadSessionId: p.uploadSessionId, progress: p.storedFileId ? 100 : 0 })) };
+  } catch { return null; }
+}
+export function saveManagerDraft(key: string, draft: ManagerDraft) {
+  try { sessionStorage.setItem(key, JSON.stringify({ ...draft, photos: draft.photos.map(p => ({ id: p.id, name: p.name, caption: p.caption, storedFileId: p.storedFileId, uploadSessionId: p.uploadSessionId, progress: p.progress, error: p.error })) })); } catch { /* Restricted storage does not block submission. */ }
+}
+export function clearManagerDraft(key: string) { try { sessionStorage.removeItem(key); } catch { /* Restricted storage. */ } }

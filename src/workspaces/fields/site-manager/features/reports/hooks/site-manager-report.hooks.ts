@@ -6,18 +6,18 @@ import type { CreateSiteManagerReportPayload } from "@/workspaces/fields/site-ma
 import type { ApiSurface } from "@/core/api/api-surface";
 
 
-export function useSiteManagerReportObligationsQuery() {
+export function useSiteManagerReportObligationsQuery(filters: { projectId?: string; page?: number } = {}) {
   return useQuery({
-    queryKey: QUERY_KEYS.siteManagerReports.obligations,
-    queryFn: ({ signal }) => siteManagerReportApi.obligations(signal),
+    queryKey: [...QUERY_KEYS.siteManagerReports.obligations, filters],
+    queryFn: ({ signal }) => siteManagerReportApi.obligations(signal, filters),
     staleTime: 30_000,
   });
 }
 
-export function useSiteManagerReportHistoryQuery(page = 1, pageSize = 20, surface: ApiSurface = "fields/site-manager") {
+export function useSiteManagerReportHistoryQuery(page = 1, pageSize = 20, surface: ApiSurface = "fields/site-manager", filters: { projectId?: string; type?: string } = {}) {
   return useQuery({
-    queryKey: QUERY_KEYS.siteManagerReports.history(surface, page, pageSize),
-    queryFn: ({ signal }) => siteManagerReportApi.list(page, pageSize, signal, surface),
+    queryKey: [...QUERY_KEYS.siteManagerReports.history(surface, page, pageSize), filters],
+    queryFn: ({ signal }) => siteManagerReportApi.list(page, pageSize, signal, surface, filters),
   });
 }
 

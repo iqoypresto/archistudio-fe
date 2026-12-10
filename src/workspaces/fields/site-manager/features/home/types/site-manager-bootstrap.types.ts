@@ -16,5 +16,8 @@ export interface SiteManagerBootstrap {
   expenseProjects?: Array<{ id: string; name: string }>;
   role: "SITE_MANAGER";
   generatedAt: string;
+  businessDate: string;
+  summary: { projectCount: number; areaCount: number; currentWeekMissing: number; overdueMissing: number };
+  projects: import("../../projects/api/manager-project.api").ManagedProjectSummary[];
   areas: SiteManagerBootstrapArea[];
 }

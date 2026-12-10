@@ -12,14 +12,15 @@ import { cn } from "@/shared/lib/cn";
 function formatSubmittedAt(iso: string): string {
   return `${new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
-    timeStyle: "short",
     timeZone: "Asia/Jakarta",
-  }).format(new Date(iso))} WIB`;
+  }).format(new Date(iso))}`;
 }
 
-export function SiteManagerReportHistory({ surface = "fields/site-manager" }: { surface?: ApiSurface }) {
-  const [page, setPage] = useState(1);
-  const query = useSiteManagerReportHistoryQuery(page, 20, surface);
+export function SiteManagerReportHistory({ surface = "fields/site-manager", filters = {}, currentPage, onPage }: { surface?: ApiSurface; filters?: { projectId?: string; type?: string }; currentPage?: number; onPage?: (p: number) => void }) {
+  const [localPage, setLocalPage] = useState(1);
+  const page = currentPage ?? localPage;
+  const setPage = (value: number) => onPage ? onPage(value) : setLocalPage(value);
+  const query = useSiteManagerReportHistoryQuery(page, 20, surface, filters);
   const detailBaseHref = surface === "office" ? "/office/site-manager-reports" : "/fields/site-manager/reports";
 
   return (
@@ -49,14 +50,14 @@ export function SiteManagerReportHistory({ surface = "fields/site-manager" }: { 
                         <StatusIndicator tone={isUrgent ? "warning" : "info"}>
                           {isUrgent ? "Mendesak" : "Rutin"}
                         </StatusIndicator>
-                        <span className="text-xs text-text-muted">{formatSubmittedAt(item.submittedAt)}</span>
+                        <span className="text-xs text-text-muted">{item.type === "WEEKLY" && item.routineWeekStart ? `Minggu ${formatSubmittedAt(item.routineWeekStart)}` : item.eventDate ? `Kejadian ${formatSubmittedAt(item.eventDate)}` : `Tanggal kirim ${formatSubmittedAt(item.submittedAt)}`}</span>
                       </div>
                       <h2 className="text-sm font-semibold text-text-primary sm:text-base">
                         {item.area.project.code} · {item.area.name}
-                      </h2>
-                      {item.bodyBlocks[0]?.text && (
+                      </h2><p className="text-xs">{item.author?.name} · {item.photoCount ?? item.photos?.length ?? 0} foto{item.type === "WEEKLY" ? (item.late ? " · Terkirim terlambat" : " · Terkirim tepat waktu") : ""}</p>
+                      {(item.preview ?? item.bodyBlocks?.[0]?.text) && (
                         <p className="line-clamp-2 text-xs text-text-secondary sm:text-sm">
-                          {item.bodyBlocks[0].text}
+                          {item.preview ?? item.bodyBlocks?.[0]?.text}
                         </p>
                       )}
                     </div>
@@ -82,7 +83,7 @@ export function SiteManagerReportHistory({ surface = "fields/site-manager" }: { 
                   variant="outline"
                   size="sm"
                   disabled={page <= 1}
-                  onClick={() => setPage((value) => value - 1)}
+                  onClick={() => setPage(page - 1)}
                 >
                   Sebelumnya
                 </Button>
@@ -94,7 +95,7 @@ export function SiteManagerReportHistory({ surface = "fields/site-manager" }: { 
                   variant="outline"
                   size="sm"
                   disabled={!query.data.meta.hasNextPage}
-                  onClick={() => setPage((value) => value + 1)}
+                  onClick={() => setPage(page + 1)}
                 >
                   Berikutnya
                 </Button>

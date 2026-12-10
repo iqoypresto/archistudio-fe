@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { buttonVariants } from "@/shared/components/ui/button";
-import { StoredFileImage } from "@/shared/components/files/StoredFileImage";
+import { ManagerPhotoGallery } from "@/workspaces/fields/site-manager/features/reports/components/ManagerPhotoGallery";
 import { useReportDetailQuery } from "@/workspaces/fields/site-manager/features/supervisor-reports/hooks/sm-supervisor-report.hooks";
 import { cn } from "@/shared/lib/cn";
 
@@ -38,6 +38,9 @@ export function SiteManagerSupervisorReportDetail({
               <p className="text-xs text-text-secondary">{report.project.code} · {report.area.code} · {report.reportDate}</p>
               <h1 className="mt-1 text-lg font-semibold text-text-primary">{report.area.name}</h1>
               <p className="mt-1 text-sm text-text-secondary">{report.supervisor.name}</p>
+              <p className="mt-1 text-sm">{report.reportNumber} · {report.lateLabel ?? "Tepat waktu"}</p>
+              {report.weather && <p className="text-sm">Cuaca: {{ CERAH: "Cerah", BERAWAN: "Berawan", HUJAN: "Hujan" }[report.weather]}</p>}
+              {report.workerCount !== null && <p className="text-sm">Jumlah pekerja: {report.workerCount}</p>}
             </header>
             <section className="space-y-2 rounded-xl border border-border bg-surface p-4">
               <h2 className="text-sm font-semibold">Isi laporan</h2>
@@ -46,19 +49,7 @@ export function SiteManagerSupervisorReportDetail({
               {report.tomorrowPlanText && <p className="whitespace-pre-wrap text-sm"><strong>Rencana berikutnya:</strong> {report.tomorrowPlanText}</p>}
               {report.noWorkReason && <p className="whitespace-pre-wrap text-sm"><strong>Alasan tidak ada pekerjaan:</strong> {report.noWorkReason}</p>}
             </section>
-            {report.photos.length > 0 && (
-              <section className="space-y-3 rounded-xl border border-border bg-surface p-4">
-                <h2 className="text-sm font-semibold">Foto dokumentasi ({report.photos.length})</h2>
-                <div className="grid grid-cols-2 gap-3">
-                  {report.photos.map((photo) => (
-                    <figure key={photo.id} className="overflow-hidden rounded-lg border border-border">
-                      <StoredFileImage contentPath={photo.contentPath} alt={photo.caption ?? "Foto laporan Supervisor"} variant="thumb" className="aspect-[4/3] w-full object-cover" />
-                      {photo.caption && <figcaption className="p-2 text-xs text-text-secondary">{photo.caption}</figcaption>}
-                    </figure>
-                  ))}
-                </div>
-              </section>
-            )}
+            {Boolean(report.photos?.length) && <ManagerPhotoGallery photos={report.photos ?? []} />}
           </article>
         )}
       </AsyncStateView>

@@ -1,55 +1,15 @@
 "use client";
-
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { buttonVariants } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
-import { useSiteManagerBootstrapQuery } from "@/workspaces/fields/site-manager/features/home/hooks/use-site-manager-bootstrap";
-import { cn } from "@/shared/lib/cn";
-
+import { Card, CardHeader, CardTitle, CardContent } from "@/shared/components/ui/card";
+import { formatIdDate } from "@/shared/lib/formatters";
+import { useManagedProject } from "../hooks/manager-project.hooks";
 export function SiteManagerProjectDetailContent({ projectId }: { projectId: string }) {
-  const query = useSiteManagerBootstrapQuery();
-  const projectAreas = query.data?.areas.filter(({ area }) => area.project.id === projectId);
-  const project = projectAreas?.[0]?.area.project;
-
-  return (
-    <section className="space-y-4 p-4">
-      <Link href="/fields/site-manager/projects" className={cn(buttonVariants({ variant: "outline" }), "gap-2")}>
-        <ArrowLeft className="size-4" />
-        Kembali ke project
-      </Link>
-      <AsyncStateView
-        isLoading={query.isLoading}
-        isError={query.isError}
-        error={query.error}
-        data={projectAreas}
-        isEmpty={(areas) => areas.length === 0}
-        onRetry={() => void query.refetch()}
-        emptyTitle="Project tidak ditemukan"
-        emptyDescription="Project ini tidak termasuk penugasan Site Manager Anda."
-      >
-        {(areas) => (
-          <div className="space-y-4">
-            <header className="rounded-2xl border border-border bg-surface p-4">
-              <p className="text-xs text-text-secondary">{project?.code}</p>
-              <h1 className="mt-1 text-xl font-semibold text-text-primary">{project?.name}</h1>
-            </header>
-            <div className="space-y-3">
-              {areas.map(({ area, assignmentId, supervisor }) => (
-                <Card key={assignmentId} className="rounded-2xl border-border bg-surface">
-                  <CardHeader>
-                    <CardTitle>{area.code} · {area.name}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="text-sm text-text-secondary">
-                    Supervisor: {supervisor?.name ?? "Belum ditugaskan"}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        )}
-      </AsyncStateView>
-    </section>
-  );
+ const query = useManagedProject(projectId);
+ return <AsyncStateView isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data} onRetry={() => void query.refetch()}>
+ {p => <section className="space-y-4"><h2 className="text-lg font-semibold">{p.code} · {p.name}</h2><p>{p.areaCount} area kelolaan · {p.supervisorCount} Supervisor</p>
+ <div className="grid grid-cols-2 gap-2"><Link className={buttonVariants({ variant: "outline" })} href={`/fields/site-manager/projects/${projectId}/drawings`}>Drawing ({p.drawingCount})</Link><Link className={buttonVariants({ variant: "outline" })} href={`/fields/site-manager/projects/${projectId}/comms`}>Comms ({p.commsCount})</Link></div>
+ {p.areas.map(a => <Card key={a.assignmentId}><CardHeader><CardTitle>{a.area.code} · {a.area.name}</CardTitle></CardHeader><CardContent><p>Supervisor: {a.supervisor?.name ?? "Belum ditugaskan"}</p><p>Penugasan SM sejak {formatIdDate(a.startsOn)}</p></CardContent></Card>)}</section>}
+ </AsyncStateView>;
 }

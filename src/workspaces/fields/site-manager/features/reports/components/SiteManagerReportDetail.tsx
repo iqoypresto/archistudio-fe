@@ -2,16 +2,15 @@
 
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
-import { StoredFileImage } from "@/shared/components/files/StoredFileImage";
+import { ManagerPhotoGallery } from "@/workspaces/fields/site-manager/features/reports/components/ManagerPhotoGallery";
 import { useSiteManagerReportDetailQuery } from "@/workspaces/fields/site-manager/features/reports/hooks/site-manager-report.hooks";
 import type { ApiSurface } from "@/core/api/api-surface";
 
 function formatSubmittedAt(iso: string): string {
   return `${new Intl.DateTimeFormat("id-ID", {
     dateStyle: "medium",
-    timeStyle: "short",
     timeZone: "Asia/Jakarta",
-  }).format(new Date(iso))} WIB`;
+  }).format(new Date(iso))}`;
 }
 
 export function SiteManagerReportDetail({
@@ -46,11 +45,13 @@ export function SiteManagerReportDetail({
                   {isUrgent ? "Laporan Mendesak" : "Laporan Rutin"}
                 </StatusIndicator>
               </div>
+              <p className="mt-2 text-sm">{report.author?.name}{report.type === "WEEKLY" ? report.late ? " · Terkirim terlambat" : " · Terkirim tepat waktu" : ""}</p>
+              {report.routineWeekStart && <p className="text-sm">Minggu mulai {formatSubmittedAt(report.routineWeekStart)}</p>}
               <h2 className="mt-2 font-heading text-lg font-semibold text-text-primary">
                 {report.area.name}
               </h2>
               <p className="mt-1 text-xs text-text-muted">
-                Dikirim {formatSubmittedAt(report.submittedAt)}
+                {report.type === "URGENT" && report.eventDate ? `Tanggal kejadian ${formatSubmittedAt(report.eventDate)} · ` : ""}Tanggal kirim {formatSubmittedAt(report.submittedAt)}
               </p>
             </section>
 
@@ -74,36 +75,7 @@ export function SiteManagerReportDetail({
               </div>
             </section>
 
-            {report.photos && report.photos.length > 0 && (
-              <section
-                aria-label="Foto laporan"
-                className="space-y-3 rounded-xl border border-border bg-surface p-4 sm:p-5"
-              >
-                <h3 className="text-sm font-semibold text-text-primary">
-                  Foto Dokumentasi ({report.photos.length})
-                </h3>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {report.photos.map((photo) => (
-                    <figure
-                      key={photo.storedFileId}
-                      className="overflow-hidden rounded-lg border border-border bg-canvas/40"
-                    >
-                      <StoredFileImage
-                        contentPath={photo.contentPath}
-                        alt={photo.caption}
-                        className="aspect-[4/3] w-full object-cover"
-                        variant="thumb"
-                      />
-                      {photo.caption && (
-                        <figcaption className="border-t border-border p-3 text-xs text-text-secondary">
-                          {photo.caption}
-                        </figcaption>
-                      )}
-                    </figure>
-                  ))}
-                </div>
-              </section>
-            )}
+            {Boolean(report.photos?.length) && <ManagerPhotoGallery photos={report.photos ?? []} />}
           </article>
         );
       }}
