@@ -1,6 +1,6 @@
 "use client";
 import { uploadPhotoBatch } from "@/shared/lib/report-photo-upload";
-import { useCallback, useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { getAuthGeneration, getAuthSignal } from "@/core/auth/auth-lifecycle";
@@ -18,6 +18,8 @@ interface Options { reportId: string; context: ManagerContextInput; values: Mana
 export function useManagerSubmission(options: Options) {
   const [state, setState] = useState<ManagerSubmitState>("idle");
   const [submitted, setSubmitted] = useState<{ id: string; at: string } | null>(null);
+  // Activity preserves pages: a success notification must not replay after navigating back.
+  useLayoutEffect(() => () => setSubmitted(null), []);
   const [error, setError] = useState<string | null>(null);
   const [generation] = useState(getAuthGeneration);
   const controller = useRef<AbortController | null>(null);
