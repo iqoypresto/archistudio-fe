@@ -1,6 +1,9 @@
+export const SUPERVISOR_HOME_REPORT_QUERY = { page: 1, pageSize: 3, sortBy: "submittedAt", sortOrder: "desc" } as const;
+
 type QuerySurface = string;
 
 export const QUERY_KEYS = {
+  supervisorHome: { all: ["supervisor-home"] as const },
   agentPayments: {
     all: ["agent-payments"] as const,
     list: (params: unknown) => ["agent-payments", "list", params] as const,
