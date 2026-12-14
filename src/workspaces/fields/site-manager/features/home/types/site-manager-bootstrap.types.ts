@@ -17,7 +17,7 @@ export interface SiteManagerBootstrap {
   role: "SITE_MANAGER";
   generatedAt: string;
   businessDate: string;
-  summary: { projectCount: number; areaCount: number; currentWeekMissing: number; overdueMissing: number };
+  summary: { projectCount: number; areaCount: number; hasPendingReports: boolean };
   projects: import("../../projects/api/manager-project.api").ManagedProjectSummary[];
   areas: SiteManagerBootstrapArea[];
 }

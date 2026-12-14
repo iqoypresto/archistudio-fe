@@ -31,7 +31,6 @@ const workReportSchema = z.object({
     .int("Jumlah pekerja harus berupa angka bulat.")
     .min(0, "Jumlah pekerja minimal 0."),
   noWorkReason: z.string().optional(),
-  locationText: z.string().trim().max(250).optional(),
 });
 
 const noWorkReportSchema = z.object({
@@ -45,7 +44,6 @@ const noWorkReportSchema = z.object({
   tomorrowPlanText: z.string().optional(),
   weather: z.enum(["CERAH", "BERAWAN", "HUJAN"]).optional(),
   workerCount: z.number().optional(),
-  locationText: z.string().trim().max(250).optional(),
 });
 
 export const reportFormSchema = z.discriminatedUnion("reportType", [
@@ -63,7 +61,6 @@ export function buildDefaultReportValues(): ReportFormValues {
     tomorrowPlanText: "",
     weather: "CERAH",
     workerCount: 0,
-    locationText: "",
   };
 }
 
@@ -84,7 +81,6 @@ export function buildSubmitReportPayload(params: {
     weather: reportType === "WORK" ? params.values.weather ?? null : null,
     workerCount: reportType === "WORK" ? params.values.workerCount ?? 0 : null,
     noWorkReason: reportType === "NO_WORK" ? params.values.noWorkReason || null : null,
-    locationText: params.values.locationText || null,
     photos: params.photos,
   };
 }

@@ -27,7 +27,8 @@ describe("SM AC04/07/13: form limits, refresh drafts and account isolation", () 
     const photo = { id: "photo", name: "photo.jpg", caption: "Bukti", storedFileId: "ready", progress: 100 };
     assert.equal(validateManagerPhotos(Array.from({ length: 20 }, (_, i) => ({ ...photo, id: String(i) }))), null);
     assert.ok(validateManagerPhotos(Array.from({ length: 21 }, () => photo)));
-    assert.ok(validateManagerPhotos([{ ...photo, caption: " " }]));
+    assert.equal(validateManagerPhotos([{ ...photo, caption: " " }]), null);
+    assert.ok(validateManagerPhotos([{ ...photo, caption: "x".repeat(501) }]));
     assert.ok(validateManagerPhotos([{ ...photo, storedFileId: undefined }]));
     assert.equal(validateManagerFile(new File(["a"], "photo.heic", { type: "image/heic" })), false);
     assert.equal(validateManagerFile(new File(["a"], "photo.webp", { type: "image/webp" })), true);
@@ -51,5 +52,13 @@ describe("SM AC04/07/13: form limits, refresh drafts and account isolation", () 
     session.setItem("archistudio:supervisor-report:private", "private"); session.setItem("unrelated", "keep");
     clearPrivateClientState();
     assert.equal(session.length, 1); assert.equal(session.getItem("unrelated"), "keep");
+  });
+  it("recovers a draft from the reverted scalar editor without losing the text", () => {
+    Object.defineProperty(globalThis, "sessionStorage", { value: session, configurable: true });
+    const key = managerDraftKey("sm-one", "WEEKLY", "area", "2026-12-07");
+    session.setItem(key, JSON.stringify({ reportId: "stable", values: { areaId: values.areaId, eventDate: values.eventDate, bodyText: "A\nB\n- C" }, photos: [], step: 0, sessionStarted: false }));
+    const restored = readManagerDraft(key)!;
+    assert.deepEqual(restored.values.bodyBlocks, [{ type: "paragraph", text: "A\nB\n- C" }]);
+    assert.equal("bodyText" in restored.values, false);
   });
 });

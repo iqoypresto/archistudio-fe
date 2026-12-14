@@ -9,7 +9,6 @@ const reportValuesSchema = z.object({
   weather: z.enum(["CERAH", "BERAWAN", "HUJAN"]).optional(),
   workerCount: z.number().int().min(0).optional(),
   noWorkReason: z.string().optional(),
-  locationText: z.string().optional(),
 });
 
 const reportPhotoSchema = z.object({

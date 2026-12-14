@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
 import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
 import { ErrorState } from "@/shared/components/ui/ErrorState";
 import { useMyAreasStatusQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-obligations";
@@ -25,7 +25,7 @@ export function SupervisorDailyReportFormShell() {
   return (
     <AsyncStateView
       loadingFallback={<SupervisorContentSkeleton variant="form" />}
-      isLoading={areasQuery.isLoading}
+      isPlaceholderData={areasQuery.isPlaceholderData} isFetching={areasQuery.isFetching} isLoading={areasQuery.isLoading}
       isError={areasQuery.isError}
       error={areasQuery.error}
       data={areasQuery.data}

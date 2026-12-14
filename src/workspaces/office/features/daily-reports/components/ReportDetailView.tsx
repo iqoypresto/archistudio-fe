@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Calendar, MapPin, ShieldCheck } from "lucide-react";
+import { Calendar, ShieldCheck } from "lucide-react";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import type { ApiSurface } from "@/core/api/api-surface";
 import {
@@ -89,12 +89,6 @@ export function ReportDetailView({
             {formatIdDate(report.reportDate)}
             {sentTime ? ` · Dikirim ${sentTime}` : ""}
           </span>
-          {report.locationText && (
-            <span className="inline-flex items-center gap-1.5">
-              <MapPin className="size-3.5 text-text-muted" />
-              {report.locationText}
-            </span>
-          )}
         </div>
       </header>
 

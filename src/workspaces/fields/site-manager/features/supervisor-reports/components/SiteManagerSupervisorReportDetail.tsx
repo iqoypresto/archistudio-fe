@@ -1,58 +1,17 @@
 "use client";
-
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
-import { buttonVariants } from "@/shared/components/ui/button";
-import { ManagerPhotoGallery } from "@/workspaces/fields/site-manager/features/reports/components/ManagerPhotoGallery";
-import { useReportDetailQuery } from "@/workspaces/fields/site-manager/features/supervisor-reports/hooks/sm-supervisor-report.hooks";
-import { cn } from "@/shared/lib/cn";
-
-export function SiteManagerSupervisorReportDetail({
-  reportId,
-  backHref,
-}: {
-  reportId: string;
-  backHref: string;
-}) {
+import { ManagerAsyncStateView } from "@/workspaces/fields/site-manager/shell/ManagerAsyncStateView";
+import { ManagerReportRecord } from "../../reports/components/ManagerReportRecord";
+import { ManagerReportPdfButton } from "../../reports/components/ManagerReportPdfButton";
+import { ManagerReportPhotoSection } from "../../reports/components/ManagerReportPhotoSection";
+import { useReportDetailQuery } from "../hooks/sm-supervisor-report.hooks";
+import { ManagerSupervisorInformation } from "./ManagerSupervisorInformation";
+import { ManagerSupervisorNarrative } from "./ManagerSupervisorNarrative";
+export function SiteManagerSupervisorReportDetail({ reportId, backHref }: { reportId: string; backHref: string }) {
   const query = useReportDetailQuery(reportId, "fields/site-manager");
-
-  return (
-    <div className="space-y-4 p-4">
-      <Link href={backHref} className={cn(buttonVariants({ variant: "outline" }), "gap-2")}>
-        <ArrowLeft className="size-4" />
-        Kembali ke laporan Supervisor
-      </Link>
-      <AsyncStateView
-        isLoading={query.isLoading}
-        isError={query.isError}
-        error={query.error}
-        data={query.data}
-        onRetry={() => void query.refetch()}
-        emptyTitle="Laporan tidak ditemukan"
-        emptyDescription="Data laporan Supervisor tidak tersedia atau Anda tidak memiliki akses."
-      >
-        {(report) => (
-          <article className="space-y-4">
-            <header className="rounded-xl border border-border bg-surface p-4">
-              <p className="text-xs text-text-secondary">{report.project.code} · {report.area.code} · {report.reportDate}</p>
-              <h1 className="mt-1 text-lg font-semibold text-text-primary">{report.area.name}</h1>
-              <p className="mt-1 text-sm text-text-secondary">{report.supervisor.name}</p>
-              <p className="mt-1 text-sm">{report.reportNumber} · {report.lateLabel ?? "Tepat waktu"}</p>
-              {report.weather && <p className="text-sm">Cuaca: {{ CERAH: "Cerah", BERAWAN: "Berawan", HUJAN: "Hujan" }[report.weather]}</p>}
-              {report.workerCount !== null && <p className="text-sm">Jumlah pekerja: {report.workerCount}</p>}
-            </header>
-            <section className="space-y-2 rounded-xl border border-border bg-surface p-4">
-              <h2 className="text-sm font-semibold">Isi laporan</h2>
-              {report.progressText && <p className="whitespace-pre-wrap text-sm">{report.progressText}</p>}
-              {report.obstaclesText && <p className="whitespace-pre-wrap text-sm"><strong>Kendala:</strong> {report.obstaclesText}</p>}
-              {report.tomorrowPlanText && <p className="whitespace-pre-wrap text-sm"><strong>Rencana berikutnya:</strong> {report.tomorrowPlanText}</p>}
-              {report.noWorkReason && <p className="whitespace-pre-wrap text-sm"><strong>Alasan tidak ada pekerjaan:</strong> {report.noWorkReason}</p>}
-            </section>
-            {Boolean(report.photos?.length) && <ManagerPhotoGallery photos={report.photos ?? []} />}
-          </article>
-        )}
-      </AsyncStateView>
-    </div>
-  );
+  return <ManagerReportRecord backHref={backHref} backLabel="Kembali ke Laporan Supervisor" action={query.data && !query.isError
+    ? <ManagerReportPdfButton reportId={reportId} kind="supervisor" reportLabel={`${query.data.reportType === "NO_WORK" ? "Laporan Tidak Ada Pekerjaan" : "Laporan Harian SPV"}: ${query.data.area.name}`} /> : undefined}>
+    <ManagerAsyncStateView skeleton="detail" isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data} onRetry={() => void query.refetch()} emptyTitle="Laporan tidak ditemukan" emptyDescription="Laporan tidak tersedia atau Anda tidak memiliki akses pada area ini.">
+      {report => <><ManagerSupervisorInformation report={report} /><ManagerSupervisorNarrative report={report} /><ManagerReportPhotoSection photos={report.photos ?? []} /></>}
+    </ManagerAsyncStateView>
+  </ManagerReportRecord>;
 }

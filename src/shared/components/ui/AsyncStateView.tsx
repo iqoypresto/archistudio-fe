@@ -3,7 +3,7 @@ import { EmptyState } from "./EmptyState";
 import { ErrorState } from "./ErrorState";
 import { Skeleton } from "./skeleton";
 
-interface AsyncStateViewProps<T> {
+export interface AsyncStateViewProps<T> {
   isLoading: boolean;
   isError: boolean;
   error?: unknown;

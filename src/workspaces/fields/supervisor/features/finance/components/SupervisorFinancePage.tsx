@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 import { SupervisorPageLayout, SupervisorPageTitle } from "@/workspaces/fields/supervisor/shell/SupervisorPageLayout";
@@ -17,7 +17,7 @@ export function SupervisorFinancePage() {
   const query = useExpenseContextQuery();
   return <SupervisorPageLayout headerContent={<SupervisorPageTitle>Laporan Keuangan</SupervisorPageTitle>}>
     <div className="space-y-5 tabular-nums">
-      <AsyncStateView isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data}
+      <AsyncStateView isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data}
         onRetry={() => void query.refetch()} loadingFallback={<SupervisorContentSkeleton variant="finance" />}>
         {context => <FinanceContent context={context} />}
       </AsyncStateView>
@@ -45,7 +45,7 @@ function FinanceContent({ context }: { context: ExpenseContext }) {
         : <p role="status" className="rounded-xl border border-border p-4 text-base text-text-secondary">Tidak ada penugasan aktif. Anda tetap dapat membaca riwayat pengeluaran.</p>}
       {selected && selected.area.id !== context.active?.area.id && <p className="text-sm text-text-secondary">Konteks riwayat. Pengeluaran baru selalu mengikuti penugasan aktif.</p>}
     </div>
-    {selected ? <ExpenseSummaryAndHistory key={`${selected.area.id}:${navigation.weekStart}`} context={selected} navigation={navigation} />
+    {selected ? <ExpenseSummaryAndHistory context={selected} navigation={navigation} />
       : <p className="py-8 text-center text-text-secondary">Belum ada pengeluaran yang dapat ditampilkan.</p>}
   </>;
 }

@@ -1,34 +1,38 @@
 "use client";
-import { ManagerDialog, ManagerDialogContent as DialogContent } from "@/workspaces/fields/site-manager/shell/ManagerDialog";
-import { useState } from "react";
+import { useRef, type Dispatch, type SetStateAction } from "react";
+import { useManagerPhotoPreparation } from "../hooks/use-manager-photo-preparation";
+import { Camera, X } from "lucide-react";
 import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
-import { Textarea } from "@/shared/components/ui/textarea";
-import { DialogHeader, DialogTitle, DialogDescription } from "@/shared/components/ui/dialog";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { Progress } from "@/shared/components/ui/progress";
+import { StatusBadge } from "@/shared/components/ui/StatusBadge";
+import { managerPhotoState } from "../lib/manager-photo-state";
 import { type ManagerPhoto, validateManagerFile } from "../schemas/manager-report.schema";
 import { ManagerPhotoPreview } from "./ManagerPhotoPreview";
-export function ManagerReportPhotoStep({ photos, onChange, onError, onRemove }: { onRemove: (p: ManagerPhoto) => void; photos: ManagerPhoto[]; onChange: (p: ManagerPhoto[]) => void; onError: (e: string) => void }) {
-  const [editing, setEditing] = useState<string | null>(null);
-  const photo = photos.find(p => p.id === editing);
-  return <section className="space-y-4 rounded-xl border bg-surface p-4">
-    <h2 className="font-semibold">Foto dokumentasi ({photos.length}/20)</h2><p className="text-sm">JPG, PNG, WebP; maksimal 5 MB per foto. Keterangan wajib.</p>
-    <Input aria-label="Pilih foto laporan" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => {
+export function ManagerReportPhotoStep({ photos, onChange, onError, onRemove, onRetry, uploading = false }: { onRetry: (p: ManagerPhoto) => void; uploading?: boolean; onRemove: (p: ManagerPhoto) => void; photos: ManagerPhoto[]; onChange: Dispatch<SetStateAction<ManagerPhoto[]>>; onError: (e: string) => void }) {
+  const input = useRef<HTMLInputElement>(null);
+  const preparation = useManagerPhotoPreparation(onChange);
+  return <Card className="manager-report-section"><CardContent>
+    <div className="manager-report-photo-heading"><h2>Foto Dokumentasi ({photos.length} / 20)</h2><span>Wajib min. 1</span></div>
+    <input ref={input} hidden tabIndex={-1} aria-label="Pilih foto laporan" type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => {
       const files = Array.from(e.target.files ?? []); e.target.value = "";
       if (files.some(f => !validateManagerFile(f))) { onError("Foto harus JPG, PNG, WebP dan maksimal 5 MB."); return; }
       if (photos.length + files.length > 20) { onError("Maksimal 20 foto. Hapus foto yang tidak diperlukan."); return; }
-      onChange([...photos, ...files.map(file => ({ id: crypto.randomUUID(), name: file.name, file, caption: "", progress: 0 }))]);
+      const pending = files.map(file => ({ id: crypto.randomUUID(), name: file.name, file, caption: "", progress: 0, preparing: true }));
+      onChange(current => [...current, ...pending]);
+      for (const photo of pending) void preparation.prepare(photo.id, photo.file);
     }} />
-    {photos.map(p => <div key={p.id} className="space-y-2 rounded-lg border p-3">
-      <ManagerPhotoPreview photo={p} /><p className="break-all font-medium">{p.name}</p><p className="whitespace-pre-wrap text-sm">{p.caption || "Keterangan belum diisi"}</p>
-      <Progress value={p.progress} aria-label={`Unggah ${p.name}: ${p.progress}%`} />
-      {p.error && <p role="alert" className="text-destructive">{p.error}</p>}
-      {!p.file && !p.storedFileId && <label className="block text-sm">Pilih ulang foto<Input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const file = e.target.files?.[0]; if (!file) return; if (!validateManagerFile(file)) { onError("Format/ukuran foto tidak sesuai."); return; } onChange(photos.map(x => x.id === p.id ? { ...x, file, name: file.name } : x)); }} /></label>}
-      <div className="flex gap-2"><Button type="button" variant="outline" onClick={() => setEditing(p.id)}>Keterangan</Button><Button type="button" variant="outline" onClick={() => onRemove(p)}>Hapus</Button></div>
+    <div className="manager-report-photo-grid">{photos.map((p, index) => <div key={p.id} className="manager-report-photo-tile">
+      <div className="manager-report-photo-image"><ManagerPhotoPreview photo={p} /><Button type="button" variant="secondary" size="icon" className="manager-remove-report-photo" aria-label={`Hapus foto ${index + 1}: ${p.name}`} onClick={() => { preparation.cancel(p.id); onRemove(p); }}><X aria-hidden /></Button></div>
+      <div role="status"><StatusBadge tone={managerPhotoState(p, uploading).tone} className="h-auto min-h-8 w-full justify-center whitespace-normal text-center">{managerPhotoState(p, uploading).label}</StatusBadge></div>
+      <Input aria-label={`Keterangan foto ${index + 1} (opsional)`} placeholder="Keterangan (opsional)" maxLength={500} value={p.caption} onChange={e => { const caption = e.target.value; onChange(current => current.map(x => x.id === p.id ? { ...x, caption } : x)); }} />
+      {uploading && !p.storedFileId && p.progress > 0 && <Progress value={p.progress} aria-label={`Unggah ${p.name}: ${p.progress}%`} />}
+      {p.error && <><p role="alert" className="text-destructive">{p.error}</p><Button type="button" variant="outline" onClick={() => { const file = p.originalFile ?? p.file; if (p.preparationFailed && file) void preparation.prepare(p.id, file, p.uploadSessionId); else onRetry(p); }}>Coba lagi</Button></>}
+      {!p.file && !p.storedFileId && <label className="text-sm">Pilih ulang foto<Input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const file = e.target.files?.[0]; if (!file) return; if (!validateManagerFile(file)) { onError("Format/ukuran foto tidak sesuai."); return; } onChange(current => current.map(x => x.id === p.id ? { ...x, file, name: file.name, storedFileId: undefined } : x)); void preparation.prepare(p.id, file, p.uploadSessionId); }} /></label>}
     </div>)}
-    <ManagerDialog open={Boolean(photo)} onOpenChange={open => { if (!open) setEditing(null); }}><DialogContent><DialogHeader><DialogTitle>Keterangan foto</DialogTitle><DialogDescription>{photo?.name}</DialogDescription></DialogHeader>
-      <Textarea aria-label="Keterangan foto" maxLength={500} value={photo?.caption ?? ""} onChange={e => onChange(photos.map(p => p.id === editing ? { ...p, caption: e.target.value } : p))} />
-      <Button type="button" onClick={() => setEditing(null)}>Selesai</Button>
-    </DialogContent></ManagerDialog>
-  </section>;
+      {photos.length < 20 && <Button type="button" variant="outline" className="manager-add-report-photo" onClick={() => input.current?.click()}><Camera aria-hidden /><strong>+ Tambah Foto</strong><span>JPG/PNG/WebP · Maks 5 MB</span></Button>}
+    </div>
+    <p className="manager-report-photo-hint">Keterangan foto opsional, maksimal 500 karakter.</p>
+  </CardContent></Card>;
 }

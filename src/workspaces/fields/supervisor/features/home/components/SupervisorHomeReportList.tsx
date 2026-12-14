@@ -2,8 +2,8 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Card, CardContent } from "@/shared/components/ui/card";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
+import { SupervisorContentSkeleton } from "../../../components/SupervisorContentSkeleton";
 import type { DailyReportListItem } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
 
 function formatReportDate(reportDate: string): string {
@@ -43,6 +43,8 @@ function ReportCard({ report }: { report: DailyReportListItem }) {
 type ReportListProps = {
   reports: DailyReportListItem[] | undefined;
   loading: boolean;
+  error?: unknown;
+  isFetching?: boolean;
   failed: boolean;
   retry: () => void;
 };
@@ -57,7 +59,7 @@ function ReportRows({ reports }: { reports: DailyReportListItem[] }) {
   );
 }
 
-export function SupervisorHomeReportList({ reports, loading, failed, retry }: ReportListProps) {
+export function SupervisorHomeReportList({ reports, loading, failed, retry, error, isFetching }: ReportListProps) {
   return (
     <section aria-labelledby="home-recent-title" className="space-y-3">
       <div className="flex min-h-10 items-center justify-between gap-1">
@@ -74,10 +76,10 @@ export function SupervisorHomeReportList({ reports, loading, failed, retry }: Re
           Lihat semua riwayat <ChevronRight className="size-4" />
         </Button>
       </div>
-      <AsyncStateView isLoading={loading} isError={failed} data={reports} onRetry={retry}
+      <AsyncStateView error={error} isFetching={isFetching} isLoading={loading} isError={failed} data={reports} onRetry={retry}
         isEmpty={items => items.length === 0} emptyTitle="Belum ada laporan terkirim"
         emptyDescription="Laporan yang berhasil dikirim akan muncul di sini."
-        loadingFallback={<div className="space-y-2"><Skeleton className="h-16 w-full rounded-xl" /><Skeleton className="h-16 w-full rounded-xl" /><Skeleton className="h-16 w-full rounded-xl" /></div>}>
+        loadingFallback={<SupervisorContentSkeleton variant="recent" />}>
         {items => <ReportRows reports={items} />}
       </AsyncStateView>
     </section>

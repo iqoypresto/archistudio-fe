@@ -1,18 +1,18 @@
+import { SiteManagerBootstrapSkeleton } from "@/workspaces/fields/site-manager/shell/SiteManagerBootstrapSkeleton";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { SupervisorHomeBootstrapSkeleton } from "@/workspaces/fields/supervisor/features/home/components/SupervisorHomeBootstrapSkeleton";
+import { SessionCheckView } from "@/shared/components/auth/SessionCheckView";
 
 export type AuthBootstrapScope = "guest" | "office" | "supervisor" | "site-manager" | "root";
 
 export function AuthBootstrapFallback({ scope }: { scope: AuthBootstrapScope }) {
+  if (scope === "root" || scope === "guest") return <SessionCheckView />;
   return (
-    <div role="status" aria-busy="true" className="auth-bootstrap-fallback min-h-dvh bg-canvas">
+    <div role="status" aria-busy="true" className={`auth-bootstrap-fallback min-h-dvh bg-canvas ${scope === "site-manager" ? "manager-auth-loading" : scope === "supervisor" ? "supervisor-auth-loading" : ""}`}>
       <span className="sr-only">Menyiapkan aplikasi...</span>
       {scope === "office" && <OfficeBootstrapFallback />}
       {scope === "supervisor" && <SupervisorBootstrapFallback />}
-      {scope === "site-manager" && <SiteManagerBootstrapFallback />}
-      {(scope === "root" || scope === "guest") && (
-        <RedirectBootstrapFallback />
-      )}
+      {scope === "site-manager" && <SiteManagerBootstrapSkeleton />}
     </div>
   );
 }
@@ -59,31 +59,6 @@ function OfficeBootstrapFallback() {
 
 function SupervisorBootstrapFallback() {
   return <SupervisorHomeBootstrapSkeleton />;
-}
-
-function SiteManagerBootstrapFallback() {
-  return (
-    <div aria-hidden="true" className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-5 bg-canvas p-5 pt-10">
-      <Placeholder className="h-12 w-12 rounded-full" />
-      <Placeholder className="h-8 w-52" />
-      <Placeholder className="h-28 rounded-2xl" />
-      <Placeholder className="h-28 rounded-2xl" />
-      <Placeholder className="h-20 rounded-2xl" />
-    </div>
-  );
-}
-
-function RedirectBootstrapFallback() {
-  return (
-    <div aria-hidden="true" className="mx-auto flex min-h-dvh w-full max-w-7xl flex-col gap-5 p-4 pt-8 sm:p-6">
-      <Placeholder className="h-8 w-52" />
-      <Placeholder className="h-4 w-72 max-w-full" />
-      <div className="grid gap-4 md:grid-cols-2">
-        <Placeholder className="h-40 rounded-xl" />
-        <Placeholder className="h-40 rounded-xl" />
-      </div>
-    </div>
-  );
 }
 
 function Placeholder({ className }: { className: string }) {

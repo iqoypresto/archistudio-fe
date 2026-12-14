@@ -1,0 +1,25 @@
+/* One lightweight loading vocabulary for session, route and query states. */
+.auth-bootstrap-fallback.manager-auth-loading { visibility: visible; animation: none; background: var(--sm-rule); }
+.manager-loading-shapes { min-width: 0; width: 100%; }
+.manager-loading-stack { display: flex; flex-direction: column; gap: var(--sm-section-gap); min-width: 0; }
+.manager-loading-card { display: flex; flex-direction: column; gap: 16px; padding: var(--sm-card-padding); border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); }
+.manager-loading-shapes [data-slot="skeleton"] { background: var(--sm-rule); max-width: 100%; }
+.manager-loading-header [data-slot="skeleton"] { background: var(--sm-header-avatar); max-width: 100%; }
+.manager-loading-header .manager-page-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.manager-loading-header .manager-page-title-row h1 { min-width: 0; }
+.manager-loading-shortcuts { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 24px 12px; }
+.manager-loading-shortcuts > div { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.manager-loading-donut[data-slot="skeleton"] { align-self: center; width: min(260px,100%); aspect-ratio: 1; border-radius: 50%; mask: radial-gradient(circle,transparent 49%,black 50%); }
+.manager-loading-profile { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 24px 16px; background: var(--sm-paper); border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-card); }
+.manager-auth-loading .manager-loading-shapes { animation: manager-loading-appear 100ms ease-out 180ms backwards; }
+.manager-refresh-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: var(--sm-secondary); font-size: 12px; line-height: 1.5; }
+.manager-refresh-notice button { min-height: 44px; flex-shrink: 0; }
+@keyframes manager-loading-appear { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .manager-loading-shapes, .manager-loading-shapes [data-slot="skeleton"], .manager-loading-header [data-slot="skeleton"] { animation: none; }
+}
+
+.manager-loading-back { display: grid; place-items: center; width: var(--sm-control-height); height: var(--sm-control-height); }
+
+.manager-async-state { position: relative; min-width: 0; }
+.manager-refresh-progress { position: absolute; top: -20px; right: 0; margin: 0; }

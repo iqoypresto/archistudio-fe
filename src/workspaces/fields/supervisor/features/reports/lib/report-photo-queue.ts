@@ -1,10 +1,9 @@
 import type { SupportedImageMime } from "@/core/api/upload.types";
-import { readPhotoTakenAt } from "@/workspaces/fields/supervisor/features/reports/lib/photo-exif";
+import { prepareReportPhotoFile } from "@/shared/lib/prepare-report-photo";
 import type { PersistedReportPhoto } from "@/workspaces/fields/supervisor/features/reports/lib/supervisor-report-session";
 import { isSupportedImageMime, resolvePhotoMime } from "@/workspaces/fields/supervisor/features/reports/schemas/photo-queue.schema";
 import type { PhotoQueueItem } from "@/workspaces/fields/supervisor/features/reports/types/photo-queue.types";
 import type { ReportPhotoInput } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
-import { compressSupervisorImage } from "@/workspaces/fields/supervisor/lib/prepare-supervisor-image";
 
 export function applyQueueItemPatch(items: PhotoQueueItem[], id: string, change: Partial<PhotoQueueItem>) {
   return items.map((item) => item.id === id ? { ...item, ...change } : item);
@@ -46,14 +45,12 @@ export function requireQueueReselection(items: PhotoQueueItem[]): PhotoQueueItem
 
 async function prepareReportPhoto(file: File, id: string, signal?: AbortSignal): Promise<PhotoQueueItem> {
   const contentType: SupportedImageMime = isSupportedImageMime(resolvePhotoMime(file)) ? resolvePhotoMime(file) as SupportedImageMime : "image/jpeg";
-  const exifResult = await readPhotoTakenAt(file);
-  if (signal?.aborted) throw signal.reason ?? new Error("Kompresi foto dibatalkan.");
-  const compressed = contentType === "image/heic" || contentType === "image/heif" ? file : await compressSupervisorImage(file, contentType, signal);
-  if (signal?.aborted) throw signal.reason ?? new Error("Kompresi foto dibatalkan.");
+  const prepared = await prepareReportPhotoFile(file, contentType, signal);
+  const compressed = prepared.file;
   return {
     id, fileName: file.name, contentType, previewUrl: URL.createObjectURL(compressed),
     file: compressed, status: "local", progress: 100, caption: "", storedFileId: null, uploadSessionId: null,
-    takenAt: exifResult.takenAt, errorMessage: null,
+    takenAt: prepared.takenAt, errorMessage: null,
   };
 }
 
@@ -81,14 +78,4 @@ export function buildReportPhotoInputs(items: PhotoQueueItem[]): ReportPhotoInpu
   });
 }
 
-export async function uploadPhotoBatch(items: PhotoQueueItem[], upload: (item: PhotoQueueItem, order: number, signal: AbortSignal) => Promise<PhotoQueueItem | null>, signal: AbortSignal): Promise<PhotoQueueItem[] | null> {
-  const results: Array<PhotoQueueItem | null> = new Array(items.length).fill(null);
-  let next = 0;
-  await Promise.all(Array.from({ length: Math.min(2, items.length) }, async () => {
-    while (!signal.aborted) {
-      const index = next++; const item = items[index]; if (!item) return;
-      results[index] = await upload(item, index + 1, signal);
-    }
-  }));
-  return results.every((item): item is PhotoQueueItem => item !== null) ? results : null;
-}
+export { uploadPhotoBatch } from "@/shared/lib/report-photo-upload";

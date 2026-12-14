@@ -3,7 +3,7 @@ import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/compon
 
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
 import { ErrorState } from "@/shared/components/ui/ErrorState";
 import { Input } from "@/shared/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/shared/components/ui/tabs";
@@ -53,12 +53,12 @@ export function SupervisorCommsList({ projectId }: { projectId: string }) {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="INBOUND" className="pt-5">
-          <DirectionPanel direction="INBOUND" files={inbound} isLoading={commsQuery.isLoading} isError={commsQuery.isError}
+          <DirectionPanel direction="INBOUND" files={inbound} isPlaceholderData={commsQuery.isPlaceholderData} isFetching={commsQuery.isFetching} isLoading={commsQuery.isLoading} isError={commsQuery.isError}
             error={commsQuery.error} search={search} onSearch={setSearch} onRetry={() => void commsQuery.refetch()}
             onOpen={(file) => openProjectFile(file, setPreviewFile)} />
         </TabsContent>
         <TabsContent value="OUTBOUND" className="pt-5">
-          <DirectionPanel direction="OUTBOUND" files={outbound} isLoading={commsQuery.isLoading} isError={commsQuery.isError}
+          <DirectionPanel direction="OUTBOUND" files={outbound} isPlaceholderData={commsQuery.isPlaceholderData} isFetching={commsQuery.isFetching} isLoading={commsQuery.isLoading} isError={commsQuery.isError}
             error={commsQuery.error} search={search} onSearch={setSearch} onRetry={() => void commsQuery.refetch()}
             onOpen={(file) => openProjectFile(file, setPreviewFile)} />
         </TabsContent>
@@ -68,8 +68,8 @@ export function SupervisorCommsList({ projectId }: { projectId: string }) {
   );
 }
 
-function DirectionPanel({ direction, files, isLoading, isError, error, search, onSearch, onRetry, onOpen }: {
-  direction: CommsDirection; files: CommsFile[]; isLoading: boolean; isError: boolean; error: Error | null;
+function DirectionPanel({ direction, files, isPlaceholderData, isFetching, isLoading, isError, error, search, onSearch, onRetry, onOpen }: {
+  direction: CommsDirection; files: CommsFile[]; isPlaceholderData: boolean; isFetching: boolean; isLoading: boolean; isError: boolean; error: Error | null;
   search: string; onSearch: (value: string) => void; onRetry: () => void; onOpen: (file: ProjectFilePreviewItem) => void;
 }) {
   const incoming = direction === "INBOUND";
@@ -84,7 +84,7 @@ function DirectionPanel({ direction, files, isLoading, isError, error, search, o
           aria-label={`Cari dokumen Comms ${incoming ? "In" : "Out"}`} className="h-14 rounded-[1.125rem] border-[var(--project-border)] bg-white pl-12 text-base text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
       </label>
       <h2 className="text-xl font-bold">{documents}</h2>
-      <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="files" />} isLoading={isLoading} isError={isError} error={error} data={filtered}
+      <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="files" />} isPlaceholderData={isPlaceholderData} isFetching={isFetching} isLoading={isLoading} isError={isError} error={error} data={isLoading ? undefined : filtered}
         isEmpty={(items) => items.length === 0} onRetry={onRetry}
         emptyTitle={search.trim() ? "Dokumen tidak ditemukan" : `Belum ada dokumen Comms ${incoming ? "In" : "Out"}`}
         emptyDescription={search.trim() ? "Coba kata kunci nama dokumen yang lain." : "Dokumen yang diunggah akan muncul di sini."}>

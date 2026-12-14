@@ -129,19 +129,6 @@ export function WorkReportFields({
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="locationText" className="text-base font-semibold text-text-primary">
-          Catatan Lokasi (Opsional)
-        </Label>
-        <Input
-          id="locationText"
-          type="text"
-          disabled={disabled}
-          placeholder="Contoh: Area Struktur Barat"
-          className="min-h-12 text-base"
-          {...register("locationText")}
-        />
-      </div>
     </div>
   );
 }

@@ -1,0 +1,36 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: user screenshot · scope: app · copy: verbatim · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, preserving the requested account/settings pattern. */
+.manager-profile-page, .manager-help-page { display: flex; flex-direction: column; gap: var(--sm-space-5); }
+.site-manager-shell :is(.manager-profile-hero, .manager-profile-information, .manager-support-card) { padding: 0; gap: 0; border: 1px solid var(--sm-rule); box-shadow: var(--sm-shadow); }
+.manager-profile-hero > [data-slot="card-content"] { display: flex; flex-direction: column; align-items: center; padding: var(--sm-space-6) var(--sm-space-5); }
+.manager-profile-avatar { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; color: var(--sm-paper); background: var(--sm-accent); box-shadow: var(--sm-raised-shadow); font-size: 32px; font-weight: 700; }
+.manager-profile-hero h2 { margin-top: var(--sm-space-5); min-width: 0; overflow-wrap: anywhere; text-align: center; font-size: 24px; font-weight: 700; line-height: 1.4; }
+.manager-profile-hero .manager-profile-status { margin-top: var(--sm-space-2); padding: var(--sm-space-1) var(--sm-space-3); border: 0; border-radius: 999px; color: var(--sm-green); background: var(--sm-green-bg); font-size: 13px; font-weight: 700; }
+.manager-profile-information > [data-slot="card-content"] { padding: var(--sm-space-5); }
+.manager-profile-information h2, .manager-help-page h2 { min-width: 0; overflow-wrap: break-word; font-size: 16px; font-weight: 700; }
+.manager-profile-information dl { margin-top: var(--sm-space-4); }
+.manager-profile-information dl > div { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-space-4); min-height: var(--sm-action-height); padding-block: var(--sm-space-3); }
+.manager-profile-information dl > div + div { border-top: 1px solid var(--sm-rule); }
+.manager-profile-information dt { color: var(--sm-muted); font-size: 14px; }
+.manager-profile-information dd { min-width: 0; overflow-wrap: anywhere; text-align: right; font-size: 14px; font-weight: 700; }
+.manager-profile-information .manager-assignment-value { color: var(--sm-accent); }
+.manager-profile-note { padding-inline: var(--sm-space-5); text-align: center; color: var(--sm-muted); font-size: 13px; line-height: 1.7; }
+.manager-help-accordion { margin-top: var(--sm-space-3); overflow: clip; border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: var(--sm-shadow); }
+.manager-help-accordion [data-slot="accordion-item"] { border-color: var(--sm-rule); }
+.manager-help-accordion [data-slot="accordion-trigger"] { align-items: center; min-height: 52px; gap: var(--sm-space-4); padding: var(--sm-space-4); border-radius: 0; color: var(--sm-ink); font-size: 14px; line-height: 1.5; font-weight: 700; transition-property: color, background-color; }
+.manager-help-accordion [data-slot="accordion-trigger"]:hover { text-decoration: none; background: var(--sm-canvas); }
+.manager-help-accordion [data-slot="accordion-trigger"][aria-expanded="true"] { color: var(--sm-accent); background: var(--sm-canvas); }
+.manager-help-accordion [data-slot="accordion-content"] { background: var(--sm-canvas); color: var(--sm-secondary); --tw-animation-duration: 240ms; --radix-accordion-content-height: var(--accordion-panel-height); }
+.manager-help-accordion [data-slot="accordion-content"] > div { padding: 0 var(--sm-space-4) var(--sm-space-4); font-size: 14px; line-height: 1.65; }
+.manager-support-card > [data-slot="card-content"] { display: flex; flex-direction: column; gap: var(--sm-space-3); padding: var(--sm-space-5); }
+.manager-support-card p { color: var(--sm-secondary); font-size: 14px; line-height: 1.6; }
+.manager-support-card [data-slot="button"] { width: 100%; min-height: 52px; gap: var(--sm-space-2); border-radius: var(--sm-radius-control); font-size: 14px; font-weight: 700; white-space: normal; transition-property: color, background-color; }
+.manager-support-card [data-slot="button"] svg { width: 20px; height: 20px; }
+.manager-support-card .manager-support-whatsapp { color: var(--sm-paper); background: var(--sm-contact-green); }
+.manager-support-card .manager-support-whatsapp:hover { color: var(--sm-paper); background: var(--sm-contact-green-hover); }
+.manager-support-card .manager-support-phone { color: var(--sm-secondary); background: var(--sm-canvas); border: 1px solid var(--sm-handle); }
+.manager-support-card .manager-support-phone:hover { background: var(--sm-rule); }
+.manager-support-card .manager-support-placeholder { color: var(--sm-muted); font-size: 12px; }
+.manager-help-footer { text-align: center; color: var(--sm-muted); font-size: 13px; font-weight: 600; }
+.manager-account-sheet, .manager-account-sheet [data-slot="drawer-content"] { scrollbar-width: none; -ms-overflow-style: none; }
+.manager-account-sheet::-webkit-scrollbar, .manager-account-sheet [data-slot="drawer-content"]::-webkit-scrollbar { display: none; }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Building2, CircleCheck, CirclePlay, ClipboardList, MapPin, type LucideIcon } from "lucide-react";
 import { ServerPagination } from "@/shared/components/ui/ServerPagination";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { SupervisorContentSkeleton } from "../../../components/SupervisorContentSkeleton";
 import type { PaginationMeta } from "@/core/types/api.types";
 import type { ProjectListItem, ProjectStatus } from "@/workspaces/fields/supervisor/features/projects/types/project.types";
 import { projectStatusLabel } from "@/workspaces/fields/supervisor/features/projects/utils/project-status";
@@ -109,11 +109,5 @@ export function SupervisorProjectList({ projects, meta, onPageChange, isPageChan
 }
 
 export function SupervisorProjectListSkeleton() {
-  return (
-    <div className="project-list-skeleton space-y-4 pb-8" aria-busy="true" aria-label="Memuat project">
-      <Skeleton className="min-h-[13.8125rem] w-full rounded-[1.125rem] bg-[var(--project-skeleton)]" />
-      <Skeleton className="min-h-[13.8125rem] w-full rounded-[1.125rem] bg-[var(--project-skeleton)]" />
-      <Skeleton className="min-h-[13.8125rem] w-full rounded-[1.125rem] bg-[var(--project-skeleton)]" />
-    </div>
-  );
+  return <SupervisorContentSkeleton variant="project" />;
 }
