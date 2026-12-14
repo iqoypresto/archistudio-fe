@@ -1,20 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
-import { Button, buttonVariants } from "@/shared/components/ui/button";
-import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
+import { ManagerAsyncStateView } from "@/workspaces/fields/site-manager/shell/ManagerAsyncStateView";
+import { Button } from "@/shared/components/ui/button";
+import { ManagerHistoryCard } from "./ManagerHistoryCard";
+import { ManagerPagination } from "../../../shell/ManagerPagination";
 import { useSiteManagerReportHistoryQuery } from "@/workspaces/fields/site-manager/features/reports/hooks/site-manager-report.hooks";
 import type { ApiSurface } from "@/core/api/api-surface";
-import { cn } from "@/shared/lib/cn";
-
-function formatSubmittedAt(iso: string): string {
-  return `${new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(iso))}`;
-}
 
 export function SiteManagerReportHistory({ surface = "fields/site-manager", filters = {}, currentPage, onPage }: { surface?: ApiSurface; filters?: { projectId?: string; type?: string }; currentPage?: number; onPage?: (p: number) => void }) {
   const [localPage, setLocalPage] = useState(1);
@@ -24,8 +16,8 @@ export function SiteManagerReportHistory({ surface = "fields/site-manager", filt
   const detailBaseHref = surface === "office" ? "/office/site-manager-reports" : "/fields/site-manager/reports";
 
   return (
-    <section className="overflow-hidden rounded-xl border border-border bg-surface tabular-nums">
-      <AsyncStateView
+    <section className="manager-report-history tabular-nums">
+      <ManagerAsyncStateView skeleton={surface === "office" ? false : "cards"} isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching}
         isLoading={query.isLoading}
         isError={query.isError}
         error={query.error}
@@ -37,46 +29,12 @@ export function SiteManagerReportHistory({ surface = "fields/site-manager", filt
       >
         {(items) => (
           <>
-            <ul className="divide-y divide-border/70">
-              {items.map((item) => {
-                const isUrgent = item.type === "URGENT";
-                return (
-                  <li
-                    key={item.id}
-                    className="flex flex-col gap-3 p-4 transition-colors hover:bg-surface-active/40 sm:flex-row sm:items-center sm:justify-between sm:px-5"
-                  >
-                    <div className="min-w-0 space-y-1.5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <StatusIndicator tone={isUrgent ? "warning" : "info"}>
-                          {isUrgent ? "Mendesak" : "Rutin"}
-                        </StatusIndicator>
-                        <span className="text-xs text-text-muted">{item.type === "WEEKLY" && item.routineWeekStart ? `Minggu ${formatSubmittedAt(item.routineWeekStart)}` : item.eventDate ? `Kejadian ${formatSubmittedAt(item.eventDate)}` : `Tanggal kirim ${formatSubmittedAt(item.submittedAt)}`}</span>
-                      </div>
-                      <h2 className="text-sm font-semibold text-text-primary sm:text-base">
-                        {item.area.project.code} · {item.area.name}
-                      </h2><p className="text-xs">{item.author?.name} · {item.photoCount ?? item.photos?.length ?? 0} foto{item.type === "WEEKLY" ? (item.late ? " · Terkirim terlambat" : " · Terkirim tepat waktu") : ""}</p>
-                      {(item.preview ?? item.bodyBlocks?.[0]?.text) && (
-                        <p className="line-clamp-2 text-xs text-text-secondary sm:text-sm">
-                          {item.preview ?? item.bodyBlocks?.[0]?.text}
-                        </p>
-                      )}
-                    </div>
-
-                    <Link
-                      href={`${detailBaseHref}/${item.id}`}
-                      className={cn(
-                        buttonVariants({ variant: "outline", size: "sm" }),
-                        "h-10 shrink-0 text-xs sm:h-9",
-                      )}
-                    >
-                      Lihat Detail
-                    </Link>
-                  </li>
-                );
-              })}
+            <ul className="manager-history-list" aria-label="Riwayat laporan terkirim">
+              {items.map(item => <li key={item.id}><ManagerHistoryCard item={item} detailBaseHref={detailBaseHref} /></li>)}
             </ul>
 
-            {query.data && query.data.meta.totalPages > 1 && (
+            {!query.isError && query.data && query.data.meta.totalPages > 1 && (surface !== "office" ?
+              <ManagerPagination updating={query.isFetching} page={query.data?.meta.page ?? page} totalPages={query.data.meta.totalPages} onPage={setPage} label="Halaman riwayat laporan" /> :
               <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs sm:px-5">
                 <Button
                   type="button"
@@ -103,7 +61,7 @@ export function SiteManagerReportHistory({ surface = "fields/site-manager", filt
             )}
           </>
         )}
-      </AsyncStateView>
+      </ManagerAsyncStateView>
     </section>
   );
 }

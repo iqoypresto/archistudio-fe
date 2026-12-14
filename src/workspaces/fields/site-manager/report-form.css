@@ -1,0 +1,64 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: SM brown with user form structure · scope: app · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V3 · weakest: V, the requested single-column form is retained. */
+.manager-single-report-form { display: flex; flex-direction: column; width: 100%; max-width: 100%; min-width: 0; overflow-x: clip; }
+.manager-form-content { display: flex; flex-direction: column; gap: var(--sm-section-gap); width: 100%; max-width: 100%; min-width: 0; padding-inline: var(--sm-gutter); overflow-wrap: anywhere; }
+.manager-single-report-form :is(fieldset, [data-slot="card"], [data-slot="card-content"], .manager-report-block) { min-width: 0; max-width: 100%; }
+.manager-single-report-form fieldset { width: 100%; }
+.manager-report-form-header { display: flex; align-items: center; justify-content: center; gap: var(--sm-space-3); margin: 0; padding: calc(env(safe-area-inset-top) + var(--sm-space-4)) var(--sm-space-4) var(--sm-space-4); border-radius: 0 0 8px 8px; background: var(--sm-header-start); color: var(--sm-paper); text-align: center; }
+.manager-report-form-header [data-slot="button"] { flex-shrink: 0; gap: var(--sm-space-1); padding-inline: var(--sm-space-3); color: var(--sm-paper); background: var(--sm-header-button); font-size: 13px; }
+.manager-report-form-header [data-slot="button"]:hover { color: var(--sm-paper); background: var(--sm-header-button-hover); }
+.manager-report-form-header > div { min-width: 0; width: 100%; }
+.manager-report-form-header h1 { min-width: 0; overflow-wrap: break-word; font-size: var(--sm-text-focus-title); line-height: 1.4; font-weight: 700; }
+.manager-report-form-header p { margin-top: var(--sm-space-1); color: var(--sm-header-text); font-size: 12px; line-height: 1.5; }
+.site-manager-shell :is(.manager-report-context, .manager-report-section) { padding: 0; gap: 0; border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: var(--sm-shadow); }
+.site-manager-shell .manager-report-context { border-color: var(--sm-form-context-rule); background: var(--sm-paper); }
+.manager-report-context > [data-slot="card-content"], .manager-report-section > [data-slot="card-content"] { display: flex; flex-direction: column; gap: var(--sm-space-4); padding: var(--sm-space-4); }
+.manager-report-context .manager-project-info-header { padding: var(--sm-space-4); border-bottom: 1px solid var(--sm-form-context-rule); background: var(--sm-form-context-header); }
+.manager-report-context h2 { display: flex; align-items: center; gap: var(--sm-space-2); color: var(--sm-accent); font-size: 14px; line-height: 1.5; font-weight: 700; }
+.manager-report-context h2 svg { width: 16px; height: 16px; flex-shrink: 0; }
+.manager-report-context dl { display: flex; flex-direction: column; font-size: 13px; line-height: 1.6; }
+.manager-report-context dl > .manager-project-info-row { display: grid; grid-template-columns: 108px minmax(0, 1fr); align-items: center; gap: var(--sm-space-3); padding-block: var(--sm-space-4); }
+.manager-report-context dl > .manager-project-info-row + .manager-project-info-row { border-top: 1px solid var(--sm-rule); }
+.manager-report-context dl > .manager-project-info-row:first-child { padding-top: 0; }
+.manager-report-context dl > .manager-project-info-row:last-child { padding-bottom: 0; }
+.manager-report-context dt { display: flex; align-items: center; gap: var(--sm-space-3); color: var(--sm-secondary); }
+.manager-report-context dd { min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.manager-project-info-icon { display: grid; place-items: center; flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; }
+.manager-project-info-icon svg { width: 20px; height: 20px; }
+.manager-project-info-icon-project { color: var(--sm-routine); background: var(--sm-routine-bg); }
+.manager-project-info-icon-area { color: var(--sm-history); background: var(--sm-history-bg); }
+.manager-project-info-icon-period { color: var(--sm-supervisor); background: var(--sm-supervisor-bg); }
+.manager-project-info-row :is([data-slot="select-trigger"], input) { width: 100%; min-width: 0; font-size: 12px; }
+.manager-project-info-row [data-slot="select-value"] { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.manager-project-info-note { color: var(--sm-muted); font-size: 12px; }
+@media (max-width: 359px) { .manager-report-context dl > .manager-project-info-row { grid-template-columns: minmax(0, 1fr); gap: var(--sm-space-2); } .manager-report-context dd { padding-left: 48px; } }
+.manager-report-section h2 { font-size: 16px; line-height: 1.4; font-weight: 700; }
+.manager-report-block { display: flex; flex-direction: column; gap: var(--sm-space-2); }
+.manager-report-block-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-space-2); }
+.manager-report-block-toolbar [data-slot="select-trigger"] { width: auto; max-width: 100%; }
+.manager-report-block textarea { min-width: 0; max-width: 100%; min-height: 104px; resize: vertical; border: 1px solid var(--sm-handle); background: var(--sm-paper); color: var(--sm-ink); font-size: 14px; }
+.manager-report-section .manager-add-report-block { width: 100%; min-height: var(--sm-action-height); border: 1px dashed var(--sm-handle); background: var(--sm-paper); color: var(--sm-header-start); font-weight: 700; }
+.manager-report-photo-heading { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: var(--sm-space-2); }
+.manager-report-photo-heading > span { color: var(--sm-muted); font-size: 12px; }
+.manager-report-photo-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; gap: var(--sm-space-3); }
+.manager-report-photo-tile { display: flex; min-width: 0; flex-direction: column; gap: var(--sm-space-2); padding: var(--sm-space-2); border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-control); }
+.manager-report-photo-image { position: relative; min-height: 104px; border-radius: var(--sm-radius-badge); background: var(--sm-canvas); }
+.manager-report-photo-image img { width: 100%; min-height: 104px; aspect-ratio: 4/3; object-fit: cover; }
+.manager-report-photo-image .manager-remove-report-photo { position: absolute; top: 0; right: 0; width: 44px; height: 44px; border-radius: 50%; color: var(--sm-paper); background: var(--sm-secondary); }
+.manager-report-photo-tile [data-slot="input"] { width: 100%; min-width: 0; font-size: 12px; }
+.manager-report-section .manager-add-report-photo { display: flex; flex-direction: column; justify-content: center; gap: var(--sm-space-2); min-height: 180px; height: 100%; padding: var(--sm-space-3) var(--sm-space-2); border: 1px dashed var(--sm-handle); border-radius: var(--sm-radius-control); color: var(--sm-secondary); background: var(--sm-paper); white-space: normal; }
+.manager-add-report-photo svg { width: 24px; height: 24px; color: var(--sm-header-start); }
+.manager-add-report-photo strong { font-size: 13px; }
+.manager-add-report-photo > span { font-size: 12px; }
+.manager-report-photo-hint { color: var(--sm-muted); font-size: 12px; }
+.manager-report-form-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sm-space-3); padding-block: var(--sm-space-3); border-top: 1px solid var(--sm-rule); background: var(--sm-canvas); }
+.manager-report-form-actions [data-slot="button"] { width: 100%; min-height: var(--sm-action-height); }
+.manager-report-form-actions [type="submit"] { background: var(--sm-header-start); color: var(--sm-paper); font-weight: 700; }
+.manager-report-confirmation { width: calc(100% - 32px); max-width: 28rem; }
+.manager-report-summary { display: flex; flex-direction: column; gap: var(--sm-space-4); max-height: 55dvh; overflow-y: auto; }
+.manager-report-summary section { display: flex; flex-direction: column; gap: var(--sm-space-2); }
+.manager-report-summary h2, .manager-report-summary h3 { font-weight: 700; }
+.manager-report-summary-photos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sm-space-3); }
+.manager-report-summary figure { min-width: 0; }
+.manager-report-summary figcaption { overflow-wrap: anywhere; white-space: pre-wrap; font-size: 12px; line-height: 1.5; }
+.manager-report-form-header :is(a, button):focus-visible { outline-color: var(--sm-paper); }

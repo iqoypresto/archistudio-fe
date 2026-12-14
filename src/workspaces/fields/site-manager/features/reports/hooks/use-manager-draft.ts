@@ -9,7 +9,7 @@ export function useManagerDraft(key: string, form: UseFormReturn<ManagerReportVa
   const completed = useRef(false);
   const clearDraft = () => { completed.current = true; clearManagerDraft(key); };
   const [reportId, setReportId] = useState(""); const [photos, setPhotos] = useState<ManagerPhoto[]>([]);
-  const [step, setStep] = useState(0); const [ready, setReady] = useState(false);
+  const [ready, setReady] = useState(false);
   const [sessionStarted, setSessionStarted] = useState(false); const [uncertain, setUncertain] = useState(false);
   const [notice, setNotice] = useState<string | null>(null); const [generation] = useState(getAuthGeneration);
   useEffect(() => {
@@ -27,7 +27,7 @@ export function useManagerDraft(key: string, form: UseFormReturn<ManagerReportVa
           } catch { draft.uncertain = true; }
         }
         if (cancelled || getAuthGeneration() !== generation) return;
-        form.reset(draft.values); setStep(draft.step); setSessionStarted(draft.sessionStarted); setUncertain(Boolean(draft.uncertain));
+        form.reset(draft.values); setSessionStarted(draft.sessionStarted); setUncertain(Boolean(draft.uncertain));
         setNotice("Isian sementara dipulihkan. Foto lokal yang belum terunggah perlu dipilih ulang.");
       }
       if (cancelled || getAuthGeneration() !== generation) return;
@@ -37,9 +37,9 @@ export function useManagerDraft(key: string, form: UseFormReturn<ManagerReportVa
   }, [key, form, generation]);
   useEffect(() => {
     if (!ready) return;
-    const save = () => { if (!completed.current && getAuthGeneration() === generation) saveManagerDraft(key, { reportId, values: form.getValues(), photos, step, sessionStarted, uncertain }); };
+    const save = () => { if (!completed.current && getAuthGeneration() === generation) saveManagerDraft(key, { reportId, values: form.getValues(), photos, step: 0, sessionStarted, uncertain }); };
     save(); const subscription = form.watch(save);
     return () => subscription.unsubscribe();
-  }, [key, ready, form, reportId, photos, step, sessionStarted, uncertain, generation]);
-  return { clearDraft, reportId, photos, setPhotos, step, setStep, ready, sessionStarted, setSessionStarted, notice, uncertain, setUncertain };
+  }, [key, ready, form, reportId, photos, sessionStarted, uncertain, generation]);
+  return { clearDraft, reportId, photos, setPhotos, ready, sessionStarted, setSessionStarted, notice, uncertain, setUncertain };
 }

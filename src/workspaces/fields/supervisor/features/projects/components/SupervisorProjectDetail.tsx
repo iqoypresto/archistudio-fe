@@ -3,7 +3,7 @@ import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/compon
 
 import Link from "next/link";
 import { ArrowRight, CalendarDays, FileImage, MapPin, MessageCircle, Users } from "lucide-react";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
 import { projectStatusLabel } from "@/workspaces/fields/supervisor/features/projects/utils/project-status";
 import { formatIdDate } from "@/shared/lib/formatters";
 import type { ProjectAreaSummary, ProjectDetail } from "@/workspaces/fields/supervisor/features/projects/types/project.types";
@@ -26,7 +26,7 @@ export function SupervisorProjectDetail(props: Props) {
 
   return (
     <div className="space-y-5 text-[var(--project-text-heading)]">
-      <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="project-detail" />} isLoading={isLoading} isError={isError} error={error} data={project}
+      <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="project-detail" />} isLoading={isLoading} isError={isError} error={error} data={isLoading ? undefined : project}
         onRetry={onRetry} emptyTitle="Project tidak ditemukan">
         {(item) => (
           <div className="space-y-5">

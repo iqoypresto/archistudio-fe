@@ -8,5 +8,5 @@ export function ManagerDialog({ open, onOpenChange, children }: { open: boolean;
   return <Dialog open={open} onOpenChange={onOpenChange}>{children}</Dialog>;
 }
 export function ManagerDialogContent({ className, overlayClassName, ...props }: ComponentProps<typeof DialogContent>) {
-  return <DialogContent {...props} className={cn("site-manager-portal rounded-3xl border border-slate-200 p-5 shadow-2xl", className)} overlayClassName={cn("bg-slate-900/60", overlayClassName)} />;
+  return <DialogContent {...props} className={cn("site-manager-portal rounded-3xl border border-border p-5 shadow-2xl", className)} overlayClassName={cn("bg-[var(--sm-backdrop)]", overlayClassName)} />;
 }

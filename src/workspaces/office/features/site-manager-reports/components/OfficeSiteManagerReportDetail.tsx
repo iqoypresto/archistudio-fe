@@ -1,4 +1,5 @@
 "use client";
+import { SiteManagerPdfButton } from "@/shared/components/reports/SiteManagerPdfButton";
 
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
@@ -30,6 +31,7 @@ export function OfficeSiteManagerReportDetail({ reportId }: { reportId: string }
         const isUrgent = report.type === "URGENT";
         return (
           <article className="space-y-4 tabular-nums">
+            <SiteManagerPdfButton reportId={report.id} surface={"office"} />
             <section className="rounded-xl border border-border bg-surface p-4 sm:p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono text-xs font-semibold uppercase tracking-wide text-text-secondary">
@@ -55,7 +57,7 @@ export function OfficeSiteManagerReportDetail({ reportId }: { reportId: string }
               <div className="space-y-2.5 text-sm leading-relaxed text-text-secondary">
                 {report.bodyBlocks.map((block, index) =>
                   block.type === "bullet" ? (
-                    <p key={index} className="pl-4 before:-ml-4 before:mr-2 before:content-['•']">
+                    <p key={index} className="whitespace-pre-wrap pl-4 before:-ml-4 before:mr-2 before:content-['•']">
                       {block.text}
                     </p>
                   ) : (

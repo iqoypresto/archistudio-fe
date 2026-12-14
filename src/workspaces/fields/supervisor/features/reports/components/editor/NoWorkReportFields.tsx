@@ -1,6 +1,5 @@
 import { useWatch, type UseFormReturn } from "react-hook-form";
 import { Button } from "@/shared/components/ui/button";
-import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
 import {
@@ -84,19 +83,6 @@ export function NoWorkReportFields({
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="locationText" className="text-base font-semibold text-text-primary">
-          Catatan Lokasi (Opsional)
-        </Label>
-        <Input
-          id="locationText"
-          type="text"
-          disabled={disabled}
-          placeholder="Contoh: Gerbang Utama Proyek"
-          className="min-h-12 text-base"
-          {...register("locationText")}
-        />
-      </div>
     </div>
   );
 }

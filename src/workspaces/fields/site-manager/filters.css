@@ -1,0 +1,24 @@
+/* Filter colors are explicit so shared button and header styles cannot override them. */
+.site-manager-shell :is(.manager-spv-filters, .manager-history-filters, .manager-obligation-toolbar) button { color: var(--sm-ink); background: var(--sm-paper); border-color: var(--sm-rule); }
+.site-manager-shell :is(.manager-spv-filters, .manager-history-filters, .manager-obligation-toolbar) button:hover { color: var(--sm-accent); background: var(--sm-canvas); border-color: var(--sm-accent); }
+.site-manager-shell :is(.manager-spv-filters, .manager-history-filters, .manager-obligation-toolbar) button[data-filter-active="true"] { color: var(--sm-accent); background: var(--sm-accent-soft); border-color: var(--sm-accent); }
+.site-manager-shell .manager-history-filters :is(.manager-report-project-filter, .manager-history-type-filter) { width: 100%; min-width: 0; min-height: var(--sm-control-height); gap: var(--sm-space-2); padding-inline: var(--sm-space-3); font-size: 12px; }
+.manager-history-type-filter > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.site-manager-portal.manager-filter-sheet { background: var(--sm-paper); color: var(--sm-ink); }
+.site-manager-portal.manager-filter-sheet .manager-filter-heading button { background: var(--sm-canvas); color: var(--sm-secondary); border-color: transparent; border-radius: 50%; }
+.site-manager-portal.manager-filter-sheet .manager-filter-heading button:hover { background: var(--sm-accent-soft); color: var(--sm-accent); }
+.site-manager-portal.manager-filter-sheet .manager-filter-options button { background: var(--sm-paper); color: var(--sm-ink); border-color: var(--sm-rule); }
+.site-manager-portal.manager-filter-sheet .manager-filter-options button:hover { background: var(--sm-canvas); color: var(--sm-accent); border-color: var(--sm-accent); }
+.site-manager-portal.manager-filter-sheet .manager-filter-options button[aria-pressed="true"] { background: var(--sm-accent-soft); color: var(--sm-accent); border-color: var(--sm-accent); }
+.site-manager-portal.manager-filter-sheet .manager-filter-options button[aria-pressed="true"] svg { color: var(--sm-accent); }
+.site-manager-portal.manager-filter-sheet .manager-spv-date-filter-form input { background: var(--sm-paper); color: var(--sm-ink); border-color: var(--sm-input-rule); color-scheme: light; }
+.site-manager-portal.manager-filter-sheet .manager-spv-date-filter-form button[type="button"] { background: var(--sm-paper); color: var(--sm-ink); border-color: var(--sm-rule); }
+.site-manager-portal.manager-filter-sheet .manager-spv-date-filter-form button[type="button"]:hover { background: var(--sm-canvas); color: var(--sm-accent); }
+.site-manager-portal.manager-filter-sheet .manager-spv-date-filter-form button[type="submit"] { background: var(--sm-accent); color: var(--sm-paper); border-color: var(--sm-accent); }
+.site-manager-portal.manager-filter-sheet .manager-spv-date-filter-form button[type="submit"]:hover { background: var(--sm-accent-hover); border-color: var(--sm-accent-hover); }
+.site-manager-portal.manager-filter-sheet button:disabled { opacity: 0.5; }
+.site-manager-shell .manager-spv-filters button:focus-visible { outline-color: var(--sm-accent); }
+.manager-filter-footer { flex-shrink: 0; padding-top: var(--sm-space-4); border-top: 1px solid var(--sm-rule); }
+.site-manager-portal.manager-filter-sheet .manager-filter-reset { width: 100%; min-height: var(--sm-action-height); background: var(--sm-paper); color: var(--sm-secondary); border-color: var(--sm-rule); }
+.site-manager-portal.manager-filter-sheet .manager-filter-reset:hover { background: var(--sm-canvas); color: var(--sm-accent); border-color: var(--sm-accent); }
+.site-manager-shell .manager-history-filters { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }

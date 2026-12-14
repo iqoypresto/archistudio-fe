@@ -1,4 +1,5 @@
 "use client";
+import { uploadReportPhotoFile } from "@/shared/lib/report-photo-upload";
 import { uploadApi } from "@/core/api/upload.api";
 import type { SupportedImageMime } from "@/core/api/upload.types";
 import { applyQueueItemPatch, uploadPhotoBatch, prepareCancellableReportPhoto, requireQueueReselection, restoreReportPhotoQueue } from "@/workspaces/fields/supervisor/features/reports/lib/report-photo-queue";
@@ -42,17 +43,12 @@ export function usePhotoUploadQueue(params: { areaId: string; reportDate: string
     if (item.storedFileId) return item;
     if (!item.file) return null;
     try {
-      if (item.uploadSessionId) await uploadApi.cancelSession(item.uploadSessionId);
       patch(item.id, { status: "signing", progress: 0, errorMessage: null });
       patch(item.id, { status: "uploading", progress: 0 });
-      const completed = await uploadApi.uploadFile(
+      const completed = await uploadReportPhotoFile(
         { reportSessionId: sessionId, areaId: params.areaId, reportDate: params.reportDate, photoOrder },
-        item.file, item.contentType,
-        (progress) => patch(item.id, { progress }),
-        item.fileName,
-        (receipt) => patch(item.id, { uploadSessionId: receipt.uploadSessionId }),
-        signal,
-      );
+        item.file, item.contentType, item.fileName, item.uploadSessionId,
+        { progress: progress => patch(item.id, { progress }), session: id => patch(item.id, { uploadSessionId: id }) }, signal);
       const uploaded = {
         ...item,
         status: "uploaded" as const,

@@ -6,7 +6,6 @@ const REPORT_TEXT_FIELDS = [
   { key: "obstaclesText", label: "Hambatan" },
   { key: "tomorrowPlanText", label: "Rencana besok" },
   { key: "noWorkReason", label: "Alasan tanpa pekerjaan" },
-  { key: "locationText", label: "Lokasi" },
 ] as const;
 
 export function ReportNarrativeCards({ report }: { report: DailyReportDetail }) {

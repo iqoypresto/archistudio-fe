@@ -1,3 +1,4 @@
+import { scopedPlaceholder } from "@/shared/lib/scoped-placeholder";
 import { QUERY_KEYS } from "@/core/api/query-keys";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { expenseApi } from "../api/expense.api";
@@ -7,7 +8,7 @@ export function useExpenseContextQuery() {
   return useQuery({ queryKey: [...QUERY_KEYS.expenses.all, "supervisor-context"], queryFn: ({ signal }) => expenseApi.context(signal) });
 }
 export function useExpenseListQuery(projectId: string, areaId: string, weekStart: string, page: number) {
-  return useQuery({ queryKey: [...QUERY_KEYS.expenses.all, "supervisor-list", projectId, areaId, weekStart, page],
+  return useQuery({ placeholderData: scopedPlaceholder([...QUERY_KEYS.expenses.all, "supervisor-list", projectId, areaId, weekStart, page], { indices: [5] }), queryKey: [...QUERY_KEYS.expenses.all, "supervisor-list", projectId, areaId, weekStart, page],
     enabled: Boolean(projectId && areaId), queryFn: ({ signal }) => expenseApi.list(projectId, "fields/supervisor", signal, page, areaId, weekStart) });
 }
 export function useExpenseSummaryQuery(projectId: string, areaId: string, weekStart: string) {

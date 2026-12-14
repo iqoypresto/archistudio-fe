@@ -1,3 +1,4 @@
+import { scopedPlaceholder } from "@/shared/lib/scoped-placeholder";
 import type { ApiSurface } from "@/core/api/api-surface";
 import { QUERY_KEYS } from "@/core/api/query-keys";
 import { projectApi } from "@/workspaces/fields/supervisor/features/projects/api/project.api";
@@ -16,7 +17,7 @@ export function useProjectsQuery(params: ProjectFilterParams, options?: {
     queryFn: ({ signal }) => projectApi.getProjects(params, surface, signal),
     enabled: options?.enabled ?? true,
     staleTime: options?.staleTime,
-    placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
+    placeholderData: options?.keepPreviousData ? surface === "fields/supervisor" ? scopedPlaceholder(QUERY_KEYS.projects.list(surface, params), { fields: ["page", "sortBy", "sortOrder", "search"] }) : keepPreviousData : undefined,
   });
 }
 

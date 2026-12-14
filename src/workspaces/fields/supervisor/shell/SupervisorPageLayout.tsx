@@ -1,6 +1,6 @@
 import { Button } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/cn";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Menu } from "lucide-react";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
 import { SupervisorMainMenu } from "./SupervisorMainMenu";
@@ -59,10 +59,12 @@ export function SupervisorPageHeader({
   children,
   variant = "main",
   prominentTitle = false,
+  preview = false,
 }: {
   children: ReactNode;
   variant?: "main" | "child";
   prominentTitle?: boolean;
+  preview?: boolean;
 }) {
   if (variant === "child") {
     return (
@@ -72,11 +74,11 @@ export function SupervisorPageHeader({
       >
         <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,var(--project-child-hero-start)_0%,var(--project-child-hero-end)_100%)]" />
         <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20">
-          <SupervisorMainMenu />
+          {preview ? <span className="grid size-12 place-items-center" aria-hidden><Menu className="size-6" /></span> : <SupervisorMainMenu />}
         </div>
         <div className="relative z-10 px-4 pb-7 pt-[calc(env(safe-area-inset-top)+1rem)] text-white">
           <div className="flex min-h-12 items-center gap-2 pr-14">
-            <SupervisorPageBackButton />
+            {preview ? <span className="grid size-12 shrink-0 place-items-center" aria-hidden><ArrowLeft className="size-5" /></span> : <SupervisorPageBackButton />}
             <h1 className={`min-w-0 truncate font-heading ${prominentTitle ? "text-xl" : "text-lg"} font-bold leading-tight tracking-tight`}>
               {children}
             </h1>
@@ -93,7 +95,7 @@ export function SupervisorPageHeader({
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,var(--project-hero-start)_0%,var(--project-hero-mid)_54%,var(--project-hero-end)_100%)]" />
       <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+1.25rem)] z-20">
-        <SupervisorMainMenu />
+        {preview ? <span className="grid size-12 place-items-center" aria-hidden><Menu className="size-6" /></span> : <SupervisorMainMenu />}
       </div>
       <div className="relative z-10 px-6 pb-8 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-white">
         {children}

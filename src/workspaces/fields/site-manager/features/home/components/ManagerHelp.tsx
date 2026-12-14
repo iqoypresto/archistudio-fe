@@ -1,4 +1,35 @@
-import Link from "next/link";
+"use client";
+
+import { MessageCircle, Phone } from "lucide-react";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/shared/components/ui/accordion";
+import { Button } from "@/shared/components/ui/button";
+import { Card, CardContent } from "@/shared/components/ui/card";
+
+const questions = [
+  { id: "deadline", title: "Kapan batas kirim Laporan Rutin?", answer: "Laporan Rutin dikirim setiap minggu paling lambat Sabtu pukul 18.00 WIB. Laporan susulan yang masih menjadi tanggung jawab Anda tetap tersedia di menu Laporan." },
+  { id: "types", title: "Apa bedanya Laporan Rutin dan Laporan Mendesak?", answer: "Laporan Rutin merangkum pekerjaan mingguan per area. Laporan Mendesak mencatat kejadian pada tanggal yang dipilih dan tidak menggantikan laporan rutin. Jika jaringan terputus, isian sementara dapat dipulihkan pada tab yang sama; foto lokal mungkin perlu dipilih ulang. Bila hasil kirim belum diketahui, gunakan Periksa hasil pengiriman." },
+  { id: "assignment", title: "Mengapa area lama tidak bisa dilaporkan?", answer: "Laporan Mendesak membutuhkan penugasan yang masih aktif dan tanggal kejadian dalam penugasan tersebut. Laporan Rutin susulan tetap dapat dikirim untuk minggu yang menjadi tanggung jawab Anda. Jika penugasan keliru, hubungi Admin Office." },
+  { id: "finance", title: "Bagaimana cara mengunduh rekap Keuangan?", answer: "Masuk ke menu Keuangan, pilih project, area, minggu, dan kategori yang ingin direkap. Tekan Ekspor Excel (.xlsx), periksa cakupannya, lalu pilih Unduh Excel. Hasilnya berisi sheet Dashboard & Rekap dan Data Transaksi." },
+];
+
+// Temporary dummy contact explicitly requested by the user; replace before release.
+const support = { whatsapp: "https://wa.me/6281234567890", telephone: "tel:+6281234567890" };
+
 export function ManagerHelp() {
-  return <section className="space-y-4 rounded-xl border bg-surface p-4"><h2 className="text-lg font-semibold">Bantuan Site Manager</h2><h3 className="font-semibold">Kapan laporan rutin dikirim?</h3><p>Setiap area memiliki kewajiban mingguan dengan batas Sabtu pukul 18.00 WIB. Susulan yang menjadi tanggung jawab Anda tetap tersedia di menu Laporan.</p><h3 className="font-semibold">Apakah laporan mendesak menggantikan rutin?</h3><p>Tidak. Pilih tanggal kejadian yang sesuai, tulis keterangan, dan lengkapi foto.</p><h3 className="font-semibold">Bagaimana jika jaringan terputus?</h3><p>Isian sementara dapat dipulihkan pada tab yang sama. Foto lokal mungkin perlu dipilih ulang. Jika hasil kirim belum diketahui, gunakan Periksa hasil pengiriman sebelum mencoba lagi.</p><h3 className="font-semibold">Bagaimana mengunduh pengeluaran?</h3><p>Di Keuangan, pilih project, area, minggu, dan kategori. Ekspor menghasilkan Excel dengan Dashboard &amp; Rekap dan Data Transaksi.</p><h3 className="font-semibold">Perlu bantuan akses?</h3><p>Hubungi Owner atau Admin melalui jalur komunikasi internal perusahaan.</p><Link className="underline" href="/fields/site-manager/home">Kembali ke Beranda</Link></section>;
+  return <div className="manager-help-page">
+    <section aria-labelledby="manager-faq-title"><h2 id="manager-faq-title">Pertanyaan Umum</h2>
+      <Accordion multiple={false} defaultValue={["finance"]} className="manager-help-accordion">
+        {questions.map(question => <AccordionItem key={question.id} value={question.id}>
+          <AccordionTrigger>{question.title}</AccordionTrigger><AccordionContent><p>{question.answer}</p></AccordionContent>
+        </AccordionItem>)}
+      </Accordion>
+    </section>
+    <Card className="manager-support-card"><CardContent>
+      <h2>Butuh Bantuan Langsung?</h2><p>Hubungi tim Office jika terkendala akses akun atau penugasan area.</p>
+      <Button render={<a href={support.whatsapp} target="_blank" rel="noopener noreferrer" />} className="manager-support-whatsapp"><MessageCircle aria-hidden />Chat WhatsApp Admin</Button>
+      <Button render={<a href={support.telephone} />} variant="outline" className="manager-support-phone"><Phone aria-hidden />Telepon Support Office</Button>
+      <p className="manager-support-placeholder">Nomor kontak sementara (dummy).</p>
+    </CardContent></Card>
+    <p className="manager-help-footer">ArchiStudio · Site Manager</p>
+  </div>;
 }

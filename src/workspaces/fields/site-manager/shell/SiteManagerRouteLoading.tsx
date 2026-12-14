@@ -1,12 +1,9 @@
-import { Skeleton } from "@/shared/components/ui/skeleton";
-
+"use client";
+import { Suspense } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
+import { ManagerPageLoading } from "./ManagerPageLoading";
+import { managerLoadingRoute } from "./manager-loading-route";
 export function SiteManagerRouteLoading() {
-  return (
-    <div role="status" aria-busy="true" className="space-y-4">
-      <span className="sr-only">Memuat data Site Manager...</span>
-      <Skeleton className="h-14 w-48 rounded-xl" />
-      <Skeleton className="h-32 rounded-2xl" />
-      <Skeleton className="h-32 rounded-2xl" />
-    </div>
-  );
+  return <Suspense fallback={<span className="sr-only" role="status">Menyiapkan halaman…</span>}><ResolvedRouteLoading /></Suspense>;
 }
+function ResolvedRouteLoading() { return <ManagerPageLoading route={managerLoadingRoute(usePathname(), new URLSearchParams(useSearchParams()))} />; }

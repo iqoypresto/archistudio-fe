@@ -59,8 +59,7 @@ export function ReportSummaryCard({ report }: { report: DailyReportDetail }) {
     report.progressText?.trim()
       || report.obstaclesText?.trim()
       || report.tomorrowPlanText?.trim()
-      || report.noWorkReason?.trim()
-      || report.locationText?.trim(),
+      || report.noWorkReason?.trim(),
   );
   const WeatherIcon = report.weather ? WEATHER_ICON[report.weather] : undefined;
 

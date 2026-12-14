@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { FileText } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { ServerPagination } from "@/shared/components/ui/ServerPagination";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
 import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
 import type { useMyReportHistoryQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-supervisor-reports";
 import type { SupervisorHistoryFilters } from "./supervisor-history.types";
@@ -26,9 +26,9 @@ export function SupervisorHistoryResults({
   onClearFilters,
 }: SupervisorHistoryResultsProps) {
   const filtered = Boolean(filters.dateFrom || filters.dateTo || search.trim());
-  return <AsyncStateView isLoading={query.isPending} isError={query.isError} error={query.error} data={query.data}
+  return <AsyncStateView isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isPending} isError={query.isError} error={query.error} data={query.data}
     onRetry={() => void query.refetch()} loadingFallback={<SupervisorContentSkeleton variant="history" />}>
-    {result => result.data.length === 0 ? <EmptyHistory
+    {result => query.isPlaceholderData && result.data.length === 0 ? null : result.data.length === 0 ? <EmptyHistory
       title={filtered ? "Tidak ada laporan yang cocok" : "Belum ada laporan yang pernah dikirim"}
       description={filtered ? buildNoMatchDescription(filters, search) : "Laporan yang sudah Anda kirim akan muncul di sini."}
       action={filtered ? <Button type="button" onClick={onClearFilters}>Hapus filter</Button> : undefined} />

@@ -3,10 +3,10 @@
 import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { SupervisorPageLayout, SupervisorPageTitle } from "@/workspaces/fields/supervisor/shell/SupervisorPageLayout";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
 import { Button } from "@/shared/components/ui/button";
 import { ServerPagination } from "@/shared/components/ui/ServerPagination";
-import { Skeleton } from "@/shared/components/ui/skeleton";
+import { SupervisorContentSkeleton } from "../../../../components/SupervisorContentSkeleton";
 import { useMyReportWorkItemsQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-obligations";
 import { ReportObligationCard } from "./ReportObligationCard";
 
@@ -33,13 +33,13 @@ export function SupervisorReportObligationsContent() {
         </div>
 
         <AsyncStateView
-          isLoading={workItemsQuery.isLoading}
+          isPlaceholderData={workItemsQuery.isPlaceholderData} isFetching={workItemsQuery.isFetching} isLoading={workItemsQuery.isLoading}
           isError={workItemsQuery.isError}
           error={workItemsQuery.error}
           data={workItemsQuery.data}
           isEmpty={(result) => result.data.length === 0}
           onRetry={() => void workItemsQuery.refetch()}
-          loadingFallback={<div className="space-y-3" aria-busy="true" aria-label="Memuat daftar laporan"><Skeleton className="h-36 w-full rounded-2xl" /><Skeleton className="h-36 w-full rounded-2xl" /></div>}
+          loadingFallback={<SupervisorContentSkeleton variant="reports" />}
           emptyTitle="Tidak ada laporan yang perlu ditindaklanjuti"
           emptyDescription="Kewajiban yang belum dikirim dan laporan terlambat akan muncul di sini."
         >

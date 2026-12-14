@@ -49,7 +49,6 @@ export interface DailyReportDetail extends DailyReportListItem {
   weather: WeatherType | null;
   workerCount: number | null;
   noWorkReason: string | null;
-  locationText: string | null;
   photos: DailyReportPhotoDto[];
 }
 

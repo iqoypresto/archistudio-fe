@@ -1,0 +1,80 @@
+/* Shared Site Manager recipes; per-screen CSS owns layout and functional variants. */
+.manager-workspace { min-height: 100dvh; background: var(--sm-rule); }
+.site-manager-shell, .site-manager-portal { color: var(--sm-ink); font-family: var(--sm-font); }
+.site-manager-shell { background: var(--sm-canvas); }
+.site-manager-shell :is(h1, h2, h3), .site-manager-portal :is(h1, h2, h3) { min-width: 0; overflow-wrap: anywhere; }
+.site-manager-shell :is(a, button, input, textarea):focus-visible,
+.site-manager-portal :is(a, button, input, textarea, [data-slot="select-item"]):focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 2px; transition-property: background-color, color, opacity, transform; }
+.site-manager-shell .manager-home-header :is(a, button):focus-visible,
+.site-manager-shell .manager-report-form-header :is(a, button):focus-visible { outline-color: var(--sm-paper); }
+.site-manager-shell [data-slot="card"] { border-color: var(--sm-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: var(--sm-shadow); }
+.site-manager-shell [data-slot="card-content"], .site-manager-shell [data-slot="card-header"] { padding: var(--sm-card-padding); }
+.site-manager-shell :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"]),
+.site-manager-portal :is([data-slot="button"], [data-slot="select-trigger"], [data-slot="input"]) { min-height: var(--sm-control-height); border-radius: var(--sm-radius-control); }
+.site-manager-shell :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]),
+.site-manager-portal :is([data-slot="input"], [data-slot="textarea"], [data-slot="select-trigger"]) { border-color: var(--sm-input-rule); }
+.site-manager-shell [data-slot="badge"], .site-manager-portal [data-slot="badge"] { border-radius: var(--sm-radius-badge); }
+.site-manager-shell :is(.manager-home-content, .manager-profile-page, .manager-help-page, .manager-detail-content, .manager-spv-detail-content, .manager-finance-content, .manager-report-hub > [data-slot="tabs"]) { gap: var(--sm-section-gap); }
+.site-manager-shell .manager-home-header { padding-inline: var(--sm-gutter); }
+.site-manager-shell :is(.manager-home-header, .manager-report-form-header).manager-sheet-header { padding-bottom: calc(var(--sm-space-6) + var(--sm-sheet-overlap)); border-radius: 0; }
+.site-manager-shell .manager-content-sheet { position: relative; z-index: 1; margin-top: calc(-1 * var(--sm-sheet-overlap)); padding-top: var(--sm-space-6); border-radius: var(--sm-sheet-radius) var(--sm-sheet-radius) 0 0; background: var(--sm-canvas); }
+.site-manager-shell .manager-page-heading h1,
+.site-manager-shell .manager-centered-title h1,
+.site-manager-shell .manager-finance-page .manager-page-title-row h1 { font-size: var(--sm-text-page-title); font-weight: 700; }
+.site-manager-shell .manager-report-detail .manager-page-heading h1,
+.site-manager-shell .manager-spv-detail .manager-page-heading h1,
+.site-manager-shell .manager-report-form-header h1 { font-size: var(--sm-text-focus-title); font-weight: 700; }
+.site-manager-shell .manager-centered-title { grid-template-columns: var(--sm-control-height) minmax(0, 1fr) var(--sm-control-height); gap: var(--sm-space-4); margin-top: 0; }
+.site-manager-shell .manager-sheet-header .manager-back-button { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: var(--sm-control-height); min-width: var(--sm-control-height); height: var(--sm-control-height); min-height: var(--sm-control-height); padding: 0; border: 1px solid var(--sm-header-button-rule); border-radius: 50%; background: var(--sm-header-button); color: var(--sm-paper); }
+.site-manager-shell .manager-sheet-header .manager-back-button svg { width: var(--sm-space-5); height: var(--sm-space-5); }
+.site-manager-shell .manager-sheet-header .manager-back-button:hover { background: var(--sm-header-button-hover); color: var(--sm-paper); }
+.site-manager-shell .manager-sheet-header .manager-back-button:focus-visible { outline: 2px solid var(--sm-paper); outline-offset: 3px; }
+.site-manager-shell .manager-sheet-header:has(.manager-back-button) .manager-page-heading { margin-top: var(--sm-space-4); }
+.site-manager-shell .manager-section-title,
+.site-manager-shell .manager-work-area-heading h2,
+.site-manager-shell .manager-report-section h2,
+.site-manager-shell .manager-report-context h2,
+.site-manager-shell .manager-profile-information h2,
+.site-manager-shell .manager-help-page h2,
+.site-manager-shell .manager-spv-card h3 { font-size: var(--sm-text-section); }
+.site-manager-shell .manager-work-area-heading h2 { font-size: var(--sm-text-page-title); }
+.site-manager-shell .manager-report-form-header { padding-inline: var(--sm-gutter); }
+.site-manager-shell .manager-home-content .manager-shortcut-icon { background: var(--sm-accent-soft); color: var(--sm-accent); }
+.site-manager-shell .manager-work-area { box-shadow: var(--sm-shadow); }
+.site-manager-shell .manager-account-row-icon { background: var(--sm-accent-soft); color: var(--sm-accent); }
+.site-manager-shell .manager-area-icon,
+.site-manager-shell .manager-project-info-icon { background: var(--sm-accent-soft); color: var(--sm-accent); }
+.site-manager-shell .manager-week-alert { background: var(--sm-warning-bg); color: var(--sm-warning-ink); border-color: var(--sm-warning-rule); }
+.site-manager-shell .manager-week-complete { background: var(--sm-green-bg); color: var(--sm-green); border-color: var(--sm-green-rule); }
+.site-manager-shell .manager-week-complete svg { color: var(--sm-green); }
+.site-manager-shell .manager-obligation-submitted-late .manager-obligation-status { background: var(--sm-danger-bg); color: var(--sm-danger); }
+.site-manager-shell .manager-obligation-action,
+.site-manager-shell .manager-report-form-actions [type="submit"] { min-height: var(--sm-action-height); background: var(--sm-accent); color: var(--sm-paper); }
+.site-manager-shell .manager-obligation-action:hover,
+.site-manager-shell .manager-report-form-actions [type="submit"]:hover { background: var(--sm-accent-hover); }
+.site-manager-shell .manager-finance-category { background: var(--sm-canvas); color: var(--sm-secondary); }
+.site-manager-shell .manager-profile-status { background: var(--sm-green-bg); color: var(--sm-green); }
+.site-manager-shell .manager-history-detail,
+.site-manager-shell .manager-spv-detail,
+.site-manager-shell .manager-detail-photo-full,
+.site-manager-shell .manager-spv-detail-photo-open { color: var(--sm-accent); }
+.site-manager-shell .manager-finance-card h2 { font-size: var(--sm-text-section); }
+.site-manager-shell .manager-finance-total h2 { font-size: var(--sm-text-body); }
+.site-manager-shell .manager-finance-card > [data-slot="card-content"] { gap: var(--sm-space-4); }
+.site-manager-shell .manager-spv-detail-card > [data-slot="card-content"] { gap: var(--sm-space-4); }
+.manager-bottom-navigation { position: fixed; bottom: calc(env(safe-area-inset-bottom) + var(--sm-space-3)); left: 50%; z-index: 30; display: flex; gap: var(--sm-space-1); width: calc(100% - var(--sm-space-8)); max-width: 26.5rem; min-height: 82px; padding: var(--sm-space-2); transform: translateX(-50%); border: 1px solid var(--sm-rule); border-radius: var(--sm-nav-radius); background: var(--sm-paper); box-shadow: var(--sm-nav-shadow); }
+.manager-bottom-navigation-link { border-radius: var(--sm-nav-item-radius); color: var(--sm-muted); }
+.manager-bottom-navigation-link:hover { background: var(--sm-canvas); }
+.manager-bottom-navigation-link[aria-current="page"] { background: var(--sm-accent); color: var(--sm-paper); }
+.site-manager-portal[data-slot="dialog-content"], .site-manager-portal[data-slot="select-content"] { background: var(--sm-paper); color: var(--sm-ink); border-color: var(--sm-rule); box-shadow: var(--sm-raised-shadow); }
+.site-manager-portal [data-slot="dialog-title"], .site-manager-portal [data-slot="drawer-title"] { font-size: var(--sm-text-focus-title); font-weight: 700; }
+.site-manager-portal[data-slot="select-content"] [data-slot="select-item"] { min-height: var(--sm-control-height); font-size: var(--sm-text-body); }
+.site-manager-portal[data-slot="select-content"] :is([data-highlighted], [data-selected]) { background: var(--sm-accent-soft); color: var(--sm-accent); }
+.site-manager-portal .manager-finance-drawer-body [data-slot="select-trigger"] { border-color: var(--sm-input-rule); }
+.site-manager-portal .manager-account-identity { background: var(--sm-canvas); }
+.site-manager-portal .manager-account-row-icon { background: var(--sm-accent-soft); color: var(--sm-accent); }
+.site-manager-portal :is(.manager-account-role, .manager-profile-status) { color: var(--sm-accent); }
+.site-manager-shell :is(a, button):active, .site-manager-portal :is(a, button):active { opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) {
+  .site-manager-shell *, .site-manager-portal *, .site-manager-portal { transition: none !important; animation: none !important; }
+}

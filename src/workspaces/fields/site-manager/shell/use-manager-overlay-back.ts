@@ -24,7 +24,9 @@ export function useManagerOverlayBack(open: boolean, onClose: () => void) {
     };
     activeClose = requestClose;
     const back = (event: PopStateEvent) => {
-      event.stopImmediatePropagation(); close.current(); settle?.();
+      event.stopImmediatePropagation();
+      if (activeClose === requestClose) activeClose = null;
+      close.current(); settle?.();
     };
     window.addEventListener("popstate", back, true);
     return () => {
