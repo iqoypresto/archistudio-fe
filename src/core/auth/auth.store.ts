@@ -1,3 +1,4 @@
+import { finishFieldsEntry } from "./fields-entry.store";
 import { clearPrivateClientState, publishLogout } from "./auth-lifecycle";
 import { create } from "zustand";
 import type { AuthUserProfile } from "@/core/types/auth.types";
@@ -35,6 +36,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
   setUser: (user) => set({ user }),
   clearSession: (broadcast = true) => {
+    finishFieldsEntry();
     clearPrivateClientState();
     if (broadcast) publishLogout();
     cleanupListeners.forEach((listener) => listener());

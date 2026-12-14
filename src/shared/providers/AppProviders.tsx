@@ -8,6 +8,7 @@ import { clearStoredFileCache } from "@/core/api/file-cache";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { configureHttpAuthAdapter } from "@/core/api/http-client";
 import { registerAuthSessionCleanup } from "@/core/auth/auth.store";
+import { resetObservedSession } from "@/core/auth/query-session-cleanup";
 
 function createQueryClient(): QueryClient {
   return new QueryClient({
@@ -37,8 +38,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
       const hadUser = previousUserId !== null;
       previousUserId = currentUserId;
       if (!hadUser) return;
-      void queryClient.cancelQueries();
-      queryClient.clear();
+      resetObservedSession(queryClient);
     });
     return () => {
       unlistenLogout();

@@ -1,0 +1,11 @@
+.session-check { display: grid; place-items: center; min-height: 100dvh; width: 100%; box-sizing: border-box; padding: max(24px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(24px,env(safe-area-inset-left)); background: #161719; color: #fff; }
+.session-check-content { width: min(100%,400px); text-align: center; }
+.session-check-brand { display: flex; flex-direction: column; align-items: center; animation: session-brand-appear 220ms ease-out both; }
+.session-check-logo { width: 64px; height: 64px; object-fit: contain; margin-bottom: 12px; }
+.session-check-wordmark { max-width: 100%; margin: 0; font-size: clamp(18px,4.5vw,28px); font-weight: 400; letter-spacing: .18em; line-height: 1.35; white-space: nowrap; }
+.session-check-caption { margin-top: 6px; color: #a3a3a3; font-family: var(--font-inter),sans-serif; font-size: clamp(9px,2.4vw,12px); font-weight: 400; letter-spacing: .18em; line-height: 1.6; }
+.session-check-error { display: grid; justify-items: center; gap: 16px; margin-top: 28px; color: #d4d4d4; font-size: 14px; line-height: 1.6; }
+@keyframes session-brand-appear { from { opacity: .35; } to { opacity: 1; } }
+@media (min-width: 768px) { .session-check-logo { width: 80px; height: 80px; margin-bottom: 16px; } }
+@media (max-height: 480px) { .session-check-logo { width: 48px; height: 48px; margin-bottom: 8px; } .session-check-caption { margin-top: 4px; } .session-check-error { margin-top: 16px; } }
+@media (prefers-reduced-motion: reduce) { .session-check-brand { animation: none; } }

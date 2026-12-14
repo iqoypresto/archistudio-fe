@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "../workspaces/fields/supervisor/supervisor-ui.css";
+@import "../workspaces/fields/supervisor/loading.css";
 
 @custom-variant dark (&:is(.dark *));
 
@@ -151,7 +152,6 @@
 @media (prefers-reduced-motion: reduce) {
   .auth-bootstrap-fallback { animation-duration: 0s; }
 }
-html[data-login-splash-skip="true"] .login-splash-overlay { visibility: hidden; }
 @media (max-height: 480px) {
   .auth-viewport__content { gap: clamp(6px, 1.5dvh, 12px); }
   .auth-viewport__logo { width: clamp(24px, 6dvh, 32px); height: clamp(24px, 6dvh, 32px); }

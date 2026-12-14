@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Script from "next/script";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { FieldsEntryLayer } from "@/shared/components/auth/fields-entry/FieldsEntryLayer";
+import "@/shared/components/auth/fields-entry/fields-entry.css";
+import "@/shared/components/auth/session-check.css";
 import { AppProviders } from "@/shared/providers/AppProviders";
 import "./globals.css";
 
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  weight: ["400", "500", "600", "700"],
 });
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -36,8 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full`}
     >
       <body className="flex min-h-full flex-col bg-canvas text-text-primary">
-        <AppProviders>{children}</AppProviders>
-        <Script src="/login-splash-guard.js" strategy="beforeInteractive" />
+        <AppProviders><FieldsEntryLayer>{children}</FieldsEntryLayer></AppProviders>
       </body>
     </html>
   );

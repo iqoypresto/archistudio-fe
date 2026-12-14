@@ -3,11 +3,6 @@ export const APP_MOTION = {
     enter: "easeOut",
     exit: "easeInOut",
   },
-  loginSplash: {
-    logoDuration: 0.8,
-    holdDuration: 0.5,
-    wipeDuration: 0.7,
-  },
   reportSuccess: {
     totalDuration: 1.8,
     overlayEnter: 0.3,

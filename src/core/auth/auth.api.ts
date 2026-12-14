@@ -11,8 +11,8 @@ class AuthApi {
   async logout(): Promise<LogoutResponse> {
     return (await api.post<ApiResponse<LogoutResponse>>("/auth/logout")).data.data;
   }
-  async getMe(): Promise<MeProfile> {
-    return (await api.get<ApiResponse<MeProfile>>("/auth/me")).data.data;
+  async getMe(signal?: AbortSignal): Promise<MeProfile> {
+    return (await api.get<ApiResponse<MeProfile>>("/auth/me", { signal })).data.data;
   }
 }
 export const authApi = new AuthApi();
