@@ -18,6 +18,6 @@ export function ManagerObligationCard({ item }: { item: SiteManagerReportObligat
     <div className="manager-obligation-dates"><p><CalendarDays aria-hidden /><span>Minggu {managerWeekRange(item.weekStart)}</span></p>
       <p className="manager-obligation-deadline"><Clock3 aria-hidden /><span>Batas: {managerDeadline(item.deadlineAt)}</span></p>
     </div>
-    {item.reportId || item.canCreate ? <Button render={<Link href={href} />} className="manager-obligation-action">{state.action}</Button> : <Button disabled className="manager-obligation-action">Tidak tersedia</Button>}
+    {item.reportId || item.canCreate ? <Button nativeButton={false} render={<Link href={href} />} className="manager-obligation-action">{state.action}</Button> : <Button disabled className="manager-obligation-action">Tidak tersedia</Button>}
   </CardContent></Card>;
 }
