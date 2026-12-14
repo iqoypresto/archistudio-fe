@@ -42,3 +42,6 @@ next-env.d.ts
 
 # Local Supervisor design references; keep editable SVG wireframes off Git.
 /docs/wireframes/supervisor/*.svg
+
+# Local design audit output; keep logs and preflight captures out of source control.
+/.hallmark/
