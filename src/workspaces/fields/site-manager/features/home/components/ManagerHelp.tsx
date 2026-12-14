@@ -26,8 +26,8 @@ export function ManagerHelp() {
     </section>
     <Card className="manager-support-card"><CardContent>
       <h2>Butuh Bantuan Langsung?</h2><p>Hubungi tim Office jika terkendala akses akun atau penugasan area.</p>
-      <Button render={<a href={support.whatsapp} target="_blank" rel="noopener noreferrer" />} className="manager-support-whatsapp"><MessageCircle aria-hidden />Chat WhatsApp Admin</Button>
-      <Button render={<a href={support.telephone} />} variant="outline" className="manager-support-phone"><Phone aria-hidden />Telepon Support Office</Button>
+      <Button nativeButton={false} render={<a href={support.whatsapp} target="_blank" rel="noopener noreferrer" />} className="manager-support-whatsapp"><MessageCircle aria-hidden />Chat WhatsApp Admin</Button>
+      <Button nativeButton={false} render={<a href={support.telephone} />} variant="outline" className="manager-support-phone"><Phone aria-hidden />Telepon Support Office</Button>
       <p className="manager-support-placeholder">Nomor kontak sementara (dummy).</p>
     </CardContent></Card>
     <p className="manager-help-footer">ArchiStudio · Site Manager</p>

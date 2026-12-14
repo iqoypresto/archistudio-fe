@@ -62,3 +62,5 @@ Revisi lanjutan: [Modal responsif dan validasi tanggal pengeluaran](REVISI-MODAL
 Terbaru: [Tanggal DD/MM/YYYY, Back perangkat dan 10 bukti SPV](IMPLEMENTASI-TANGGAL-BACK-DAN-10-BUKTI-SPV-2026-12-09.md) — migrasi/backfill database terhubung sudah terverifikasi; uji manual tetap terpisah.
 
 Status tim dan langkah deployment: [Catatan rilis SPV 9 Desember 2026](CATATAN-RILIS-SPV-2026-12-09.md).
+
+Perbaikan lanjutan: [warning instant Login dan semantik link Base UI](PERBAIKAN-WARNING-LOGIN-DAN-LINK-2026-12-14.md), termasuk tombol kewajiban, bantuan dan kembali.
