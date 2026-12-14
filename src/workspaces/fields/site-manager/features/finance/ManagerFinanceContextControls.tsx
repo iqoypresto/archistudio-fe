@@ -12,7 +12,8 @@ export function ManagerFinanceContextControls({ page }: { page: ReturnType<typeo
         disabled={!context.data || context.isError} onChange={projectId => page.change({ projectId })} />
       <ManagerFinanceWeek weekStart={scope.weekStart} onShift={page.shift} />
     </>}
-    <ManagerAsyncStateView skeleton="control" {...context} loadingFallback={<p role="status">Memuat cakupan periode…</p>} onRetry={() => void context.refetch()}
-      isEmpty={data => !data.projects.length} emptyTitle="Tidak ada cakupan pada minggu ini" emptyDescription="Pilih minggu lain untuk melihat penugasan dan transaksi yang berizin.">{() => null}</ManagerAsyncStateView>
+    {context.isLoading && <span className="sr-only" role="status">Memuat cakupan periode…</span>}
+    {!context.isLoading && (context.isError || !context.data?.projects.length) && <ManagerAsyncStateView skeleton="control" {...context} onRetry={() => void context.refetch()}
+      isEmpty={data => !data.projects.length} emptyTitle="Tidak ada cakupan pada minggu ini" emptyDescription="Pilih minggu lain untuk melihat penugasan dan transaksi yang berizin.">{() => null}</ManagerAsyncStateView>}
   </>;
 }

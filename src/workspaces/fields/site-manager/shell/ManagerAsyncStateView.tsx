@@ -7,5 +7,5 @@ type Props<T> = CachedAsyncStateViewProps<T> & { skeleton?: ManagerSkeletonVaria
 export function ManagerAsyncStateView<T>({ skeleton = "cards", isFetching, loadingFallback, ...props }: Props<T>) {
   if (skeleton === false) return <AsyncStateView {...props} loadingFallback={loadingFallback} />;
   return <CachedAsyncStateView {...props} isFetching={isFetching} loadingFallback={loadingFallback ?? <ManagerLoadingContent variant={skeleton} />}
-    className="manager-async-state" noticeClassName="manager-refresh-notice" progressClassName="manager-refresh-progress" />;
+    className="manager-async-state" contentClassName="manager-async-content" quietProgress noticeClassName="manager-refresh-notice" progressClassName="manager-refresh-progress" />;
 }
