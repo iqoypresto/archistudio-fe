@@ -3,7 +3,7 @@ import { ManagerPageLoading } from "../../../shell/ManagerPageLoading";
 import { managerLoadingRoute } from "../../../shell/manager-loading-route";
 import { ReportSuccessOverlay } from "@/shared/components/reports/ReportSuccessOverlay";
 import { useRef, useState } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuthStore } from "@/core/auth/auth.store";
@@ -22,8 +22,16 @@ import { ManagerReportTextStep } from "./ManagerReportTextStep";
 import { ManagerReportPhotoStep } from "./ManagerReportPhotoStep";
 import { ManagerReportContext } from "./ManagerReportContext";
 import { ManagerReportConfirmation } from "./ManagerReportConfirmation";
+import { ManagerReportContextStatus } from "./ManagerReportContextStatus";
 const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-export function SiteManagerReportForm({ type, areaId, weekStart }: { type: "WEEKLY" | "URGENT"; areaId?: string; weekStart?: string }) {
+type Props = { type: "WEEKLY" | "URGENT"; areaId?: string; weekStart?: string };
+export function SiteManagerReportForm(props: Props) {
+  const userId = useAuthStore(s => s.user?.id ?? "");
+  const { bfcacheId } = useRouter();
+  // A new navigation gets a new submission state; drafts remain scoped to their area/week.
+  return <ManagerReportFormInstance key={`${managerDraftKey(userId, props.type, props.areaId, props.weekStart)}:${bfcacheId}`} {...props} />;
+}
+function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
   const user = useAuthStore(s => s.user); const bootstrap = useSiteManagerBootstrapQuery();
   const form = useForm<ManagerReportValues>({ resolver: zodResolver(managerReportSchema), defaultValues: {
     areaId: areaId ?? "", eventDate: today(), bodyBlocks: [{ type: "paragraph", text: "" }],
@@ -71,8 +79,7 @@ export function SiteManagerReportForm({ type, areaId, weekStart }: { type: "WEEK
     <header className="manager-report-form-header manager-sheet-header"><div><h1>{type === "WEEKLY" ? "Buat Laporan Rutin" : "Buat Laporan Mendesak"}</h1><p>{period}</p></div></header>
     <div className="manager-form-content manager-content-sheet">
     {draft.notice && <p role="status" className="text-sm">{draft.notice}</p>}
-    {ctx.data?.blockedReason && <p role="status">{ctx.data.blockedReason} {ctx.data.reportId && <Link className="underline" href={`/fields/site-manager/reports/${ctx.data.reportId}`}>Lihat laporan</Link>}</p>}
-    {ctx.isError && <div role="alert">Konteks laporan tidak dapat dibuka atau tidak berizin. <Button type="button" variant="outline" onClick={() => void ctx.refetch()}>Coba lagi</Button></div>}
+    <ManagerReportContextStatus query={ctx} />
     {bootstrap.isError && type === "URGENT" && <p role="alert">Daftar area gagal dimuat. <Button type="button" variant="outline" onClick={() => void bootstrap.refetch()}>Coba lagi</Button></p>}
     <fieldset disabled={busy || unknown || pending} className="min-w-0 space-y-5">
       <ManagerReportContext form={form} urgent={type === "URGENT"} maxDate={ctx.data?.businessDate ?? today()} locked={type === "WEEKLY" || draft.sessionStarted} weekStart={weekStart}
@@ -83,8 +90,9 @@ export function SiteManagerReportForm({ type, areaId, weekStart }: { type: "WEEK
     {submission.error && <p role="alert" className="rounded-lg border border-destructive p-3 text-destructive">{submission.error}</p>}
     {busy && <p role="status">{submission.state === "saving" ? "Menyimpan laporan…" : "Mengunggah foto… Anda dapat membatalkan unggahan."}</p>}
     {unknown && <Button type="button" onClick={() => { draft.setUncertain(false); void submission.reconcile(); }}>Periksa hasil pengiriman</Button>}
+    {!busy && !unknown && (ctx.isFetching || !ctx.data || ctx.isError || !ctx.data.canCreate) && <p id="manager-confirm-unavailable" className="text-sm text-muted-foreground" role="status">{ctx.isFetching ? "Sedang memverifikasi area dan periode sebelum konfirmasi." : "Konfirmasi belum tersedia. Periksa status area dan periode di atas."}</p>}
     <div className="manager-report-form-actions"><Button type="button" variant="outline" disabled={pending} onClick={() => setConfirm("exit")}>Batal</Button>
-      <Button type="submit" disabled={busy || unknown || pending || !ctx.data?.canCreate || ctx.isError || ctx.isFetching}>Konfirmasi</Button>
+      <Button type="submit" aria-describedby={!ctx.data?.canCreate || ctx.isError || ctx.isFetching ? "manager-confirm-unavailable" : undefined} disabled={busy || unknown || pending || !ctx.data?.canCreate || ctx.isError || ctx.isFetching}>Konfirmasi</Button>
     </div>
     </div>
     <ReportSuccessOverlay isVisible={Boolean(submission.submitted)} submittedAt={submission.submitted?.at ?? null} timeZone="Asia/Jakarta" onClose={submission.navigateAfterSuccess} />
