@@ -27,7 +27,7 @@ export function useManagerFormExit(enabled: boolean, onRequestExit: () => void) 
       if (restoring) {
         event.stopImmediatePropagation(); restoring = false; request.current(); return;
       }
-      if (event.state?.managerFormGuard === url || document.querySelector('[role="dialog"]')) return;
+      if (event.state?.managerFormGuard === url || document.querySelector('[role="dialog"]:not(.manager-report-transfer)')) return;
       event.stopImmediatePropagation(); restoring = true; window.history.forward();
     };
     const warn = (event: BeforeUnloadEvent) => {

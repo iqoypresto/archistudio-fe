@@ -1,7 +1,7 @@
 "use client";
 import { ManagerPageLoading } from "../../../shell/ManagerPageLoading";
 import { managerLoadingRoute } from "../../../shell/manager-loading-route";
-import { ReportSuccessOverlay } from "@/shared/components/reports/ReportSuccessOverlay";
+import { ManagerReportTransferOverlay } from "./ManagerReportTransferOverlay";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
@@ -42,13 +42,33 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
   const ctx = useManagerFormContext(context);
   const submission = useManagerSubmission({ reportId: draft.reportId, context, values, photos: draft.photos,
     setPhotos: draft.setPhotos, draftKey, onComplete: draft.clearDraft, onUncertain: draft.setUncertain, onSession: () => draft.setSessionStarted(true) });
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const [sending, setSending] = useState(false); const [checking, setChecking] = useState(false);
+  const navigating = useRef(false); const cancelling = useRef(false);
   const [confirm, setConfirm] = useState<"send" | "exit" | null>(null);
   const [pending, setPending] = useState(false); const acting = useRef(false); const closing = useRef(false);
   const busy = ["uploading", "saving"].includes(submission.state);
   const unknown = submission.state === "unknown" || draft.uncertain;
-  const exitGuard = useManagerFormExit(submission.state !== "submitted", () => setConfirm("exit"));
+  const exitGuard = useManagerFormExit(true, () => { if (submission.submitted) void navigateSuccess(); else if (submission.state !== "saving" && !unknown) setConfirm("exit"); });
+  const visiblePhotoError = photoError ? validateManagerPhotos(draft.photos) : null;
+  const transferVisible = sending || Boolean(submission.submitted) || submission.state === "unknown";
   const areaLabel = ctx.data ? `${ctx.data.area.project.code} · ${ctx.data.area.code} — ${ctx.data.area.name}` : "Memeriksa konteks area…";
   const period = type === "WEEKLY" ? weekStart && Number.isFinite(Date.parse(weekStart)) ? `Minggu ${managerWeekRange(weekStart)}` : "Periode belum dipilih" : values.eventDate ? `Tanggal kejadian ${formatIdDate(values.eventDate)}` : "Pilih tanggal kejadian";
+  async function navigateSuccess() {
+    if (navigating.current || !submission.submitted) return;
+    navigating.current = true;
+    await closeManagerOverlayBeforeNavigation();
+    await exitGuard.release();
+    submission.navigateAfterSuccess();
+  }
+  async function checkSubmission() {
+    if (checking) return;
+    setChecking(true);
+    try { await submission.reconcile(); } finally { setChecking(false); }
+  }
+  async function send() {
+    try { await submission.submit(); } finally { if (!cancelling.current) setSending(false); }
+  }
   async function dismiss() {
     if (closing.current) return;
     closing.current = true;
@@ -59,7 +79,8 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
     if (!(await form.trigger())) { submission.setError("Periksa area, tanggal, dan isi laporan."); return false; }
     if (!ctx.data?.canCreate || ctx.isError || ctx.isFetching) { submission.setError(ctx.data?.blockedReason ?? "Konteks area belum dapat dipastikan. Coba lagi."); return false; }
     const error = validateManagerPhotos(draft.photos);
-    if (error) { submission.setError(error); return false; }
+    setPhotoError(error);
+    if (error) return false;
     return true;
   }
   async function confirmAction() {
@@ -68,14 +89,21 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
     try {
       if (confirm === "send") {
         if (!(await validate())) { await dismiss(); return; }
-        await dismiss(); void submission.submit();
-      } else if (unknown || submission.state === "saving") {
+        setSending(true); await dismiss(); void send();
+      } else if (submission.state === "saving") {
+        await dismiss();
+      } else if (unknown) {
         await dismiss(); draft.setUncertain(false); await submission.reconcile();
-      } else { await submission.cancel(draft.sessionStarted, exitGuard.release); await dismiss(); }
+      } else {
+        cancelling.current = true;
+        try { await submission.cancel(draft.sessionStarted, exitGuard.release); await dismiss(); }
+        finally { cancelling.current = false; setSending(false); }
+      }
     } finally { acting.current = false; setPending(false); }
   }
   if (!draft.ready) return <ManagerPageLoading route={managerLoadingRoute("/fields/site-manager/reports/new")} />;
-  return <form className="manager-single-report-form" onSubmit={e => { e.preventDefault(); if (!busy && !unknown && !pending) void validate().then(valid => { if (valid) setConfirm("send"); }); }}>
+  const confirmation = <ManagerReportConfirmation mode={confirm} onDismiss={() => void dismiss()} onConfirm={() => void confirmAction()} areaLabel={areaLabel} period={period} values={values} photos={draft.photos} uncertain={unknown} saving={submission.state === "saving"} pending={pending} />;
+  return <><form inert={transferVisible} className="manager-single-report-form" onSubmit={e => { e.preventDefault(); if (!busy && !unknown && !pending) void validate().then(valid => { if (valid) setConfirm("send"); }); }}>
     <header className="manager-report-form-header manager-sheet-header"><div><h1>{type === "WEEKLY" ? "Buat Laporan Rutin" : "Buat Laporan Mendesak"}</h1><p>{period}</p></div></header>
     <div className="manager-form-content manager-content-sheet">
     {draft.notice && <p role="status" className="text-sm">{draft.notice}</p>}
@@ -87,7 +115,7 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
       <ManagerReportTextStep form={form} />
       <ManagerReportPhotoStep onRetry={photo => void submission.retryPhoto(photo)} uploading={submission.state === "uploading"} photos={draft.photos} onChange={draft.setPhotos} onError={submission.setError} onRemove={p => void submission.removePhoto(p)} />
     </fieldset>
-    {submission.error && <p role="alert" className="rounded-lg border border-destructive p-3 text-destructive">{submission.error}</p>}
+    {(visiblePhotoError || submission.error) && <p role="alert" className="rounded-lg border border-destructive p-3 text-destructive">{visiblePhotoError || submission.error}</p>}
     {busy && <p role="status">{submission.state === "saving" ? "Menyimpan laporan…" : "Mengunggah foto… Anda dapat membatalkan unggahan."}</p>}
     {unknown && <Button type="button" onClick={() => { draft.setUncertain(false); void submission.reconcile(); }}>Periksa hasil pengiriman</Button>}
     {!busy && !unknown && (ctx.isFetching || !ctx.data || ctx.isError || !ctx.data.canCreate) && <p id="manager-confirm-unavailable" className="text-sm text-muted-foreground" role="status">{ctx.isFetching ? "Sedang memverifikasi area dan periode sebelum konfirmasi." : "Konfirmasi belum tersedia. Periksa status area dan periode di atas."}</p>}
@@ -95,7 +123,8 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
       <Button type="submit" aria-describedby={!ctx.data?.canCreate || ctx.isError || ctx.isFetching ? "manager-confirm-unavailable" : undefined} disabled={busy || unknown || pending || !ctx.data?.canCreate || ctx.isError || ctx.isFetching}>Konfirmasi</Button>
     </div>
     </div>
-    <ReportSuccessOverlay isVisible={Boolean(submission.submitted)} submittedAt={submission.submitted?.at ?? null} timeZone="Asia/Jakarta" onClose={submission.navigateAfterSuccess} />
-    <ManagerReportConfirmation mode={confirm} onDismiss={() => void dismiss()} onConfirm={() => void confirmAction()} areaLabel={areaLabel} period={period} values={values} photos={draft.photos} uncertain={unknown || submission.state === "saving"} pending={pending} />
-  </form>;
+  </form>
+    {transferVisible ? <ManagerReportTransferOverlay state={submission.state} submittedAt={submission.submitted?.at} photos={draft.photos} areaLabel={areaLabel}
+      error={submission.error} onCancel={() => setConfirm("exit")} onCheck={() => void checkSubmission()} onClose={() => void navigateSuccess()} confirmation={confirmation} checking={checking} /> : confirmation}
+  </>;
 }
