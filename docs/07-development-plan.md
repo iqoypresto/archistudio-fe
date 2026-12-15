@@ -1,5 +1,21 @@
 # 07 — Status pekerjaan, gate dan tindak lanjut
 
+## Hasil perbaikan pop-up laporan harian SPV - 14 Desember 2026
+
+Branch FE: `fix/supervisor-report-navigation-loop`. Implementasi dan tes selesai. Pengiriman paket diminta 15 Desember 2026; status integrasi branch ke develop mengikuti riwayat Git repo ini. Backend dan sumber SM/keuangan tidak diubah. Tidak ada dependency, schema atau migrasi baru.
+
+- Reproduksi sebelum perbaikan: foto lokal melewati fase unggah; penutupan konfirmasi kirim membuka dialog keluar dan Tetap di sini memunculkannya kembali.
+- Perbaikan: satu pemilik history khusus form laporan SPV, pemisahan dari observer modal umum, state callback terkini, pelepasan sentinel sebelum replace dan proteksi pembatalan saat saving.
+- 169 tes FE lulus (empat tes history: Back berulang, dua Back cepat, release idempotent, setup/cleanup Strict Mode; enam tes progres: lokal, byte berbobot, receipt, pemulihan, bobot saat ukuran hilang, gagal/kosong); typecheck dan lint seluruh file yang berubah lulus.
+- Browser komponen asli dengan API fixture: WORK dan NO_WORK, caption, batal/Back konfirmasi, unggah foto lokal, Tetap di sini tiga kali, saving terkunci, sukses/replace/Back, pembatalan nyata, hasil unknown lalu pemulihan tanpa submit kedua.
+- Keuangan: date picker dan viewer bukti, review batal/Back berulang, form kotor Back/Lanjut mengisi tiga kali, upload/saving dilindungi dan sukses ke riwayat; Back setelah sukses tidak menghidupkan form.
+- Regresi SM: sukses/Back, dua laporan berurutan dan delapan skenario unggah/pembatalan/kegagalan/unknown/mendesak/fallback/validasi/retry tetap lulus. Tidak ada error JavaScript yang tercatat pada uji fixture.
+
+- Informasi unggah SPV selesai: ilustrasi folder laporan lampiran pengguna mengganti spinner, pesan tidak meninggalkan halaman, jumlah foto/progres aktual dan best-effort wake lock selama upload/saving. Asset JSON lokal baru; tidak ada package baru.
+- Delapan skenario presentation fixture lulus: held, denied, unsupported, late, fallback animasi, reduced motion, failed, cancelled. Lock kembali diperoleh pada visibilitychange yang sesuai, tidak diminta ulang saat transisi saving, dan dilepas sesudah selesai/gagal/batal. Viewport 360/390/1440 tidak overflow horizontal. Wake lock diuji memakai API stub; layar fisik Android/izin/perilaku hemat baterai belum diuji langsung.
+
+Jalankan dari repo FE dengan server development port 3000 dan Chrome/puppeteer-core yang tersedia: `node tests/browser/spv-report-navigation-check.mjs` dan `node tests/browser/spv-finance-navigation-check.mjs`; informasi unggah/penjagaan layar: `node tests/browser/spv-upload-presentation-check.mjs`. Screenshot dan hasil berada di workspace `../output/spv-report-navigation/`. Tidak ada laporan/biaya dibuat pada backend, Drive atau database nyata; uji Android/tunnel nyata dan build production paket ini belum dijalankan.
+
 ## Status paket pengiriman/finalisasi SM-SPV - 14 Desember 2026
 
 | Pekerjaan | Status dan bukti |

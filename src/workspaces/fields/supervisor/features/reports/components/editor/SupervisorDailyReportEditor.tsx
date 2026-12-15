@@ -40,7 +40,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
   const submitMutation = useSubmitNewReportMutation();
   const sending = useRef(false);
   const uploadController = useRef<AbortController | null>(null);
-  const cancelRequested = useRef(false);
+  const cancelRequested = useRef(false); const savingStarted = useRef(false);
   const activeReportSessionId = useRef<string | null>(null);
   const sessionCreation = useRef<Promise<{ sessionId: string; expiresAt: string }> | null>(null);
   const activePhotoUpload = useRef<Promise<Awaited<ReturnType<typeof photoQueue.uploadItems>>> | null>(null);
@@ -60,8 +60,8 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
   const shouldWarnBeforeUnload = !showSuccess && (
     form.formState.isDirty || photoQueue.items.length > 0 || draft.draftSaved
   );
-  useReportExitProtection({ shouldWarnBeforeUnload, submissionStatus, setShowUploadExit,
-    uploadController, activeReportSessionId });
+  const { leave } = useReportExitProtection({ shouldWarnBeforeUnload, submissionStatus, showSuccess, confirmFinal, setConfirmFinal,
+    showUploadExit, setShowUploadExit, uploadController, activeReportSessionId });
   async function advance(): Promise<void> {
     setStepError(null);
     if (draft.step === 1) {
@@ -92,7 +92,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
     if (sending.current) return;
     const controller = new AbortController();
     uploadController.current = controller;
-    cancelRequested.current = false;
+    cancelRequested.current = false; savingStarted.current = false;
     sending.current = true; stepper.setComplete("confirmation"); setBusy(true); setConfirmFinal(false); setSubmissionStatus("uploading"); setSubmissionMessage(null);
     let reportRequestStarted = false;
     try {
@@ -116,7 +116,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
       if (activePhotoUpload.current === uploadPromise) activePhotoUpload.current = null;
       if (cancelRequested.current || controller.signal.aborted) return;
       if (!uploadedPhotos) throw new Error("Sebagian foto gagal diunggah. Periksa foto yang gagal lalu coba lagi.");
-      setSubmissionStatus("saving");
+      savingStarted.current = true; setSubmissionStatus("saving");
       const values = form.getValues();
       const payload = buildSubmitReportPayload({ areaId: areaTask.areaId, reportDate, values, photos: buildReportPhotoInputs(uploadedPhotos) });
       reportRequestStarted = true;
@@ -135,7 +135,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
     }
   }
   const cancelUploadAndLeave = useCallback(async (): Promise<void> => {
-    if (cancellingUpload) return;
+    if (cancellingUpload || savingStarted.current && !cancelUploadError) return;
     setCancellingUpload(true);
     setCancelUploadError(null);
     cancelRequested.current = true;
@@ -159,7 +159,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
       draft.clearDraft();
       setSubmissionStatus(null);
       setShowUploadExit(false);
-      router.replace("/fields/supervisor/reports");
+      await leave("/fields/supervisor/reports");
     } catch (error) {
       cancelRequested.current = false;
       setSubmissionStatus("failed");
@@ -169,10 +169,8 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
     } finally {
       setCancellingUpload(false);
     }
-  }, [cancellingUpload, draft, router]);
-  const returnToReportList = useCallback(() => router.replace("/fields/supervisor/reports"), [router]);
-  const transferStarted = photoQueue.items.some((photo) => photo.status === "uploading" && photo.progress > 0);
-  const uploadProgress = transferStarted ? Math.round(photoQueue.items.reduce((sum, photo) => sum + (photo.status === "uploaded" ? 100 : photo.status === "uploading" ? photo.progress : 0), 0) / photoQueue.items.length) : undefined;
+  }, [cancellingUpload, cancelUploadError, draft, leave]);
+  const returnToReportList = useCallback(() => { void leave("/fields/supervisor/reports"); }, [leave]);
   return <div className="report-form-theme space-y-4">
     <ReportContextCard projectName={areaTask.projectName} areaName={areaTask.areaName} reportDate={reportDate} />
     {draft.draftNotice && <p role="status" className="rounded-xl bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">{draft.draftNotice}</p>}
@@ -184,7 +182,7 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
     {draft.step === 3 && <ReportReview values={form.getValues()} photos={photoQueue.items} signerName={user?.name ?? "Supervisor"} signerTitle={user?.jobTitle ?? "Supervisor Lapangan"} late={late} onEdit={(step) => { void stepper.goTo(STEP_IDS[step - 1]); }} />}
     <ReportFooter step={draft.step} disabled={isBusy} onBack={() => { void stepper.prev(); }} onNext={() => void advance()} />
     <FinalSubmitDialog open={confirmFinal} onOpenChange={setConfirmFinal} onConfirm={() => void sendReport()} busy={isBusy} projectName={areaTask.projectName} areaName={areaTask.areaName} reportDate={formatReportDate(reportDate)} reportType={reportType} photoCount={photoQueue.items.length} late={late} />
-    <SubmissionScreen status={submissionStatus} message={submissionMessage} retryAllowed={retryAllowed} onRetry={() => void sendReport()} onCheck={() => void checkAfterUnknown()} progress={uploadProgress} />
+    <SubmissionScreen status={submissionStatus} message={submissionMessage} retryAllowed={retryAllowed} onRetry={() => void sendReport()} onCheck={() => void checkAfterUnknown()} photos={photoQueue.items} />
     <ReportUploadExitDialog
       open={showUploadExit}
       canCancelUpload={submissionStatus === "uploading" || Boolean(cancelUploadError)}

@@ -1,5 +1,23 @@
 # 03 — Desain sistem E2E saat ini
 
+## Perbaikan penjaga navigasi laporan harian SPV - 14 Desember 2026
+
+Form `/fields/supervisor/reports/new` memiliki satu pemilik history melalui `createReportHistoryGuard` dan `useReportExitProtection`. Route ini dikecualikan dari observer modal umum `useSupervisorModalBack`, seperti `/fields/supervisor/finance/new` yang tetap memakai penjaga keuangannya sendiri. SM tidak mengimpor atau memakai hook SPV ini.
+
+Penyebab sebelumnya: observer modal menutup modal dengan history.back(), sementara penjaga upload menganggap setiap popstate sebagai permintaan keluar. Menutup konfirmasi kirim atau menekan Tetap di sini dapat membentuk loop. Reproduksi browser dengan foto lokal pada kode sebelum perbaikan berhasil menangkap loop tersebut.
+
+Pemilik form membuat satu sentinel history, mempertahankan state internal Next, lalu memulihkan Back pengguna sebelum memutuskan aksi. Menutup modal lewat tombol tidak melakukan traversal history. Back menutup lapisan modal teratas atau membuka satu konfirmasi keluar ketika upload/saving/unknown. Tetap di sini hanya menutup konfirmasi tanpa abort, DELETE sesi atau mengubah draft. Back cepat dan setup/cleanup Strict Mode tidak menambah sentinel berulang.
+
+Sukses atau pembatalan terkonfirmasi menunggu sentinel dilepas sebelum router.replace ke daftar; listener dilepas setelah release. Penyimpanan memiliki penanda sinkron untuk mencegah pembatalan ketika request simpan sudah dimulai. Dialog keluar ditutup otomatis ketika sukses diterima. Peringatan beforeunload dan cleanup pagehide tetap dipertahankan; perubahan ini tidak menyentuh protokol upload/BE/database.
+
+### Informasi unggah dan penjagaan layar SPV
+
+SubmissionScreen laporan harian SPV memakai asset lokal `/animations/spv-report-upload.json` dari Field_Report_Collection_Illustration_v1.json (500x500, 90 frame/30fps). Player lottie-web existing dimuat dinamis hanya pada upload/saving dan jika reduced motion tidak aktif. Satu surface/instance dipertahankan saat upload -> saving; fallback ikon folder tidak menghalangi request.
+
+Progres berasal dari byte upload per foto. Semua ukuran tersedia: agregasi berbobot ukuran file setelah kompresi. Ada file hasil pemulihan tanpa ukuran: agregasi setara per foto, tanpa mencampur unit byte dan jumlah foto. Progres persiapan lokal tidak dihitung sebagai upload. Persentase dibatasi 99 sampai server memastikan sukses; jumlah selesai memakai receipt storedFileId. Ukuran byte hanya ditampilkan jika seluruh ukuran tersedia. Tidak ada request/query DB tambahan untuk menggambar progres.
+
+useReportWakeLock meminta navigator.wakeLock.request('screen') hanya selama upload/saving. Status di UI mengikuti sentinel aktual. API tidak tersedia/ditolak tidak menggagalkan laporan; permintaan pending yang selesai sesudah proses berhenti segera dilepas. Lock dilepas saat sukses, gagal, unknown, batal atau unmount, dan dicoba lagi ketika halaman kembali visible selama proses aktif. Tidak menambah izin/dependency/server endpoint. Ini best effort: browser/perangkat dapat menolak atau melepas lock, terutama saat mode hemat daya; tidak menjamin layar tetap hidup saat pengguna mengunci perangkat sendiri. Acuan [Screen Wake Lock API](https://developer.mozilla.org/en-US/docs/Web/API/Screen_Wake_Lock_API).
+
 ## Arsitektur pengiriman dan validasi foto SM/SPV - 14 Desember 2026
 
 SM memakai `ManagerReportTransferOverlay`, visual Lottie terpisah, dan `ManagerReportSuccessOverlay` khusus SM. Hook tetap menangani upload/save/reconcile/cancel; form menyimpan error validasi foto lokal terpisah dari error server. Base UI Dialog menjaga fokus; konten form diberi inert saat transfer. Reduced motion tidak memuat Lottie; asset/player gagal memakai ikon statis. Sukses Supervisor dan splash login Fields tidak diganti.
