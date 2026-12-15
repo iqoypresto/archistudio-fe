@@ -1,5 +1,24 @@
 # 06 — Spesifikasi UI yang terpasang
 
+## Navigasi laporan harian SPV - 14 Desember 2026
+
+Berlaku pada WORK (Ada Pekerjaan) dan NO_WORK (Tidak Ada Pekerjaan) dalam satu alur Keterangan -> Foto -> Konfirmasi -> Unggah -> Simpan -> Sukses.
+
+| Aksi | Hasil |
+| --- | --- |
+| Batal/Back dari konfirmasi kirim | Tutup konfirmasi dan tetap di review; belum upload/submit. |
+| Kirim laporan | Tutup konfirmasi lalu unggah, tanpa dialog keluar otomatis. |
+| Back saat upload | Buka satu dialog batal; Tetap di sini menutupnya dan upload berlanjut. Tidak ada abort/DELETE/draft reset dari pilihan Tetap di sini. |
+| Back saat saving/unknown | Tampilkan informasi menunggu hasil, tanpa pembatalan simpan. Status belum pasti diperiksa sebelum retry. |
+| Back pada modal caption/sheet | Tutup lapisan teratas, tanpa dianggap pembatalan pengiriman. |
+| Sukses/batal terkonfirmasi | Lepas history form lalu replace ke daftar laporan; Back berikutnya tidak membuka kembali form yang selesai. |
+
+Selama unggah/saving SPV, spinner diganti ilustrasi folder laporan dari lampiran pengguna, dengan judul tahap, persentase, jumlah foto terunggah, bar progres dan ukuran bila diketahui. Pesan tetap terlihat: "Tetap di halaman ini sampai laporan terkirim" dan "Jangan tekan Kembali, tutup aplikasi, atau kunci layar. Pastikan koneksi internet tetap tersambung."
+
+Status layar hanya menyatakan dijaga menyala ketika wake lock benar-benar diperoleh; jika tidak, tampilkan pengingat menjaga layar tetap menyala. Fallback ikon statis berlaku saat reduced motion/player gagal. Penyimpanan tetap menunggu konfirmasi server; ikon sukses hanya dipakai setelah hasil tersimpan dipastikan. Unknown/failed tetap menampilkan pemeriksaan status/retry existing. Perubahan visual khusus laporan harian SPV, bukan keuangan atau SM.
+
+Penjaga keuangan tetap mandiri. Review biaya dapat dibatalkan; Back pada date picker/viewer menutup modal, Back form kotor meminta konfirmasi, dan Lanjut mengisi tidak memunculkan ulang dialog. Saat unggah/simpan, Back tidak membatalkan catatan. UI sukses SM dan alur upload SM tetap existing.
+
 ## Alur aktif SM Rutin/Mendesak dan validasi foto Fields - 14 Desember 2026
 
 | Tahap | Tampilan dan perilaku |
