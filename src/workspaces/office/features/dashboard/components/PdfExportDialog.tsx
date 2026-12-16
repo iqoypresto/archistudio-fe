@@ -48,7 +48,9 @@ export function PdfExportDialog({
   const selectedProject = projects.find((p) => p.id === selectedProjectId);
   const selectedProjectLabel = selectedProject
     ? `${selectedProject.code} · ${selectedProject.name}`
-    : undefined;
+    : selectedProjectId
+      ? "Memuat proyek..."
+      : "Pilih proyek";
   const missingAreas =
     exportMutation.error instanceof ApiError
       ? exportMutation.error.fields?.filter((field) => field.field === "missingAreas") ?? []
@@ -107,10 +109,10 @@ export function PdfExportDialog({
                   exportMutation.reset();
                 }}
               >
-                <SelectTrigger id="pdfProjectId" className="h-11 sm:h-9 sm:text-xs">
+                <SelectTrigger id="pdfProjectId" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
                   <SelectValue placeholder="Pilih proyek">{selectedProjectLabel}</SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent alignItemWithTrigger={false}>
                   {projects.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.code} · {p.name}
@@ -138,7 +140,11 @@ export function PdfExportDialog({
             </div>
           </div>
 
-          <PdfExportReadinessPanel projectId={selectedProjectId} date={selectedDate} />
+          <PdfExportReadinessPanel
+            projectId={selectedProjectId}
+            date={selectedDate}
+            projectStatus={selectedProject?.status}
+          />
 
           {exportMutation.isError && (
             <ModalNoteBox tone="danger">

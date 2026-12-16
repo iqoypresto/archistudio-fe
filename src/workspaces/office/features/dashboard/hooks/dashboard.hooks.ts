@@ -1,4 +1,5 @@
 import { QUERY_KEYS } from "@/core/api/query-keys";
+import { scopedPlaceholder } from "@/shared/lib/scoped-placeholder";
 import {
   pdfExportApi,
   type DailyRangePdfParams,
@@ -29,9 +30,13 @@ export function useSupervisorLateness(
   params: SupervisorLatenessParams = {},
   options: { enabled?: boolean } = {},
 ) {
+  const queryKey = QUERY_KEYS.dashboard.supervisorLateness(params);
   return useQuery({
-    queryKey: QUERY_KEYS.dashboard.supervisorLateness(params),
+    queryKey,
     queryFn: () => dashboardApi.getSupervisorLatenessView(params),
+    placeholderData: scopedPlaceholder(queryKey, {
+      fields: ["tier", "tierFilter", "dateFrom", "dateTo"],
+    }),
     enabled: options.enabled ?? true,
   });
 }

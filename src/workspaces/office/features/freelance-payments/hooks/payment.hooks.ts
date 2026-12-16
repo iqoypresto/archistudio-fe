@@ -32,7 +32,7 @@ export function usePayeeRecordsQuery(
 ) {
   return useQuery({
     queryKey: QUERY_KEYS.payments.records(personId, params ?? {}),
-    queryFn: () => (personId ? paymentApi.getRecords(personId, params) : []),
+    queryFn: ({ signal }) => (personId ? paymentApi.getRecords(personId, params, signal) : []),
     enabled: Boolean(personId) && (options?.enabled ?? true),
   });
 }
@@ -44,6 +44,7 @@ export function useCreatePayeeMutation(onSuccessCallback?: (createdId: string) =
     onSuccess: (created) => {
       toast.success(`${created.name} berhasil ditambahkan.`);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payments.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard.all });
       onSuccessCallback?.(created.id);
     },
     onError: (error: Error) => {
@@ -71,6 +72,7 @@ export function useCreatePaymentRecordMutation(
       retryKey.current = null;
       toast.success("Catatan pembayaran berhasil disimpan.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payments.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {
@@ -92,6 +94,7 @@ export function useUpdatePaymentRecordMutation(onSuccessCallback?: () => void) {
     onSuccess: () => {
       toast.success("Catatan pembayaran berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.payments.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {

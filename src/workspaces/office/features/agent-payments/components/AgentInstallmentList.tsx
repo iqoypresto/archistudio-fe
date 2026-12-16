@@ -9,11 +9,20 @@ import { SegmentedControl } from "@/shared/components/ui/SegmentedControl";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { formatRupiahBigInt } from "@/shared/lib/formatters";
 import {
+  formatContractPhone,
+  getContractSubjectConfig,
+  hasContractPhone,
+} from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
+import {
   getAgentStatusLabel,
   getAgentStatusTone,
 } from "@/workspaces/office/features/agent-payments/schemas/agent-payment.validation";
 import type { PaginationMeta } from "@/core/types/api.types";
-import type { AgentListItem, AgentPaymentItem } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+import type {
+  AgentListItem,
+  AgentPaymentItem,
+  ContractPayeeType,
+} from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 import type { ProjectFilePreviewItem } from "@/shared/components/files/project-file.types";
 import { AgentInstallmentRow } from "./AgentInstallmentRow";
 
@@ -23,6 +32,7 @@ const VOID_FILTER_OPTIONS = [
 ] as const;
 
 interface AgentInstallmentListProps {
+  payeeType?: ContractPayeeType;
   agent: AgentListItem | null;
   payments?: AgentPaymentItem[];
   meta?: PaginationMeta;
@@ -40,6 +50,7 @@ interface AgentInstallmentListProps {
 }
 
 export function AgentInstallmentList({
+  payeeType = "AGENT",
   agent,
   payments,
   meta,
@@ -56,16 +67,18 @@ export function AgentInstallmentList({
   onVoidPayment,
 }: AgentInstallmentListProps) {
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
+  const { entityLabel } = getContractSubjectConfig(payeeType);
 
   if (!agent) {
     return (
       <div className="flex min-h-64 items-center justify-center rounded-xl border border-dashed border-border bg-surface p-6 text-center text-sm text-text-secondary">
-        Pilih salah satu Agent dari daftar untuk melihat detail kontrak, riwayat cicilan, dan catatan pribadi.
+        Pilih salah satu {entityLabel} dari daftar untuk melihat detail kontrak, riwayat cicilan, dan catatan pribadi.
       </div>
     );
   }
 
   const isPaidOff = agent.contractStatus === "PAID";
+  const hasPhone = hasContractPhone(agent.phone);
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -75,9 +88,9 @@ export function AgentInstallmentList({
           variant="outline"
           size="sm"
           onClick={onBackToList}
-          className="h-10 gap-1.5 px-3 text-xs text-text-secondary hover:text-text-primary"
+          className="h-11 gap-1.5 px-3 text-xs text-text-secondary hover:text-text-primary"
         >
-          <ArrowLeft className="size-3.5" /> Kembali ke Daftar Agent
+          <ArrowLeft className="size-3.5" /> Kembali ke Daftar {entityLabel}
         </Button>
       </div>
 
@@ -90,14 +103,20 @@ export function AgentInstallmentList({
                 {getAgentStatusLabel(agent.contractStatus)}
               </StatusIndicator>
             </div>
-            <p className="flex items-center gap-1.5 text-xs text-text-muted">
-              <Phone className="size-3.5" /> {agent.phone} · {agent.activePaymentCount} transaksi aktif
+            <p
+              className="flex items-center gap-1.5 text-xs text-text-muted"
+              title={hasPhone ? undefined : "Nomor HP belum diisi"}
+            >
+              <Phone className="size-3.5" aria-hidden="true" />
+              <span>{formatContractPhone(agent.phone)}</span>
+              <span aria-hidden="true">·</span>
+              <span>{agent.activePaymentCount} transaksi aktif</span>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             <Button type="button" variant="outline" size="sm" onClick={onEditAgent} className="h-11 flex-1 gap-1.5 text-xs sm:h-9 sm:flex-none">
-              <Pencil className="size-3.5" /> Edit Agent
+              <Pencil className="size-3.5" /> Edit {entityLabel}
             </Button>
             <Button type="button" size="sm" disabled={isPaidOff} onClick={onAddPayment} className="h-11 flex-1 gap-1.5 text-xs sm:h-9 sm:flex-none">
               <Plus className="size-3.5" /> {isPaidOff ? "Kontrak Lunas" : "Catat Pembayaran"}
@@ -125,7 +144,7 @@ export function AgentInstallmentList({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <span className="text-xs font-medium text-text-secondary">Riwayat Transaksi</span>
           <SegmentedControl
-            ariaLabel="Filter tampilan transaksi void"
+            ariaLabel="Tampilkan yang dibatalkan"
             options={VOID_FILTER_OPTIONS}
             value={includeVoided ? "ALL" : "ACTIVE_ONLY"}
             onChange={(val) => onToggleIncludeVoided(val === "ALL")}
@@ -158,11 +177,11 @@ export function AgentInstallmentList({
 
             {meta && meta.totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs sm:px-5">
-                <Button type="button" variant="outline" size="sm" disabled={!meta.hasPreviousPage} onClick={() => onPageChange(meta.page - 1)}>
+                <Button type="button" variant="outline" size="sm" disabled={!meta.hasPreviousPage} onClick={() => onPageChange(meta.page - 1)} className="h-11 sm:h-9">
                   Sebelumnya
                 </Button>
                 <span className="text-text-muted">Hal {meta.page} / {meta.totalPages}</span>
-                <Button type="button" variant="outline" size="sm" disabled={!meta.hasNextPage} onClick={() => onPageChange(meta.page + 1)}>
+                <Button type="button" variant="outline" size="sm" disabled={!meta.hasNextPage} onClick={() => onPageChange(meta.page + 1)} className="h-11 sm:h-9">
                   Berikutnya
                 </Button>
               </div>

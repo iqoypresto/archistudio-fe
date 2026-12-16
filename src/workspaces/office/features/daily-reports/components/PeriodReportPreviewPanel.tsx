@@ -59,19 +59,19 @@ export function PeriodMonthlyPreviewPanel({
                   </p>
                   <div className="grid grid-cols-4 gap-1.5 rounded-lg border border-border/70 bg-canvas/50 p-2 text-center text-xs">
                     <div>
-                      <p className="text-[10px] text-text-muted">Wajib</p>
+                      <p className="text-xs text-text-muted">Wajib</p>
                       <p className="mt-0.5 font-semibold text-text-primary">{area.requiredDays}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-text-muted">Tepat</p>
+                      <p className="text-xs text-text-muted">Tepat</p>
                       <p className="mt-0.5 font-semibold text-status-success-fg">{area.onTime}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-text-muted">Telat</p>
+                      <p className="text-xs text-text-muted">Telat</p>
                       <p className="mt-0.5 font-semibold text-status-warning-fg">{area.late}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] text-text-muted">Belum</p>
+                      <p className="text-xs text-text-muted">Belum</p>
                       <p className={`mt-0.5 font-semibold ${area.missing > 0 ? "text-status-danger-fg" : "text-text-muted"}`}>
                         {area.missing}
                       </p>

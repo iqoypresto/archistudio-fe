@@ -3,7 +3,7 @@
 import { useCallback, useState, type ReactNode } from "react";
 import { Download, Maximize, Minus, Plus, X } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
-import { Dialog, DialogContent, DialogTitle } from "@/shared/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/shared/components/ui/dialog";
 import { fileApi } from "@/core/api/file.api";
 import { saveBlob } from "@/shared/lib/download";
 import type { ProjectFilePreviewItem } from "@/shared/components/files/project-file.types";
@@ -30,6 +30,7 @@ export function ProjectFilePreviewDialog({ file, onClose, showImageRetry = false
     <Dialog open={Boolean(file)} onOpenChange={(open) => !open && onClose()}>
       <DialogContent showCloseButton={false} overlayClassName="bg-black/85 backdrop-blur-none"
         className="fixed inset-0 left-0 top-0 z-50 flex h-dvh max-h-dvh w-full max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-[#202124] p-0 text-white shadow-none ring-0 sm:max-w-none">
+        <DialogDescription className="sr-only">Pratinjau dokumen {file?.fileName ?? ""}</DialogDescription>
         {file && <>
           <header className="flex min-h-16 shrink-0 items-center justify-between gap-3 border-b border-white/10 bg-[#1d1e20] px-4 pt-[env(safe-area-inset-top)]">
             <DialogTitle className="min-w-0 flex-1 truncate text-base font-semibold text-white">{file.fileName}</DialogTitle>
@@ -38,12 +39,12 @@ export function ProjectFilePreviewDialog({ file, onClose, showImageRetry = false
               <X className="size-7" />
             </Button>
           </header>
-          <main className="min-h-0 flex-1 bg-[#292a2c]">
+          <div className="min-h-0 flex-1 bg-[#292a2c]">
             {file.mimeType === "application/pdf"
               ? <PdfDocumentCanvas key={file.id} file={file} pageNumber={page} zoom={zoom}
                 fitRevision={fitRevision} onPageInfo={reportPage} />
               : <ImageDocumentCanvas key={file.id} file={file} zoom={zoom} showRetry={showImageRetry} />}
-          </main>
+          </div>
           <footer className="flex min-h-20 shrink-0 items-center justify-between gap-2 border-t border-white/10 bg-[#191a1c] px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
             <div className="flex min-w-0 items-center gap-1.5">
               <ZoomButton label="Perkecil" onClick={() => setScale(zoom - 0.25)}><Minus /></ZoomButton>

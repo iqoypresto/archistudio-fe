@@ -1,12 +1,42 @@
+export type SiteManagerReportType = "WEEKLY" | "URGENT";
 
+export interface OfficeSiteManagerReportFilters {
+  projectId?: string;
+  type?: SiteManagerReportType;
+  page?: number;
+  pageSize?: number;
+}
+
+export interface SiteManagerReportPhoto {
+  storedFileId: string;
+  contentPath: string;
+  caption: string;
+  position: number;
+  uploadedAt?: string | null;
+  storedFile?: {
+    fileName: string;
+    mimeType: string;
+    sizeBytes: number;
+  };
+}
 
 export interface SiteManagerReportListItem {
   id: string;
-  type: "WEEKLY" | "URGENT";
-  routineWeekStart: string | null;
+  type: SiteManagerReportType;
+  routineWeekStart?: string | null;
+  eventDate?: string | null;
+  late?: boolean;
+  preview?: string;
+  photoCount?: number;
   bodyBlocks: Array<{ type: "paragraph" | "bullet"; text: string }>;
   submittedAt: string;
-  area: { id: string; code: string; name: string; project: { id: string; code: string; name: string } };
+  project?: { id: string; code: string; name: string };
+  area: {
+    id: string;
+    code: string;
+    name: string;
+    project: { id: string; code: string; name: string };
+  };
   author?: { id: string; name: string };
-  photos?: Array<{ storedFileId: string; contentPath: string; caption: string; position: number }>;
+  photos?: SiteManagerReportPhoto[];
 }

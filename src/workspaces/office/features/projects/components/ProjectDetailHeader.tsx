@@ -16,6 +16,7 @@ interface ProjectDetailHeaderProps {
   canCompleteProject: boolean;
   canArchiveProject: boolean;
   canRestoreProject: boolean;
+  canViewDocuments?: boolean;
   isSupervisorReadOnly: boolean;
   isProjectReadOnly: boolean;
   onEditProject: () => void;
@@ -41,7 +42,7 @@ const quickLinkClass =
 
 export function ProjectDetailHeader({
   project, canEditProject, canCompleteProject, canArchiveProject, canRestoreProject,
-  isSupervisorReadOnly, isProjectReadOnly,
+  canViewDocuments = false, isSupervisorReadOnly, isProjectReadOnly,
   onEditProject, onCompleteProject, onArchiveProject, onRestoreProject,
 }: ProjectDetailHeaderProps) {
   const statusInfo = project ? resolveStatus(project) : null;
@@ -102,7 +103,7 @@ export function ProjectDetailHeader({
 
       {project && (
         <>
-          <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-border bg-border lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-3">
             <div className="bg-surface p-3.5 sm:p-4">
               <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Klien &amp; Lokasi</p>
               <p className="mt-1 text-[13px] font-medium text-text-primary">{project.clientName}</p>
@@ -139,7 +140,7 @@ export function ProjectDetailHeader({
                   Catatan Comms: <strong className="font-semibold text-text-primary">{project._count.commsEntries}</strong>
                 </Link>
               )}
-              {project._count.documents !== undefined && (canCompleteProject || canRestoreProject) && (
+              {project._count.documents !== undefined && canViewDocuments && (
                 <Link href={`/office/projects/${project.id}/document-out`} className={quickLinkClass}>
                   Document Out: <strong className="font-semibold text-text-primary">{project._count.documents}</strong>
                 </Link>

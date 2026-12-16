@@ -32,6 +32,7 @@ export function useCreateCommsMutation(projectId: string, onSuccessCallback?: ()
     onSuccess: () => {
       toast.success("Catatan Comms berhasil disimpan.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.comms.project(surface, projectId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.detail("office", projectId) });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {
@@ -48,6 +49,7 @@ export function useUpdateCommsMutation(projectId: string, onSuccessCallback?: ()
     onSuccess: () => {
       toast.success("Catatan Comms berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.comms.project(surface, projectId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.detail("office", projectId) });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {

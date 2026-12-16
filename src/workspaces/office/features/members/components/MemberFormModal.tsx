@@ -138,12 +138,12 @@ export function MemberFormModal({
                         field.onChange(val === "ADMIN" || val === "SITE_MANAGER" ? val : "SUPERVISOR")
                       }
                     >
-                      <SelectTrigger id="role" className="h-9 text-xs">
+                      <SelectTrigger id="role" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
                         <SelectValue placeholder="Pilih Peran">
                           {isTargetOwner ? getRoleLabel("OWNER") : getRoleLabel(field.value)}
                         </SelectValue>
                       </SelectTrigger>
-                      <SelectContent>
+                      <SelectContent alignItemWithTrigger={false}>
                         {isTargetOwner && <SelectItem value="OWNER">Owner</SelectItem>}
                         {canManagePrivilegedMembers && <SelectItem value="ADMIN">Admin</SelectItem>}
                         {canManagePrivilegedMembers && <SelectItem value="SITE_MANAGER">Site Manager</SelectItem>}

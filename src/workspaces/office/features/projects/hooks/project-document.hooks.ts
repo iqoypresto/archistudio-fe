@@ -35,6 +35,7 @@ export function useDeleteProjectDocumentMutation(
     onSuccess: () => {
       toast.success("Dokumen berhasil dihapus permanen.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projectDocuments.project(projectId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.detail("office", projectId) });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {
@@ -69,12 +70,15 @@ export function useProjectDocumentUpload(projectId: string) {
 
       if (successCount > 0) {
         toast.success(`${successCount} file ${getDocumentTypeLabel(type)} berhasil diunggah.`);
-        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projectDocuments.project(projectId) });
       }
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Gagal mengunggah dokumen.";
       toast.error(msg);
     } finally {
+      if (successCount > 0) {
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projectDocuments.project(projectId) });
+        queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.detail("office", projectId) });
+      }
       setIsUploading(false);
     }
   };

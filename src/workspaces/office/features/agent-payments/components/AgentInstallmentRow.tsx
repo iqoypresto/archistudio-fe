@@ -45,7 +45,7 @@ export function AgentInstallmentRow({
           type="button"
           variant="outline"
           size="sm"
-          className="h-9 gap-1.5 text-xs"
+          className="h-11 gap-1.5 text-xs sm:h-9"
           onClick={() =>
             openProjectFile(
               {
@@ -69,7 +69,7 @@ export function AgentInstallmentRow({
             variant="outline"
             size="sm"
             onClick={() => onVoidPayment(payment)}
-            className="h-9 gap-1.5 border-status-danger-fg/30 text-xs text-status-danger-fg hover:bg-status-danger-bg"
+            className="h-11 gap-1.5 border-status-danger-fg/30 text-xs text-status-danger-fg hover:bg-status-danger-bg sm:h-9"
           >
             <Ban className="size-3.5" /> Void
           </Button>

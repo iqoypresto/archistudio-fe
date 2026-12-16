@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { RotateCcw, Search } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -39,10 +39,23 @@ interface MemberFiltersProps {
 export function MemberFilters({ filters, onFilterChange, onReset }: MemberFiltersProps) {
   const [searchInput, setSearchInput] = useState(filters.search ?? "");
   const debouncedSearch = useDebouncedValue(searchInput);
+  const lastSyncedSearchRef = useRef((filters.search ?? "").trim());
+
   useEffect(() => {
-    if (debouncedSearch === (filters.search ?? "")) return;
-    onFilterChange({ search: debouncedSearch || undefined, page: 1 });
-  }, [debouncedSearch, filters.search, onFilterChange]);
+    const normalizedInput = searchInput.trim();
+    const normalizedDebounced = debouncedSearch.trim();
+    if (normalizedInput !== normalizedDebounced) return;
+    if (normalizedDebounced === lastSyncedSearchRef.current) return;
+    lastSyncedSearchRef.current = normalizedDebounced;
+    onFilterChange({ search: normalizedDebounced || undefined, page: 1 });
+  }, [searchInput, debouncedSearch, onFilterChange]);
+
+  const handleReset = () => {
+    lastSyncedSearchRef.current = "";
+    setSearchInput("");
+    onReset();
+  };
+
   const statusValue: StatusSegment =
     filters.isActive === undefined ? "ALL" : filters.isActive ? "ACTIVE" : "INACTIVE";
   const sortPreset: SortPreset =
@@ -52,7 +65,7 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
         ? "username_asc"
         : "name_asc";
   const hasActiveFilters = Boolean(
-    filters.search || filters.role || filters.isActive !== undefined,
+    searchInput.trim() || filters.search || filters.role || filters.isActive !== undefined,
   );
 
   const handleSortChange = (val: string | null) => {
@@ -70,6 +83,7 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
       <div className="relative w-full lg:max-w-xs">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
         <Input
+          aria-label="Cari anggota tim"
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           placeholder="Cari nama, username, atau nomor HP..."
@@ -94,7 +108,7 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
         <div className="flex w-full items-center gap-2 sm:w-auto">
           <div className="min-w-0 flex-1 sm:w-44 sm:flex-none">
             <Select value={sortPreset} onValueChange={handleSortChange}>
-              <SelectTrigger aria-label="Urutkan anggota" className="h-11 text-sm sm:h-9 sm:text-xs">
+              <SelectTrigger aria-label="Urutkan anggota" className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
                 <SelectValue>{SORT_LABELS[sortPreset]}</SelectValue>
               </SelectTrigger>
               <SelectContent alignItemWithTrigger={false}>
@@ -109,7 +123,7 @@ export function MemberFilters({ filters, onFilterChange, onReset }: MemberFilter
             <Button
               type="button"
               variant="outline"
-              onClick={() => { setSearchInput(""); onReset(); }}
+              onClick={handleReset}
               className="h-11 shrink-0 gap-1.5 px-3 text-xs text-text-secondary sm:h-9"
             >
               <RotateCcw className="size-3.5" />

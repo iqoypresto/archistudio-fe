@@ -10,11 +10,8 @@ import { UnderlineTabsBar } from "@/shared/components/ui/UnderlineTabsNav";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { officeCapabilities } from "@/workspaces/office/policies/office-access.policy";
 import {
-  useCreateUserMutation,
-  useResetPasswordMutation,
-  useToggleUserStatusMutation,
-  useUpdateUserMutation,
-  useUsersQuery,
+  useCreateUserMutation, useResetPasswordMutation, useToggleUserStatusMutation,
+  useUpdateUserMutation, useUsersQuery,
 } from "@/workspaces/office/features/members/hooks/user.hooks";
 import type { UserRole } from "@/core/types/auth.types";
 import type { UserFilterParams, UserListItem } from "@/workspaces/office/features/members/types/user.types";
@@ -39,34 +36,38 @@ export function MemberContent() {
   const capabilities = officeCapabilities(actor?.role);
   const canManageMembers = capabilities.canManageMembers;
   const [filters, setFilters] = useState<UserFilterParams>({
-    page: 1,
-    pageSize: 10,
-    sortBy: "name",
-    sortOrder: "asc",
+    page: 1, pageSize: 10, sortBy: "name", sortOrder: "asc",
   });
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [userToEdit, setUserToEdit] = useState<UserListItem | null>(null);
   const [userToResetPassword, setUserToResetPassword] = useState<UserListItem | null>(null);
   const [userToToggleStatus, setUserToToggleStatus] = useState<UserListItem | null>(null);
+
   const usersQuery = useUsersQuery(filters, { keepPreviousData: true });
   const summary = usersQuery.data?.summary;
-  const activeCount = summary?.active ?? 0;
-  const inactiveCount =
-    summary?.inactive ?? 0;
+  const pageItems = usersQuery.data?.data ?? [];
+  const activeCount = summary?.active ?? pageItems.filter((item) => item.isActive).length;
+  const inactiveCount = summary?.inactive ?? pageItems.filter((item) => !item.isActive).length;
+
   const createMutation = useCreateUserMutation(() => setIsFormModalOpen(false));
   const updateMutation = useUpdateUserMutation(() => {
     setIsFormModalOpen(false);
     setUserToEdit(null);
   });
   const resetPasswordMutation = useResetPasswordMutation(() => setUserToResetPassword(null));
-  const toggleStatusMutation = useToggleUserStatusMutation(() => setUserToToggleStatus(null));
+  const toggleStatusMutation = useToggleUserStatusMutation(() => {
+    setUserToToggleStatus(null);
+    if (pageItems.length <= 1 && (filters.page ?? 1) > 1) {
+      setFilters((prev) => ({ ...prev, page: Math.max(1, (prev.page ?? 1) - 1) }));
+    }
+  });
+
   const handleFilterChange = (updates: Partial<UserFilterParams>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
   };
   const handleResetFilters = () => {
     setFilters({ page: 1, pageSize: 10, sortBy: "name", sortOrder: "asc" });
   };
-
   const activeRoleTab: RoleTab = filters.role ?? "ALL";
 
   return (
@@ -82,10 +83,7 @@ export function MemberContent() {
         action={canManageMembers ? (
           <Button
             type="button"
-            onClick={() => {
-              setUserToEdit(null);
-              setIsFormModalOpen(true);
-            }}
+            onClick={() => { setUserToEdit(null); setIsFormModalOpen(true); }}
             className="h-9 gap-1.5 text-xs"
           >
             <UserPlus className="size-3.5" />
@@ -98,21 +96,12 @@ export function MemberContent() {
         <UnderlineTabsBar
           ariaLabel="Filter peran anggota"
           activeValue={activeRoleTab}
-          onChange={(tab) =>
-            handleFilterChange({
-              role: tab === "ALL" ? undefined : tab,
-              page: 1,
-            })
-          }
+          onChange={(tab) => handleFilterChange({ role: tab === "ALL" ? undefined : tab, page: 1 })}
           items={ROLE_TABS.map((t) => ({
             ...t,
             count: summary
-              ? t.value === "ALL"
-                ? summary.total
-                : summary.byRole[t.value]
-              : t.value === activeRoleTab
-                ? usersQuery.data?.meta.totalItems
-                : undefined,
+              ? t.value === "ALL" ? summary.total : summary.byRole[t.value]
+              : t.value === activeRoleTab ? usersQuery.data?.meta.totalItems : undefined,
           }))}
           rightSlot={
             usersQuery.data
@@ -149,10 +138,7 @@ export function MemberContent() {
               onPageChange={(page) => handleFilterChange({ page })}
               onPageSizeChange={(pageSize) => handleFilterChange({ pageSize, page: 1 })}
               isUpdating={usersQuery.isPlaceholderData}
-              onEdit={(user) => {
-                setUserToEdit(user);
-                setIsFormModalOpen(true);
-              }}
+              onEdit={(user) => { setUserToEdit(user); setIsFormModalOpen(true); }}
               onResetPassword={(user) => setUserToResetPassword(user)}
               onToggleStatus={(user) => setUserToToggleStatus(user)}
             />
@@ -165,10 +151,7 @@ export function MemberContent() {
         actorId={actor?.id}
         canManageMembers={canManageMembers}
         canManagePrivilegedMembers={capabilities.canManagePrivilegedMembers}
-        onClose={() => {
-          setIsFormModalOpen(false);
-          setUserToEdit(null);
-        }}
+        onClose={() => { setIsFormModalOpen(false); setUserToEdit(null); }}
         userToEdit={userToEdit}
         onSubmitCreate={(data) => createMutation.mutate(data)}
         onSubmitUpdate={(id, data) => updateMutation.mutate({ id, payload: data })}
@@ -179,9 +162,7 @@ export function MemberContent() {
         isOpen={Boolean(userToResetPassword)}
         onClose={() => setUserToResetPassword(null)}
         targetUser={userToResetPassword}
-        onSubmit={(userId, newPassword) =>
-          resetPasswordMutation.mutate({ id: userId, payload: { newPassword } })
-        }
+        onSubmit={(userId, newPassword) => resetPasswordMutation.mutate({ id: userId, payload: { newPassword } })}
         isSubmitting={resetPasswordMutation.isPending}
       />
 
@@ -189,9 +170,7 @@ export function MemberContent() {
         isOpen={Boolean(userToToggleStatus)}
         onClose={() => setUserToToggleStatus(null)}
         targetUser={userToToggleStatus}
-        onConfirm={(userId, isActive) =>
-          toggleStatusMutation.mutate({ id: userId, payload: { isActive } })
-        }
+        onConfirm={(userId, isActive) => toggleStatusMutation.mutate({ id: userId, payload: { isActive } })}
         isSubmitting={toggleStatusMutation.isPending}
       />
     </div>

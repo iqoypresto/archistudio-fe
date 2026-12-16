@@ -7,6 +7,7 @@ import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
+import { getTodayInJakarta } from "@/shared/lib/formatters";
 import { projectFormSchema, type ProjectFormValues } from "@/workspaces/office/features/projects/schemas/project.validation";
 import type { CreateProjectPayload, ProjectListItem, UpdateProjectPayload } from "@/workspaces/office/features/projects/types/project.types";
 import { ProjectScheduleSection } from "./ProjectScheduleSection";
@@ -20,18 +21,20 @@ interface ProjectFormModalProps {
   isSubmitting: boolean;
 }
 
-const DEFAULT_VALUES: ProjectFormValues = {
-  code: "", name: "", location: "", clientName: "",
-  startDate: new Date().toISOString().slice(0, 10), endDate: "",
-  status: "PERSIAPAN", timezone: "Asia/Jakarta", routineHolidays: [0],
-};
+function createDefaultValues(): ProjectFormValues {
+  return {
+    code: "", name: "", location: "", clientName: "",
+    startDate: getTodayInJakarta(), endDate: "",
+    status: "PERSIAPAN", timezone: "Asia/Jakarta", routineHolidays: [0],
+  };
+}
 
 export function ProjectFormModal({
   isOpen, onClose, projectToEdit, onSubmitCreate, onSubmitUpdate, isSubmitting,
 }: ProjectFormModalProps) {
   const isEditing = Boolean(projectToEdit);
   const { register, handleSubmit, reset, control, formState: { errors } } =
-    useForm<ProjectFormValues>({ resolver: zodResolver(projectFormSchema), defaultValues: DEFAULT_VALUES });
+    useForm<ProjectFormValues>({ resolver: zodResolver(projectFormSchema), defaultValues: createDefaultValues() });
 
   useEffect(() => {
     if (projectToEdit) {
@@ -43,7 +46,7 @@ export function ProjectFormModal({
         timezone: projectToEdit.timezone, routineHolidays: projectToEdit.routineHolidays ?? [0],
       });
     } else {
-      reset(DEFAULT_VALUES);
+      reset(createDefaultValues());
     }
   }, [projectToEdit, reset, isOpen]);
 

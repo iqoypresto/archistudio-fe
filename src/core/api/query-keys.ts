@@ -14,6 +14,16 @@ export const QUERY_KEYS = {
       ["agent-payments", "notes", agentId, params] as const,
     notesByAgent: (agentId: string | null) => ["agent-payments", "notes", agentId] as const,
   },
+  freelanceContracts: {
+    all: ["freelance-contracts"] as const,
+    list: (params: unknown) => ["freelance-contracts", "list", params] as const,
+    detail: (payeeId: string | null) => ["freelance-contracts", "detail", payeeId] as const,
+    payments: (payeeId: string | null, params: unknown) =>
+      ["freelance-contracts", "payments", payeeId, params] as const,
+    notes: (payeeId: string | null, params: unknown) =>
+      ["freelance-contracts", "notes", payeeId, params] as const,
+    notesByPayee: (payeeId: string | null) => ["freelance-contracts", "notes", payeeId] as const,
+  },
   auth: {
     all: ["auth"] as const,
     me: () => ["auth", "me"] as const,
@@ -52,6 +62,8 @@ export const QUERY_KEYS = {
       ["expenses", surface, projectId, page] as const,
     summary: (surface: QuerySurface, projectId: string, weekStart: string) =>
       ["expenses", "summary", surface, projectId, weekStart] as const,
+    officeList: (params: unknown) => ["expenses", "office", "list", params] as const,
+    officeSummary: (params: unknown) => ["expenses", "office", "summary", params] as const,
   },
   fieldBootstrap: { all: ["field", "bootstrap"] as const },
   payments: {
@@ -95,6 +107,8 @@ export const QUERY_KEYS = {
     obligations: ["site-manager", "reports", "obligations"] as const,
     history: (surface: QuerySurface, page: number, pageSize: number) =>
       ["site-manager", "reports", surface, "history", page, pageSize] as const,
+    officeHistory: (params: unknown) =>
+      ["site-manager", "reports", "office", "history", params] as const,
     detail: (surface: QuerySurface, reportId: string) =>
       ["site-manager", "reports", surface, "detail", reportId] as const,
   },

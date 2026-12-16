@@ -10,6 +10,7 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { SegmentedControl } from "@/shared/components/ui/SegmentedControl";
 import { Textarea } from "@/shared/components/ui/textarea";
+import { getTodayInJakarta } from "@/shared/lib/formatters";
 import { useCommsAttachmentUpload } from "@/workspaces/office/features/projects/hooks/comms.hooks";
 import { commsFormSchema, type CommsFormValues } from "@/workspaces/office/features/projects/schemas/comms.validation";
 import type {
@@ -57,7 +58,7 @@ export function CommsFormModal({
           entryDate: entryToEdit.entryDate.slice(0, 10), direction: fixedDirection ?? entryToEdit.direction,
           subject: entryToEdit.subject, note: entryToEdit.note ?? "",
         }
-      : { entryDate: new Date().toISOString().slice(0, 10), direction: fixedDirection ?? "INBOUND", subject: "", note: "" },
+      : { entryDate: getTodayInJakarta(), direction: fixedDirection ?? "INBOUND", subject: "", note: "" },
   });
 
   const handleSelectFile = async (file: File) => {

@@ -104,6 +104,8 @@ export function PaymentWorkspaceContent({ payeeType }: { payeeType: PayeeType })
         paidCount={globalTotals.paidCount}
         unpaidCount={globalTotals.unpaidCount}
         overdueUnpaidCount={globalTotals.overdueUnpaidCount}
+        isLoading={allPeopleQuery.isLoading}
+        isError={allPeopleQuery.isError}
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">

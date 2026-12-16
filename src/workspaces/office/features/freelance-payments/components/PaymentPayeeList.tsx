@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, Plus, Search } from "lucide-react";
+import { ChevronRight, Plus, RotateCcw, Search } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -37,6 +37,8 @@ export function PaymentPayeeList({
   onAddPerson,
   className,
 }: PaymentPayeeListProps) {
+  const hasSearch = search.trim().length > 0;
+
   return (
     <section className={cn("overflow-hidden rounded-xl border border-border bg-surface lg:col-span-4", className)}>
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
@@ -48,6 +50,7 @@ export function PaymentPayeeList({
         <div className="relative">
           <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
           <Input
+            aria-label={`Cari ${label.toLowerCase()}`}
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
             placeholder={`Cari nama atau HP ${label.toLowerCase()}...`}
@@ -63,13 +66,24 @@ export function PaymentPayeeList({
         data={people}
         isEmpty={(items) => items.length === 0}
         onRetry={onRetry}
-        emptyTitle={`Belum ada data ${label.toLowerCase()}`}
-        emptyDescription={`Tambahkan ${label.toLowerCase()} pertama untuk mulai mencatat riwayat pembayaran.`}
+        emptyTitle={hasSearch ? "Tidak ada data yang cocok dengan filter" : `Belum ada data ${label.toLowerCase()}`}
+        emptyDescription={
+          hasSearch
+            ? `Tidak ditemukan ${label.toLowerCase()} untuk pencarian "${search.trim()}".`
+            : `Tambahkan ${label.toLowerCase()} pertama untuk mulai mencatat riwayat pembayaran.`
+        }
         emptyAction={
-          <Button type="button" onClick={onAddPerson} className="h-9 gap-1.5 text-xs">
-            <Plus className="size-3.5" />
-            Tambah {label}
-          </Button>
+          hasSearch ? (
+            <Button type="button" variant="outline" onClick={() => onSearchChange("")} className="h-11 gap-1.5 text-xs sm:h-9">
+              <RotateCcw className="size-3.5" />
+              Reset Pencarian
+            </Button>
+          ) : (
+            <Button type="button" onClick={onAddPerson} className="h-11 gap-1.5 text-xs sm:h-9">
+              <Plus className="size-3.5" />
+              Tambah {label}
+            </Button>
+          )
         }
       >
         {(items) => (
@@ -85,7 +99,7 @@ export function PaymentPayeeList({
                   aria-pressed={isActive}
                   onClick={() => onSelectPerson(person.id)}
                   className={cn(
-                    "relative flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors",
+                    "relative flex w-full flex-col gap-1 px-4 py-3.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     isActive
                       ? "bg-surface-active/70"
                       : "hover:bg-surface-input/50",

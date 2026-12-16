@@ -1,18 +1,31 @@
 import { useQuery } from "@tanstack/react-query";
 import { QUERY_KEYS } from "@/core/api/query-keys";
-import { siteManagerReportApi } from "@/workspaces/office/features/site-manager-reports/api/site-manager-report.api";
+import { scopedPlaceholder } from "@/shared/lib/scoped-placeholder";
+import { officeSiteManagerReportApi } from "@/workspaces/office/features/site-manager-reports/api/site-manager-report.api";
+import type { OfficeSiteManagerReportFilters } from "@/workspaces/office/features/site-manager-reports/types/site-manager-report.types";
 
-export function useOfficeSiteManagerReportHistoryQuery(page = 1, pageSize = 20) {
+export function useOfficeSiteManagerReportHistoryQuery(
+  filters: OfficeSiteManagerReportFilters = {},
+) {
+  const normalized: OfficeSiteManagerReportFilters = {
+    page: filters.page ?? 1,
+    pageSize: filters.pageSize ?? 20,
+    ...(filters.projectId ? { projectId: filters.projectId } : {}),
+    ...(filters.type ? { type: filters.type } : {}),
+  };
+  const queryKey = QUERY_KEYS.siteManagerReports.officeHistory(normalized);
+
   return useQuery({
-    queryKey: QUERY_KEYS.siteManagerReports.history("office", page, pageSize),
-    queryFn: ({ signal }) => siteManagerReportApi.list(page, pageSize, signal, "office"),
+    queryKey,
+    queryFn: ({ signal }) => officeSiteManagerReportApi.list(normalized, signal),
+    placeholderData: scopedPlaceholder(queryKey, { fields: ["page"] }),
   });
 }
 
 export function useOfficeSiteManagerReportDetailQuery(reportId: string) {
   return useQuery({
     queryKey: QUERY_KEYS.siteManagerReports.detail("office", reportId),
-    queryFn: ({ signal }) => siteManagerReportApi.getById(reportId, signal, "office"),
+    queryFn: ({ signal }) => officeSiteManagerReportApi.getById(reportId, signal),
     enabled: Boolean(reportId),
   });
 }

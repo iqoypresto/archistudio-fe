@@ -53,22 +53,29 @@ export function ReportPhotoGallery({
           <h2 className="text-sm font-semibold text-text-primary">
             Dokumentasi Foto ({photos.length})
           </h2>
-          <span className="text-xs text-text-muted">Ketuk foto untuk memperbesar</span>
+          {photos.length > 0 && (
+            <span className="text-xs text-text-muted">Ketuk foto untuk memperbesar</span>
+          )}
         </div>
 
+        {photos.length === 0 ? (
+          <p className="px-4 py-8 text-center text-xs text-text-muted sm:px-5">
+            Tidak ada foto dokumentasi pada laporan ini.
+          </p>
+        ) : (
         <div className="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 sm:p-5">
           {photos.map((photo, index) => (
             <button
               key={photo.id}
               type="button"
-              aria-label={`Buka foto ${photo.caption ?? index + 1}`}
+              aria-label={`Buka foto ${photo.caption || index + 1}`}
               onClick={() => setActiveIndex(index)}
               className="group flex flex-col overflow-hidden rounded-xl border border-border bg-surface-input/50 text-left transition-colors hover:border-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="overflow-hidden bg-canvas">
                 <StoredFileImage
                   contentPath={photo.contentPath}
-                  alt={photo.caption ?? `Foto ${index + 1}`}
+                  alt={photo.caption || `Foto dokumentasi ${index + 1}`}
                   variant="thumb"
                   className="aspect-4/3 w-full object-cover transition-transform duration-200 group-hover:scale-[1.03]"
                   fallbackClassName="aspect-4/3 w-full"
@@ -96,6 +103,7 @@ export function ReportPhotoGallery({
             </button>
           ))}
         </div>
+        )}
       </section>
 
       <Dialog open={Boolean(activePhoto)} onOpenChange={(open) => !open && setActiveIndex(null)}>
@@ -133,7 +141,7 @@ export function ReportPhotoGallery({
               <div className="relative flex min-h-0 flex-1 items-center justify-center py-3">
                 <StoredFileImage
                   contentPath={activePhoto.contentPath}
-                  alt={activePhoto.caption ?? `Foto ${activeIndex + 1}`}
+                  alt={activePhoto.caption || `Foto dokumentasi ${activeIndex + 1}`}
                   variant="full"
                   eager
                   className="max-h-full max-w-full object-contain"

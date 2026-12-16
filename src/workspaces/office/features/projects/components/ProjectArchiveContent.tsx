@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Search } from "lucide-react";
+import { RotateCcw, Search } from "lucide-react";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { PageHeader } from "@/shared/components/ui/PageHeader";
 import { PageInfoDialog } from "@/shared/components/ui/PageInfoDialog";
@@ -36,7 +37,14 @@ export function ProjectArchiveContent() {
   const [typeFilter, setTypeFilter] = useState<ArchiveTypeFilter>("ALL");
   const [projectToRestore, setProjectToRestore] = useState<ArchivedProjectItem | null>(null);
 
-  const archiveQuery = useArchivedProjectsQuery({ search: debouncedSearch.trim() || undefined, year: selectedYear === "ALL" ? undefined : Number(selectedYear), archiveType: typeFilter }, { enabled: canViewArchive });
+  const archiveQuery = useArchivedProjectsQuery(
+    {
+      search: debouncedSearch.trim() || undefined,
+      year: selectedYear === "ALL" ? undefined : Number(selectedYear),
+      archiveType: typeFilter,
+    },
+    { enabled: canViewArchive },
+  );
   const restoreMutation = useRestoreProjectMutation(() => setProjectToRestore(null));
 
   const view = archiveQuery.data;
@@ -44,9 +52,24 @@ export function ProjectArchiveContent() {
   const completedCount = view?.completed ?? 0;
   const manualCount = view?.manual ?? 0;
   const visibleGroups = view?.groups ?? [];
+  const activeSelectedYear =
+    selectedYear === "ALL" || !view || view.years.some((item) => String(item.year) === selectedYear)
+      ? selectedYear
+      : "ALL";
+  const hasFilters = Boolean(search.trim() || activeSelectedYear !== "ALL" || typeFilter !== "ALL");
+
+  const handleResetFilters = () => {
+    setSearch("");
+    setSelectedYear("ALL");
+    setTypeFilter("ALL");
+  };
 
   if (!canViewArchive) {
-    return <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary">Halaman Archive Project hanya dapat diakses oleh Owner dan Admin.</div>;
+    return (
+      <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary">
+        Halaman Archive Project hanya dapat diakses oleh Owner dan Admin.
+      </div>
+    );
   }
 
   return (
@@ -64,7 +87,7 @@ export function ProjectArchiveContent() {
       <section className="overflow-hidden rounded-xl border border-border bg-surface tabular-nums">
         <UnderlineTabsBar
           ariaLabel="Filter tahun arsip proyek"
-          activeValue={selectedYear}
+          activeValue={activeSelectedYear}
           onChange={setSelectedYear}
           items={[
             { value: "ALL", label: "Semua Tahun", count: view?.total ?? 0 },
@@ -76,15 +99,34 @@ export function ProjectArchiveContent() {
         <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
           <div className="relative w-full sm:max-w-sm">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
-            <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari kode, nama proyek, klien, atau lokasi..." className="h-11 pl-8 sm:h-9 sm:text-xs" />
+            <Input
+              aria-label="Cari proyek di arsip"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder="Cari kode, nama proyek, klien, atau lokasi..."
+              className="h-11 pl-8 sm:h-9 sm:text-xs"
+            />
           </div>
-          <SegmentedControl
-            ariaLabel="Filter jenis arsip"
-            options={ARCHIVE_TYPE_OPTIONS}
-            value={typeFilter}
-            onChange={setTypeFilter}
-            className="grid w-full auto-cols-fr grid-flow-col sm:inline-flex sm:w-auto"
-          />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <SegmentedControl
+              ariaLabel="Filter jenis arsip"
+              options={ARCHIVE_TYPE_OPTIONS}
+              value={typeFilter}
+              onChange={setTypeFilter}
+              className="grid w-full auto-cols-fr grid-flow-col sm:inline-flex sm:w-auto"
+            />
+            {hasFilters && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={handleResetFilters}
+                className="h-11 shrink-0 gap-1.5 px-3 text-xs text-text-secondary sm:h-9"
+              >
+                <RotateCcw className="size-3.5" />
+                Reset Filter
+              </Button>
+            )}
+          </div>
         </div>
 
         <AsyncStateView
@@ -94,13 +136,31 @@ export function ProjectArchiveContent() {
           data={visibleGroups}
           isEmpty={(groups) => groups.length === 0}
           onRetry={() => archiveQuery.refetch()}
-          emptyTitle="Belum ada proyek di Archive"
-          emptyDescription="Proyek yang ditandai selesai atau diarsipkan manual oleh Owner akan muncul otomatis di sini menurut tahun tindakan."
+          emptyTitle={hasFilters ? "Tidak ada arsip yang cocok dengan filter" : "Belum ada proyek di Archive"}
+          emptyDescription={
+            hasFilters
+              ? "Coba ubah kata kunci pencarian atau reset filter tahun dan jenis arsip."
+              : "Proyek yang ditandai selesai atau diarsipkan manual oleh Owner akan muncul otomatis di sini menurut tahun tindakan."
+          }
+          emptyAction={
+            hasFilters ? (
+              <Button type="button" variant="outline" onClick={handleResetFilters} className="h-10 gap-1.5 text-xs sm:h-9">
+                <RotateCcw className="size-3.5" />
+                Reset Filter
+              </Button>
+            ) : undefined
+          }
         >
           {(groups) => (
             <div className="divide-y divide-border border-t border-border">
               {groups.map((group) => (
-                <ArchiveYearTable key={group.year} year={group.year} projects={group.projects} isOwner={canRestoreProjects} onRestore={setProjectToRestore} />
+                <ArchiveYearTable
+                  key={group.year}
+                  year={group.year}
+                  projects={group.projects}
+                  isOwner={canRestoreProjects}
+                  onRestore={setProjectToRestore}
+                />
               ))}
             </div>
           )}

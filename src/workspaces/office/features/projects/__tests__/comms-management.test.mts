@@ -61,10 +61,14 @@ describe("TASK-20 Frontend Comms Project — Validation, RBAC & API (US-20, BR-3
       });
     }
 
-    assert.equal(canEditCommsEntry({ role: "SITE_MANAGER" }), false);
-    assert.equal(canEditCommsEntry({ role: "SUPERVISOR" }), false);
-    assert.equal(canEditCommsEntry({ role: "OWNER" }), true);
-    assert.equal(canEditCommsEntry({ role: "ADMIN" }), true);
+    assert.equal(canEditCommsEntry({ id: "sm-1", role: "SITE_MANAGER" }, { createdBy: { id: "sm-1" } }), false);
+    assert.equal(canEditCommsEntry({ id: "spv-1", role: "SUPERVISOR" }, { createdBy: { id: "spv-1" } }), false);
+    assert.equal(canEditCommsEntry({ id: "own-1", role: "OWNER" }), true);
+    assert.equal(canEditCommsEntry({ id: "own-1", role: "OWNER" }, { createdBy: { id: "adm-1" } }), true);
+    assert.equal(canEditCommsEntry({ id: "adm-1", role: "ADMIN" }), false);
+    assert.equal(canEditCommsEntry({ id: "adm-1", role: "ADMIN" }, { createdBy: { id: "own-1" } }), false);
+    assert.equal(canEditCommsEntry({ id: "adm-1", role: "ADMIN" }, { createdBy: { id: "adm-1" } }), true);
+    assert.equal(canEditCommsEntry({ id: "adm-1", role: "ADMIN" }, { createdById: "adm-1" }), true);
   });
 
   it("[API Client / US-20] commsApi memanggil endpoint Office /comms & alur sesi upload comms-attachment", async () => {

@@ -12,6 +12,7 @@ import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { StoredFileImage } from "@/shared/components/files/StoredFileImage";
 import { useArchiveDrawingMutation, useDrawingUpload, useProjectDrawingsQuery } from "@/workspaces/office/features/projects/hooks/drawing.hooks";
 import { useProjectDetailQuery } from "@/workspaces/office/features/projects/hooks/project.hooks";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { formatIdDate } from "@/shared/lib/formatters";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { officeCapabilities } from "@/workspaces/office/policies/office-access.policy";
@@ -32,6 +33,7 @@ export function DrawingGalleryContent({ projectId }: { projectId: string }) {
   const canViewArchivedDrawings = capabilities.canViewArchivedDrawings;
   const [viewMode, setViewMode] = useState<DrawingViewMode>("ACTIVE");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [archiveTarget, setArchiveTarget] = useState<DrawingItem | null>(null);
 
@@ -41,7 +43,10 @@ export function DrawingGalleryContent({ projectId }: { projectId: string }) {
 
   const drawingsQuery = useProjectDrawingsQuery(
     projectId,
-    { search, archiveStatus: canViewArchivedDrawings ? viewMode : "ACTIVE" },
+    {
+      ...(debouncedSearch.trim() && { search: debouncedSearch.trim() }),
+      archiveStatus: canViewArchivedDrawings ? viewMode : "ACTIVE",
+    },
     undefined,
     "office",
   );
@@ -94,6 +99,7 @@ export function DrawingGalleryContent({ projectId }: { projectId: string }) {
           <div className="relative w-full sm:max-w-xs">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
             <Input
+              aria-label="Cari nama file drawing"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Cari nama file drawing..."
