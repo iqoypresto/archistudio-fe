@@ -34,7 +34,7 @@ export function SupervisorHomeContent() {
             late: home.assignmentSummary.late ?? null,
             missing: home.assignmentSummary.missing ?? null,
           }}
-          scopeLabel={home.reportTasks[0] ? `Selama penugasan di ${home.reportTasks[0].areaName}, ${home.reportTasks[0].projectName}` : "Selama penugasan aktif"}
+          scopeLabel={home.reportTasks.length > 1 ? `${home.reportTasks.length} area tugas aktif` : home.reportTasks[0] ? `${home.reportTasks[0].areaName} / ${home.reportTasks[0].projectName}` : "Belum ada penugasan aktif"}
           loading={false}
           error={false}
           onRetry={() => void homeQuery.refetch()}

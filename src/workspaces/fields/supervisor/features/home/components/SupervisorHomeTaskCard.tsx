@@ -53,7 +53,7 @@ function TaskCardContent({ areas }: { areas: SupervisorAreaTaskStatus[] | undefi
   const shouldReduceMotion = useReducedMotion();
   const StatusIcon = hasOpenTasks ? CircleAlert : ThumbsUp;
   return (
-    <Card className="gap-0 overflow-hidden rounded-[1.125rem] border border-[var(--project-border)] bg-[var(--project-surface)] py-0 shadow-[var(--project-card-shadow)]">
+    <Card className="gap-0 overflow-hidden spv-radius-card border border-[var(--project-border)] bg-[var(--project-surface)] py-0 shadow-[var(--project-card-shadow)]">
       <CardContent className="space-y-5 p-6">
         <div className="flex items-start gap-3">
           <motion.span
@@ -61,17 +61,17 @@ function TaskCardContent({ areas }: { areas: SupervisorAreaTaskStatus[] | undefi
             initial={false}
             animate={hasOpenTasks && !shouldReduceMotion ? { opacity: [1, 0.55, 1] } : { opacity: 1 }}
             transition={{ duration: 2.4, ease: "easeInOut", repeat: hasOpenTasks && !shouldReduceMotion ? Infinity : 0, repeatDelay: 1.4 }}
-            className="mt-0.5 flex size-12 shrink-0 items-center justify-center rounded-full bg-[#fff1db] text-[#a75024]"
+            className="mt-1 flex size-12 shrink-0 items-center justify-center spv-radius-pill bg-[var(--spv-status-warning-bg)] text-[var(--spv-project-accent)]"
           >
             <StatusIcon className="size-6" strokeWidth={2} />
           </motion.span>
-          <div className="min-w-0 space-y-1.5 pt-0.5">
-            <CardTitle className="text-lg font-bold leading-[1.3] text-[var(--project-text-heading)]">{message.title}</CardTitle>
-            <CardDescription className="text-base leading-6 text-[var(--project-text-body)]">{message.description}</CardDescription>
+          <div className="min-w-0 space-y-2 pt-1">
+            <CardTitle className="spv-text-heading font-bold text-[var(--project-text-heading)]">{message.title}</CardTitle>
+            <CardDescription className="spv-text-body text-[var(--project-text-body)]">{message.description}</CardDescription>
           </div>
         </div>
         {hasOpenTasks && (
-          <Link href="/fields/supervisor/reports" className={cn(buttonVariants(), "min-h-12 w-full gap-2 rounded-xl bg-[var(--project-action)] px-4 text-base font-semibold text-white hover:bg-[var(--project-action-hover)]")}>
+          <Link href="/fields/supervisor/reports" className={cn(buttonVariants(), "spv-touch w-full gap-2 spv-radius-control bg-[var(--project-action)] px-4 spv-text-body font-semibold text-white hover:bg-[var(--project-action-hover)]")}>
             Isi Laporan Sekarang <ArrowRight className="size-5" />
           </Link>
         )}
@@ -81,13 +81,13 @@ function TaskCardContent({ areas }: { areas: SupervisorAreaTaskStatus[] | undefi
 }
 
 export function SupervisorHomeTaskCard({ areas, loading, failed, retry }: TaskCardProps) {
-  if (loading) return <Skeleton className="h-56 w-full rounded-[1.125rem] bg-[var(--project-skeleton)]" aria-label="Memuat status laporan" />;
+  if (loading) return <Skeleton className="h-56 w-full spv-radius-card bg-[var(--project-skeleton)]" aria-label="Memuat status laporan" />;
   if (failed) {
     return (
-      <Card className="gap-0 rounded-[1.125rem] border border-[var(--project-border)] bg-[var(--project-surface)] py-0 shadow-[var(--project-card-shadow)]">
+      <Card className="gap-0 spv-radius-card border border-[var(--project-border)] bg-[var(--project-surface)] py-0 shadow-[var(--project-card-shadow)]">
         <CardContent className="space-y-4 p-6 text-center">
           <p className="font-semibold text-[var(--project-text-heading)]">Ringkasan tugas belum dapat dimuat.</p>
-          <Button type="button" onClick={retry} className="min-h-12 w-full bg-[var(--project-action)] text-white hover:bg-[var(--project-action-hover)]">Coba lagi</Button>
+          <Button type="button" onClick={retry} className="spv-touch w-full bg-[var(--project-action)] text-white hover:bg-[var(--project-action-hover)]">Coba lagi</Button>
         </CardContent>
       </Card>
     );

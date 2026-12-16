@@ -12,6 +12,6 @@ export function SupervisorHomeBootstrapSkeleton() {
 function ResolvedBootstrapSkeleton() {
   const route = supervisorLoadingRoute(usePathname());
   return <SupervisorWorkspaceFrame route={route}
-    header={!route.main && <SupervisorPageHeader variant="child" prominentTitle={route.form} preview>{route.title}</SupervisorPageHeader>}
+    header={!route.main && <SupervisorPageHeader showAccount={route.showAccount} variant="child" prominentTitle={route.form} preview>{route.title}</SupervisorPageHeader>}
     navigation={route.showNavigation && <SupervisorBottomNavigation preview />}><SupervisorRouteLoading /></SupervisorWorkspaceFrame>;
 }

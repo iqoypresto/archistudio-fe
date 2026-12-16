@@ -36,17 +36,17 @@ export function SupervisorHomeHeader({ loading = false }: { loading?: boolean })
   const today = new Date();
 
   return (
-    <div className="space-y-1.5 pr-14">
-      <div className="flex min-h-12 items-center gap-3">
-        <Badge aria-hidden="true" className="grid size-12 shrink-0 place-items-center rounded-full border border-white/25 bg-white/15 p-0 text-sm font-bold text-white">
+    <div className="space-y-2 pr-14">
+      <div className="flex spv-touch items-center gap-3">
+        <Badge aria-hidden="true" className="grid size-12 shrink-0 place-items-center spv-radius-pill border border-white/25 bg-white/15 p-0 spv-text-label font-bold text-white">
           {loading ? "" : initials}
         </Badge>
         <div className="min-w-0">
-          <p className="text-sm leading-5 text-white/90">{loading ? " " : `${getGreeting(today)},`}</p>
-          <h1 className="truncate text-base font-bold leading-6 tracking-tight">{loading ? " " : name}</h1>
+          <p className="spv-text-label text-white/90">{loading ? " " : `${getGreeting(today)},`}</p>
+          <h1 className="break-words spv-text-display tracking-tight">{loading ? " " : name}</h1>
         </div>
       </div>
-      <p className="text-sm leading-5 text-white/85">{loading ? " " : formatIndonesianDate(today)}</p>
+      <p className="spv-text-label text-white/85">{loading ? " " : formatIndonesianDate(today)}</p>
     </div>
   );
 }
