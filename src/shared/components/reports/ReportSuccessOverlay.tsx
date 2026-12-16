@@ -22,11 +22,13 @@ export function ReportSuccessOverlay({
   submittedAt,
   timeZone,
   onClose,
+  className = "",
 }: {
   isVisible: boolean;
   submittedAt: string | null;
   timeZone: string;
   onClose: () => void;
+  className?: string;
 }) {
   const finishButton = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
@@ -61,7 +63,7 @@ export function ReportSuccessOverlay({
                 finishButton.current?.focus();
               }
             }}
-            className="fixed inset-0 z-[80] flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[#161719] px-6 py-[max(24px,env(safe-area-inset-top))] text-center text-white"
+            className={`fixed inset-0 z-[80] flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-[var(--report-success-background)] px-6 py-[max(24px,env(safe-area-inset-top))] text-center text-[var(--report-success-foreground)] ${className}`}
           >
             <div className="relative grid size-24 place-items-center">
               {!reduceMotion && <motion.span
@@ -77,12 +79,12 @@ export function ReportSuccessOverlay({
                 transition={reduceMotion
                   ? { duration: 0.12 }
                   : { type: "spring", stiffness: 280, damping: 20, bounce: 0.14, duration: APP_MOTION.reportSuccess.circleDuration, delay: APP_MOTION.reportSuccess.circleDelay }}
-                className="grid size-24 place-items-center rounded-full bg-[#16A34A]"
+                className="grid size-24 place-items-center rounded-full bg-[var(--report-success-mark)]"
               >
                 <svg aria-hidden="true" viewBox="0 0 48 48" className="size-12 fill-none">
                   <motion.path
                     d="m11 25 8 8 18-19"
-                    stroke="white"
+                    stroke="var(--report-success-foreground)"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     strokeWidth="4"
@@ -125,7 +127,7 @@ export function ReportSuccessOverlay({
               initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: reduceMotion ? 0 : APP_MOTION.reportSuccess.actionDelay, duration: reduceMotion ? 0.12 : APP_MOTION.reportSuccess.actionDuration, ease: APP_MOTION.easing.enter }}
-              className="mt-8 min-h-12 min-w-40 rounded-xl bg-white px-6 font-bold text-[#161719] transition-colors hover:bg-white/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              className="mt-8 min-h-12 min-w-40 rounded-xl bg-[var(--report-success-foreground)] px-6 font-bold text-[var(--report-success-background)] transition-colors hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
             >
               Kembali ke Daftar Laporan
             </motion.button>

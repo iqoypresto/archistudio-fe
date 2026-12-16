@@ -1,0 +1,36 @@
+.supervisor-mobile.supervisor-ui .spv-account-trigger { display: grid; place-items: center; width: var(--spv-touch-min); height: var(--spv-touch-min); border-radius: var(--spv-radius-pill); color: var(--spv-project-action); background: var(--spv-account-trigger-bg); border: 1px solid var(--spv-account-trigger-rule); }
+.supervisor-ui .spv-account-trigger:hover { color: var(--spv-project-action-hover); background: var(--spv-project-surface); }
+.supervisor-ui .spv-account-trigger svg { width: var(--spv-fs-metric); height: var(--spv-fs-metric); }
+.spv-account-overlay { background: var(--spv-overlay-bg); }
+.supervisor-ui.spv-account-drawer { --drawer-bleed-background: var(--spv-project-surface); width: min(100%, 28rem); max-height: calc(100dvh - env(safe-area-inset-top) - var(--spv-space-4)); margin-inline: auto; border-radius: var(--spv-radius-panel) var(--spv-radius-panel) 0 0; background: var(--spv-project-surface); color: var(--spv-project-text-heading); border: 1px solid var(--spv-project-border); }
+.spv-account-drawer [data-slot="drawer-content"] { overflow-y: auto; padding: var(--spv-space-4); padding-bottom: max(var(--spv-space-6), env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: var(--spv-space-4); }
+.spv-account-drawer [data-slot="drawer-swipe-handle"] { padding: var(--spv-space-3); }
+.spv-account-drawer [data-slot="drawer-swipe-handle"]::after { background: var(--spv-project-border); }
+.spv-account-drawer .spv-account-heading { display: flex; justify-content: space-between; align-items: center; gap: var(--spv-space-3); }
+.supervisor-ui [data-slot="drawer-title"] { font-family: var(--spv-font-display); font-size: var(--spv-fs-title); line-height: var(--spv-lh-title); font-weight: 600; }
+.spv-account-drawer .spv-account-identity { display: flex; align-items: center; gap: var(--spv-space-3); padding: var(--spv-space-4); border-radius: var(--spv-radius-card); background: var(--spv-project-canvas); }
+.spv-account-drawer .spv-account-identity > div { min-width: 0; overflow-wrap: anywhere; }
+.supervisor-ui .spv-account-avatar { display: grid; place-items: center; width: calc(2 * var(--spv-touch-min)); height: calc(2 * var(--spv-touch-min)); flex-shrink: 0; color: var(--spv-project-action); background: var(--spv-primary-soft); border-radius: var(--spv-radius-pill); }
+.supervisor-ui .spv-account-avatar svg { width: var(--spv-touch-min); height: var(--spv-touch-min); }
+.spv-account-drawer .spv-account-avatar { width: calc(var(--spv-touch-min) + var(--spv-space-4)); height: calc(var(--spv-touch-min) + var(--spv-space-4)); }
+.spv-account-drawer .spv-account-destinations { display: grid; gap: var(--spv-space-2); }
+.spv-account-drawer .spv-account-destination { width: 100%; height: auto; justify-content: flex-start; gap: var(--spv-space-3); padding: var(--spv-space-3); border: 1px solid var(--spv-project-border); text-align: left; white-space: normal; }
+.spv-account-drawer .spv-account-destination > svg { flex-shrink: 0; }
+.spv-account-drawer .spv-account-destination > span { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--spv-space-1); min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.spv-account-drawer .spv-account-destination strong { font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); }
+.spv-account-drawer .spv-account-destination span span { font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); font-weight: 400; color: var(--spv-project-text-secondary); }
+.spv-account-drawer .spv-account-logout { width: 100%; color: var(--spv-status-danger-fg); border-color: var(--spv-status-danger-fg); background: var(--spv-project-surface); gap: var(--spv-space-2); }
+.supervisor-ui .spv-profile-hero { display: flex; flex-direction: column; align-items: center; gap: var(--spv-space-3); padding: var(--spv-space-6) var(--spv-space-4); background: var(--spv-project-surface); border: 1px solid var(--spv-project-border); border-radius: var(--spv-radius-card); text-align: center; overflow-wrap: anywhere; }
+.supervisor-ui .spv-profile-hero > svg { width: var(--spv-touch-min); height: var(--spv-touch-min); color: var(--spv-project-action); }
+.supervisor-ui .spv-profile-information { padding: var(--spv-space-4); background: var(--spv-project-surface); border: 1px solid var(--spv-project-border); border-radius: var(--spv-radius-card); }
+.supervisor-ui .spv-profile-information > h2 { margin-bottom: var(--spv-space-4); font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); }
+.supervisor-ui .spv-profile-assignment + .spv-profile-assignment { margin-top: var(--spv-space-4); padding-top: var(--spv-space-2); border-top: 2px solid var(--spv-project-border); }
+.supervisor-ui .spv-profile-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: var(--spv-space-3); padding-block: var(--spv-space-3); border-bottom: 1px solid var(--spv-project-border); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); }
+.supervisor-ui .spv-profile-field dt { color: var(--spv-project-text-secondary); }
+.supervisor-ui .spv-profile-field dd { text-align: right; font-weight: 600; overflow-wrap: anywhere; }
+.supervisor-ui .spv-help-page [data-slot="accordion-trigger"] { min-height: var(--spv-touch-min); padding-block: var(--spv-space-4); gap: var(--spv-space-2); font-family: var(--spv-font-body); font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); }
+.supervisor-ui .spv-help-page [data-slot="accordion-content"] { font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); }
+.supervisor-ui .spv-header-avatar { width: 48px; height: 48px; overflow: visible; }
+.supervisor-ui .spv-header-avatar [data-slot="avatar-fallback"] { background: var(--spv-primary-soft); color: var(--spv-project-action); border-radius: 50%; }
+.supervisor-ui .spv-header-avatar [data-slot="avatar-fallback"] svg { width: 26px; height: 26px; }
+.supervisor-ui .spv-header-avatar .spv-profile-avatar-badge { width: 10px; height: 10px; background: #15803d; border: 2px solid var(--spv-project-surface); }

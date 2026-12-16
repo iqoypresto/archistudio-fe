@@ -1,7 +1,10 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "../workspaces/fields/supervisor/supervisor-tokens.css";
 @import "../workspaces/fields/supervisor/supervisor-ui.css";
+@import "../workspaces/fields/supervisor/supervisor-standards.css";
+@import "../shared/components/reports/report-success-tokens.css";
 @import "../workspaces/fields/supervisor/loading.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -215,7 +218,7 @@
   color-scheme: light;
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --canvas: #f4f7fa;
-  --surface: #ffffff;
+  --surface: var(--spv-on-primary);
   --surface-input: #f2f5f8;
   --surface-active: #e5efff;
   --text-primary: #17263b;
@@ -224,12 +227,12 @@
   --primary: #1766c2;
   --primary-hover: #1155a7;
   --primary-soft: #e6f1ff;
-  --primary-foreground: #ffffff;
+  --primary-foreground: var(--spv-on-primary);
   --background: #f4f7fa;
   --foreground: #17263b;
-  --card: #ffffff;
+  --card: var(--spv-on-primary);
   --card-foreground: #17263b;
-  --popover: #ffffff;
+  --popover: var(--spv-on-primary);
   --popover-foreground: #17263b;
   --secondary: #eef2f7;
   --secondary-foreground: #34455d;
@@ -244,8 +247,8 @@
   --status-success-bg: #e2f5e9;
   --status-warning-fg: #8a5509;
   --status-warning-bg: #fff2d6;
-  --status-danger-fg: #a72c35;
-  --status-danger-bg: #fce8e9;
+  --status-danger-fg: var(--spv-status-danger-fg);
+  --status-danger-bg: var(--spv-status-danger-bg);
   --status-info-fg: #155aa7;
   --status-info-bg: #e6f1ff;
   --status-muted-fg: #526279;
@@ -253,71 +256,71 @@
 }
 
 .supervisor-mobile.project-mobile-shell {
-  --project-canvas: #faf8f6;
-  --project-surface: #ffffff;
-  --project-hero-start: #895137;
-  --project-hero-mid: #995f40;
-  --project-hero-end: #a06647;
-  --project-child-hero-start: #6f4637;
-  --project-child-hero-mid: #7c503e;
-  --project-child-hero-end: #895b45;
-  --project-text-heading: #1d1c1b;
-  --project-text-secondary: #545454;
-  --project-text-body: #242220;
-  --project-text-empty: #38332f;
-  --project-accent: #a75024;
-  --project-border: #e8d9cf;
+  --project-canvas: var(--spv-project-canvas);
+  --project-surface: var(--spv-on-primary);
+  --project-hero-start: var(--spv-project-hero-start);
+  --project-hero-mid: var(--spv-project-hero-mid);
+  --project-hero-end: var(--spv-project-hero-end);
+  --project-child-hero-start: var(--spv-project-child-hero-start);
+  --project-child-hero-mid: var(--spv-project-child-hero-mid);
+  --project-child-hero-end: var(--spv-project-child-hero-end);
+  --project-text-heading: var(--spv-project-text-heading);
+  --project-text-secondary: var(--spv-project-text-secondary);
+  --project-text-body: var(--spv-project-text-body);
+  --project-text-empty: var(--spv-project-text-empty);
+  --project-accent: var(--spv-project-accent);
+  --project-border: var(--spv-project-border);
   --project-card-shadow: 0 3px 12px rgba(89, 53, 33, 0.06);
-  --project-action: #9c471d;
-  --project-action-hover: #823b19;
-  --project-nav-active-start: #b55726;
-  --project-nav-active-end: #9c471d;
-  --project-nav-border: #eee6e0;
+  --project-action: var(--spv-project-nav-active-end);
+  --project-action-hover: var(--spv-project-action-hover);
+  --project-nav-active-start: var(--spv-project-nav-active-start);
+  --project-nav-active-end: var(--spv-project-nav-active-end);
+  --project-nav-border: var(--spv-project-nav-border);
   --project-nav-surface: rgba(255, 255, 255, 0.95);
   --project-nav-shadow: 0 8px 28px rgba(65, 45, 33, 0.16);
-  --project-nav-text: #393633;
-  --project-nav-hover: #f7f3ef;
-  --project-status-preparation-bg: #e9e8ea;
-  --project-status-preparation-fg: #4d4a50;
-  --project-status-running-bg: #e4efdd;
-  --project-status-running-fg: #356b3b;
-  --project-status-complete-bg: #e3e9f2;
-  --project-status-complete-fg: #355a7b;
-  --project-skeleton: #eee4dd;
-  --project-illustration-shadow: #f4e4da;
-  --project-illustration-paper: #fff9f4;
-  --project-illustration-outline: #ae8068;
-  --project-illustration-drawing: #d0a58e;
-  --project-illustration-line: #ba7a54;
-  --project-illustration-folder: #fff5ed;
-  --project-illustration-folder-outline: #9b4a22;
-  --project-illustration-rays: #c97848;
+  --project-nav-text: var(--spv-secondary-foreground);
+  --project-nav-hover: var(--spv-muted);
+  --project-status-preparation-bg: var(--spv-status-muted-bg);
+  --project-status-preparation-fg: var(--spv-status-muted-fg);
+  --project-status-running-bg: var(--spv-status-success-bg);
+  --project-status-running-fg: var(--spv-status-success-fg);
+  --project-status-complete-bg: var(--spv-status-info-bg);
+  --project-status-complete-fg: var(--spv-status-info-fg);
+  --project-skeleton: var(--spv-project-skeleton);
+  --project-illustration-shadow: var(--spv-project-illustration-shadow);
+  --project-illustration-paper: var(--spv-project-illustration-paper);
+  --project-illustration-outline: var(--spv-project-illustration-outline);
+  --project-illustration-drawing: var(--spv-project-illustration-drawing);
+  --project-illustration-line: var(--spv-project-illustration-line);
+  --project-illustration-folder: var(--spv-project-illustration-folder);
+  --project-illustration-folder-outline: var(--spv-project-illustration-folder-outline);
+  --project-illustration-rays: var(--spv-project-illustration-rays);
 }
 
 .supervisor-finance-theme {
   color-scheme: light;
   --canvas: var(--project-canvas);
   --surface: var(--project-surface);
-  --surface-input: #fffaf7;
+  --surface-input: var(--spv-popover);
   --surface-active: var(--project-nav-hover);
   --text-primary: var(--project-text-heading);
   --text-secondary: var(--project-text-secondary);
-  --text-muted: #71665f;
+  --text-muted: var(--spv-text-muted);
   --primary: var(--project-action);
   --primary-hover: var(--project-action-hover);
-  --primary-soft: #f6e8df;
-  --primary-foreground: #ffffff;
+  --primary-soft: var(--spv-accent);
+  --primary-foreground: var(--spv-on-primary);
   --background: var(--project-canvas);
   --foreground: var(--project-text-heading);
   --card: var(--project-surface);
   --card-foreground: var(--project-text-heading);
-  --popover: #fffaf7;
+  --popover: var(--spv-popover);
   --popover-foreground: var(--project-text-heading);
-  --secondary: #f7f3ef;
-  --secondary-foreground: #393633;
-  --muted: #f7f3ef;
+  --secondary: var(--spv-muted);
+  --secondary-foreground: var(--spv-secondary-foreground);
+  --muted: var(--spv-muted);
   --muted-foreground: var(--project-text-secondary);
-  --accent: #f6e8df;
+  --accent: var(--spv-accent);
   --accent-foreground: var(--project-action);
   --border: var(--project-border);
   --input: var(--project-border);
@@ -325,54 +328,54 @@
 }
 
 .report-form-theme {
-  --primary: #9c471d;
-  --primary-hover: #823b19;
-  --primary-soft: #f6e8df;
-  --primary-foreground: #ffffff;
-  --text-primary: #1d1c1b;
-  --text-secondary: #545454;
-  --text-muted: #71665f;
-  --background: #faf8f6;
-  --foreground: #1d1c1b;
-  --surface: #ffffff;
-  --surface-input: #fffaf7;
-  --surface-active: #f7eee8;
-  --secondary: #f7f3ef;
-  --secondary-foreground: #393633;
-  --border: #e8d9cf;
-  --input: #e8d9cf;
-  --ring: #9c471d;
-  --popover: #fffaf7;
-  --popover-foreground: #1d1c1b;
-  --status-info-fg: #80543d;
-  --status-info-bg: #f5ebe4;
-  --status-muted-fg: #6d5548;
-  --status-muted-bg: #f3ebe6;
-  --status-warning-fg: #97401c;
-  --status-warning-bg: #fff0e8;
+  --primary: var(--spv-project-nav-active-end);
+  --primary-hover: var(--spv-project-action-hover);
+  --primary-soft: var(--spv-accent);
+  --primary-foreground: var(--spv-on-primary);
+  --text-primary: var(--spv-project-text-heading);
+  --text-secondary: var(--spv-project-text-secondary);
+  --text-muted: var(--spv-text-muted);
+  --background: var(--spv-project-canvas);
+  --foreground: var(--spv-project-text-heading);
+  --surface: var(--spv-on-primary);
+  --surface-input: var(--spv-popover);
+  --surface-active: var(--spv-primary-soft);
+  --secondary: var(--spv-muted);
+  --secondary-foreground: var(--spv-secondary-foreground);
+  --border: var(--spv-project-border);
+  --input: var(--spv-project-border);
+  --ring: var(--spv-project-nav-active-end);
+  --popover: var(--spv-popover);
+  --popover-foreground: var(--spv-project-text-heading);
+  --status-info-fg: var(--spv-status-info-fg);
+  --status-info-bg: var(--spv-status-info-bg);
+  --status-muted-fg: var(--spv-status-muted-fg);
+  --status-muted-bg: var(--spv-status-muted-bg);
+  --status-warning-fg: var(--spv-status-warning-fg);
+  --status-warning-bg: var(--spv-status-warning-bg);
 }
 
 .field-bottom-navigation {
-  --field-nav-active-start: var(--project-nav-active-start, #b55726);
-  --field-nav-active-end: var(--project-nav-active-end, #9c471d);
-  --field-nav-border: var(--project-nav-border, #eee6e0);
+  --field-nav-active-start: var(--project-nav-active-start, var(--spv-project-nav-active-start));
+  --field-nav-active-end: var(--project-nav-active-end, var(--spv-project-nav-active-end));
+  --field-nav-border: var(--project-nav-border, var(--spv-project-nav-border));
   --field-nav-surface: var(--project-nav-surface, rgba(255, 255, 255, 0.95));
   --field-nav-shadow: var(--project-nav-shadow, 0 8px 28px rgba(65, 45, 33, 0.16));
-  --field-nav-text: var(--project-nav-text, #393633);
-  --field-nav-hover: var(--project-nav-hover, #f7f3ef);
+  --field-nav-text: var(--project-nav-text, var(--spv-secondary-foreground));
+  --field-nav-hover: var(--project-nav-hover, var(--spv-muted));
   border-color: var(--field-nav-border);
   background-color: var(--field-nav-surface);
 }
 
 .supervisor-main-menu-panel {
-  --project-canvas: #faf8f6;
-  --project-surface: #ffffff;
-  --project-text-heading: #1d1c1b;
-  --project-text-secondary: #545454;
-  --project-text-body: #242220;
-  --project-border: #e8d9cf;
-  --project-action: #9c471d;
-  --project-nav-hover: #f7f3ef;
+  --project-canvas: var(--spv-project-canvas);
+  --project-surface: var(--spv-on-primary);
+  --project-text-heading: var(--spv-project-text-heading);
+  --project-text-secondary: var(--spv-project-text-secondary);
+  --project-text-body: var(--spv-project-text-body);
+  --project-border: var(--spv-project-border);
+  --project-action: var(--spv-project-nav-active-end);
+  --project-nav-hover: var(--spv-muted);
 }
 
 .supervisor-main-menu-panel [data-slot="button"]:focus-visible {

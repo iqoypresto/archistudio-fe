@@ -23,7 +23,7 @@ export function SupervisorPhotoPreview({ photo, alt }: { photo: SupervisorPhoto;
     // eslint-disable-next-line @next/next/no-img-element
     return <img src={src} alt={alt} className="max-h-full max-w-full object-contain" onError={() => setFailedSources(current => [...current, src])} />;
   }
-  if (remote.isLoading && !src) return <Skeleton className="h-full min-h-48 w-full rounded-xl bg-[var(--project-skeleton)]" />;
+  if (remote.isLoading && !src) return <Skeleton className="h-full min-h-48 w-full spv-radius-control bg-[var(--project-skeleton)]" />;
   return <div role="status" className="flex flex-col items-center gap-3 p-5 text-center text-text-secondary">
     <ImageOff className="size-8" />
     <p>{!photo.contentPath && photo.pendingMessage ? photo.pendingMessage : photo.contentPath || src ? "Foto belum dapat ditampilkan." : "Pratinjau foto belum tersedia."}</p>

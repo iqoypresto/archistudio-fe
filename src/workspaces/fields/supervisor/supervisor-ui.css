@@ -2,62 +2,7 @@
  * signature: field report and expense records · scope: approved SPV improvements · v2.0.0 */
 /* Critique: preserve the established brown shell; improve legibility, portal tokens and async states. */
 
-:root {
-  --spv-project-canvas: #faf8f6;
-  --spv-project-surface: #ffffff;
-  --spv-project-hero-start: #895137;
-  --spv-project-hero-mid: #995f40;
-  --spv-project-hero-end: #a06647;
-  --spv-project-child-hero-start: #6f4637;
-  --spv-project-child-hero-mid: #7c503e;
-  --spv-project-child-hero-end: #895b45;
-  --spv-project-text-heading: #1d1c1b;
-  --spv-project-text-secondary: #545454;
-  --spv-project-text-body: #242220;
-  --spv-project-text-empty: #38332f;
-  --spv-project-accent: #a75024;
-  --spv-project-border: #e8d9cf;
-  --spv-project-card-shadow: 0 3px 12px rgba(89, 53, 33, 0.06);
-  --spv-project-action: #9c471d;
-  --spv-project-action-hover: #823b19;
-  --spv-project-nav-active-start: #b55726;
-  --spv-project-nav-active-end: #9c471d;
-  --spv-project-nav-border: #eee6e0;
-  --spv-project-nav-surface: rgba(255, 255, 255, 0.95);
-  --spv-project-nav-shadow: 0 8px 28px rgba(65, 45, 33, 0.16);
-  --spv-project-nav-text: #393633;
-  --spv-project-nav-hover: #f7f3ef;
-  --spv-project-status-preparation-bg: #e9e8ea;
-  --spv-project-status-preparation-fg: #4d4a50;
-  --spv-project-status-running-bg: #e4efdd;
-  --spv-project-status-running-fg: #356b3b;
-  --spv-project-status-complete-bg: #e3e9f2;
-  --spv-project-status-complete-fg: #355a7b;
-  --spv-project-skeleton: #eee4dd;
-  --spv-project-illustration-shadow: #f4e4da;
-  --spv-project-illustration-paper: #fff9f4;
-  --spv-project-illustration-outline: #ae8068;
-  --spv-project-illustration-drawing: #d0a58e;
-  --spv-project-illustration-line: #ba7a54;
-  --spv-project-illustration-folder: #fff5ed;
-  --spv-project-illustration-folder-outline: #9b4a22;
-  --spv-project-illustration-rays: #c97848;
-  --spv-surface-input: #fffaf7;
-  --spv-text-muted: #71665f;
-  --spv-primary-soft: #f6e8df;
-  --spv-primary-foreground: #ffffff;
-  --spv-popover: #fffaf7;
-  --spv-secondary: #f7f3ef;
-  --spv-secondary-foreground: #393633;
-  --spv-muted: #f7f3ef;
-  --spv-accent: #f6e8df;
-  --spv-expense-meal: #386ea3;
-  --spv-expense-transport: #278478;
-  --spv-expense-lodging: #88567b;
-  --spv-expense-material: #b97827;
-  --spv-expense-other: #69786b;
-  --spv-font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-}
+
 
 /* SPV portal surfaces retain the same declared tokens as the application shell. */
 .supervisor-ui {

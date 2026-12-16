@@ -1,0 +1,95 @@
+/* Approved SPV standard. Scope includes portals without changing SM/Office primitives. */
+.supervisor-mobile.supervisor-ui, .supervisor-ui {
+  --font-sans: var(--spv-font-body);
+  --font-heading: var(--spv-font-display);
+  --status-success-bg: var(--spv-status-success-bg);
+  --status-success-fg: var(--spv-status-success-fg);
+  --status-warning-bg: var(--spv-status-warning-bg);
+  --status-warning-fg: var(--spv-status-warning-fg);
+  --status-danger-bg: var(--spv-status-danger-bg);
+  --status-danger-fg: var(--spv-status-danger-fg);
+  --status-info-bg: var(--spv-status-info-bg);
+  --status-info-fg: var(--spv-status-info-fg);
+  --status-muted-bg: var(--spv-status-muted-bg);
+  --status-muted-fg: var(--spv-status-muted-fg);
+  --destructive: var(--spv-status-danger-fg);
+  font-family: var(--spv-font-body);
+  font-size: var(--spv-fs-body);
+  line-height: var(--spv-lh-body);
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-text-label {
+  font-family: var(--spv-font-body); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); font-weight: 500;
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-text-body {
+  font-family: var(--spv-font-body); font-size: var(--spv-fs-body); line-height: var(--spv-lh-body);
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-text-heading {
+  font-family: var(--spv-font-display); font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); font-weight: 600;
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-text-title {
+  font-family: var(--spv-font-display); font-size: var(--spv-fs-title); line-height: var(--spv-lh-title); font-weight: 600;
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-text-display {
+  font-family: var(--spv-font-display); font-size: var(--spv-fs-display); line-height: var(--spv-lh-display); font-weight: 700;
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-text-metric {
+  font-family: var(--spv-font-body); font-size: var(--spv-fs-metric); line-height: var(--spv-lh-metric); font-weight: 700; font-variant-numeric: tabular-nums;
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is(h1, h2, h3, [data-slot="dialog-title"], [data-slot="sheet-title"]) {
+  font-family: var(--spv-font-display); font-weight: 600;
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) h1 { font-size: var(--spv-fs-display); line-height: var(--spv-lh-display); font-weight: 700; }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) h2 { font-size: var(--spv-fs-title); line-height: var(--spv-lh-title); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is(h3, [data-slot="dialog-title"], [data-slot="sheet-title"]) { font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is(article, [data-slot="card"]) :is(h2, h3) { font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-child-header h1 { font-size: var(--spv-fs-title); line-height: var(--spv-lh-title); font-weight: 600; }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-radius-control { border-radius: var(--spv-radius-control); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-radius-card { border-radius: var(--spv-radius-card); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-radius-pill { border-radius: var(--spv-radius-pill); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-panel-top { border-radius: var(--spv-radius-panel) var(--spv-radius-panel) 0 0; }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) .spv-panel-side { border-radius: var(--spv-radius-panel) 0 0 var(--spv-radius-panel); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is([data-slot="button"], button, input:not([type="hidden"]):not([type="file"]), textarea, [data-slot="select-trigger"], a) {
+  min-height: var(--spv-touch-min); min-width: var(--spv-touch-min);
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is([data-slot="button"], button, input, textarea, [data-slot="select-trigger"]) {
+  font-family: var(--spv-font-body); font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); border-radius: var(--spv-radius-control);
+}
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is([data-slot="button"], button) { font-weight: 600; }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) [data-slot="button"]:not([class~="size-11"]):not([class~="size-10"]):not([class~="size-7"]):not([class~="size-12"]) { height: auto; white-space: normal; }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is([data-slot="card"], [data-slot="dialog-content"]) { border-radius: var(--spv-radius-card); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) [data-slot="card-content"] { padding: var(--spv-space-4); }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is([data-slot="select-item"], [data-slot="dropdown-menu-item"]) {
+  min-height: var(--spv-touch-min); font-family: var(--spv-font-body); font-size: var(--spv-fs-body); line-height: var(--spv-lh-body);
+}
+.supervisor-ui [data-slot="select-trigger"] { min-width: 0; white-space: normal; text-align: left; }
+.supervisor-ui [data-slot="select-trigger"] [data-slot="select-value"] { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+.supervisor-ui [data-slot="select-item"] > :first-child { flex-shrink: 1; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+:is(.supervisor-mobile.supervisor-ui, .supervisor-ui) :is([data-slot="badge"], [data-slot="label"]) { font-family: var(--spv-font-body); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); }
+.supervisor-mobile.supervisor-ui .spv-content-panel { margin-top: calc(-1 * var(--spv-panel-overlap)); padding: var(--spv-space-6) var(--spv-space-4) var(--spv-space-6); }
+.supervisor-mobile.supervisor-ui .spv-main-header-content { padding-bottom: calc(var(--spv-panel-overlap) + var(--spv-space-6)); }
+.supervisor-ui :is(time, .tabular-nums) { font-variant-numeric: tabular-nums; }
+.supervisor-ui time { font-family: var(--spv-font-body); }
+.supervisor-mobile.supervisor-ui .field-bottom-navigation { gap: var(--spv-space-2); border-radius: var(--spv-radius-panel); }
+.supervisor-mobile.supervisor-ui .field-bottom-navigation a { border-radius: var(--spv-radius-card); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); }
+.supervisor-ui [data-slot="dialog-close"], .supervisor-ui [data-slot="sheet-close"] { top: var(--spv-space-2); right: var(--spv-space-2); }
+.supervisor-ui [data-slot="dialog-header"]:has(+ *) { min-width: 0; }
+.supervisor-ui .spv-interactive-gap { gap: var(--spv-space-2); }
+.supervisor-ui .font-sans { font-family: var(--spv-font-body); }
+.supervisor-ui .font-mono { font-family: var(--spv-font-body); font-variant-numeric: tabular-nums; }
+/* Shared cards/empty states may still use stock Tailwind text utilities. */
+.supervisor-ui :is(.text-xs, .text-sm, [class~="text-[9px]"], [class~="text-[10px]"]) { font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); }
+.supervisor-ui .text-base { font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); }
+.supervisor-ui article { border-radius: var(--spv-radius-card); }
+.supervisor-ui [data-slot="card-title"] { font-family: var(--spv-font-display); font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); }
+.supervisor-ui .spv-touch { min-height: var(--spv-touch-min); min-width: var(--spv-touch-min); }
+.supervisor-ui .spv-calendar-scroll { overflow-x: auto; overscroll-behavior-x: contain; }
+.supervisor-ui .spv-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(var(--spv-touch-min), 1fr)); gap: var(--spv-space-2); min-width: calc(7 * var(--spv-touch-min) + 6 * var(--spv-space-2)); }
+.supervisor-ui .spv-calendar-hint { margin: 0; }
+.supervisor-ui [data-slot="dialog-description"], .supervisor-ui [data-slot="sheet-description"] { font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); }
+.supervisor-ui [data-slot="pagination-content"] { gap: var(--spv-space-2); flex-wrap: wrap; }
+.supervisor-ui .spv-success-overlay { font-family: var(--spv-font-body); }
+.supervisor-ui .spv-success-overlay h1 { font-size: var(--spv-fs-title); line-height: var(--spv-lh-title); }
+.supervisor-ui .spv-success-overlay p { font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); }
+@media (prefers-reduced-motion: reduce) {
+  .supervisor-ui *, .supervisor-mobile * { animation: none !important; transition: none !important; }
+}

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { cn } from "@/shared/lib/cn";
 
 export function SupervisorDialogContent({ className, ...props }: ComponentProps<typeof DialogContent>) {
-  return <DialogContent className={cn("supervisor-ui rounded-2xl border border-border bg-surface text-text-primary", className)} {...props} />;
+  return <DialogContent className={cn("supervisor-ui spv-radius-card border border-border bg-surface text-text-primary", className)} {...props} />;
 }
 
 export function SupervisorInfoDialog({ title, description }: { title: string; description: string }) {

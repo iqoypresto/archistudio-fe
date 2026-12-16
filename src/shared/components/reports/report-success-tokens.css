@@ -1,0 +1,6 @@
+/* Preserve the existing success overlay recipe; consumers may override these semantic values. */
+:root {
+  --report-success-background: #161719;
+  --report-success-foreground: #ffffff;
+  --report-success-mark: #16a34a;
+}

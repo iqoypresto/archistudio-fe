@@ -1,155 +1,53 @@
 "use client";
-
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, CircleHelp, LogOut, Menu, UserRound } from "lucide-react";
-import { Button } from "@/shared/components/ui/button";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@/shared/components/ui/sheet";
-import { useLogoutMutation } from "@/core/auth/auth.hooks";
-import { getRoleLabel } from "@/core/auth/role";
+import { ChevronRight, CircleHelp, LogOut, UserRound, X } from "lucide-react";
 import { useAuthStore } from "@/core/auth/auth.store";
+import { useLogoutMutation } from "@/core/auth/auth.hooks";
+import { Button } from "@/shared/components/ui/button";
+import { Drawer, DrawerTrigger, DrawerContent, DrawerTitle, DrawerDescription, DrawerClose } from "@/shared/components/ui/drawer";
+import { useSupervisorAccountBack } from "../hooks/use-supervisor-account-back";
+import { SupervisorProfileAvatar } from "./SupervisorProfileAvatar";
 
-type MenuView = "menu" | "profile" | "help";
+const destinations = [
+  { path: "account", title: "Profil Saya", description: "Data diri dan penugasan Supervisor", icon: UserRound },
+  { path: "help", title: "Pusat Bantuan", description: "Panduan laporan harian dan pengeluaran", icon: CircleHelp },
+] as const;
 
-const viewTitle: Record<MenuView, string> = {
-  menu: "Menu",
-  profile: "Profil",
-  help: "Bantuan",
-};
-
-export function SupervisorMainMenu({ tone = "hero" }: { tone?: "hero" | "surface" }) {
+export function SupervisorMainMenu() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const user = useAuthStore(state => state.user);
+  const logout = useLogoutMutation();
   const router = useRouter();
-  const user = useAuthStore((state) => state.user);
-  const logoutMutation = useLogoutMutation();
-  const [isOpen, setIsOpen] = useState(false);
-  const [view, setView] = useState<MenuView>("menu");
-
-  async function handleLogout(): Promise<void> {
-    try {
-      await logoutMutation.mutateAsync();
-    } finally {
-      router.replace("/login");
-    }
+  const release = useSupervisorAccountBack(open, () => setOpen(false));
+  const pending = busy || logout.isPending;
+  async function leave(destination?: "account" | "help") {
+    if (pending) return;
+    setBusy(true);
+    await release(); setOpen(false);
+    if (destination) { router.push(`/fields/supervisor/${destination}`); setBusy(false); }
+    else { try { await logout.mutateAsync(); } finally { router.replace("/login"); setBusy(false); } }
   }
-
-  return (
-    <Sheet
-      open={isOpen}
-      onOpenChange={(open) => {
-        setIsOpen(open);
-        if (!open) setView("menu");
-      }}
-    >
-      <Button
-        type="button"
-        variant="ghost"
-        size="icon-lg"
-        aria-label="Buka menu Supervisor"
-        onClick={() => setIsOpen(true)}
-        className={`size-12 rounded-full ${tone === "hero" ? "text-white hover:bg-white/15 hover:text-white focus-visible:ring-white/70" : "text-[var(--project-action)] hover:bg-[var(--project-nav-hover)] hover:text-[var(--project-action)]"}`}
-      >
-        <Menu className="size-6" aria-hidden="true" />
+  return <Drawer open={open} onOpenChange={value => { if (!pending) setOpen(value); }} showSwipeHandle swipeDirection="down">
+    <DrawerTrigger render={<Button type="button" variant="ghost" size="icon" className="spv-account-trigger" />}
+      aria-label="Buka akun Supervisor" title="Akun Supervisor"><SupervisorProfileAvatar /></DrawerTrigger>
+    <DrawerContent className="supervisor-ui spv-account-drawer" overlayClassName="spv-account-overlay">
+      <div className="spv-account-heading">
+        <DrawerTitle>Akun & Pengaturan</DrawerTitle>
+        <DrawerClose render={<Button variant="ghost" size="icon" disabled={pending} />} aria-label="Tutup akun Supervisor"><X aria-hidden="true" /></DrawerClose>
+      </div>
+      <DrawerDescription className="sr-only">Profil, bantuan dan keluar dari akun Supervisor.</DrawerDescription>
+      <div className="spv-account-identity"><span className="spv-account-avatar" aria-hidden="true"><UserRound /></span>
+        <div><strong>{user?.name ?? "Supervisor"}</strong><p>{user?.jobTitle?.trim() || "Supervisor"}</p></div>
+      </div>
+      <nav aria-label="Menu akun Supervisor" className="spv-account-destinations">
+        {destinations.map(({ path, title, description, icon: Icon }) => <Button key={path} type="button" variant="ghost" disabled={pending}
+          onClick={() => void leave(path)} className="spv-account-destination"><Icon aria-hidden="true" /><span><strong>{title}</strong><span>{description}</span></span><ChevronRight aria-hidden="true" /></Button>)}
+      </nav>
+      <Button type="button" variant="outline" disabled={pending} onClick={() => void leave().catch(() => {})} className="spv-account-logout">
+        <LogOut aria-hidden="true" />{pending ? "Memproses…" : "Keluar dari Akun (Logout)"}
       </Button>
-      <SheetContent
-        side="right"
-        overlayClassName="bg-black/55 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none"
-        closeButtonLabel="Tutup menu"
-        className="supervisor-ui supervisor-main-menu-panel h-full overflow-y-auto rounded-l-[1.5rem] border-l border-[var(--project-border)] !bg-white px-4 pb-5 pt-[calc(env(safe-area-inset-top)+1rem)] text-[var(--project-text-heading)] shadow-2xl"
-      >
-        <SheetHeader className="flex-row items-center gap-3 px-0 py-2 pr-10">
-          {view !== "menu" && (
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-lg"
-              aria-label="Kembali ke menu"
-              onClick={() => setView("menu")}
-              className="size-12 shrink-0 rounded-full text-[var(--project-text-secondary)]"
-            >
-              <ArrowLeft className="size-5" aria-hidden="true" />
-            </Button>
-          )}
-          <div>
-            <SheetTitle className="text-xl font-bold text-[var(--project-text-heading)]">
-              {viewTitle[view]}
-            </SheetTitle>
-            <SheetDescription className="text-sm text-[var(--project-text-secondary)]">
-              {view === "menu" ? "Pengaturan akun dan bantuan" : "ArchiStudio Lapangan"}
-            </SheetDescription>
-          </div>
-        </SheetHeader>
-
-        {view === "menu" && (
-          <nav aria-label="Menu Supervisor" className="grid gap-2">
-            <MenuItem icon={UserRound} label="Profil" onClick={() => setView("profile")} />
-            <MenuItem icon={CircleHelp} label="Bantuan" onClick={() => setView("help")} />
-            <MenuItem
-              icon={LogOut}
-              label={logoutMutation.isPending ? "Keluar…" : "Keluar"}
-              onClick={() => void handleLogout()}
-              disabled={logoutMutation.isPending}
-              destructive
-            />
-          </nav>
-        )}
-
-        {view === "profile" && (
-          <dl className="grid gap-4 rounded-[1.125rem] border border-[var(--project-border)] bg-[var(--project-canvas)] p-4">
-            <ProfileField label="Nama" value={user?.name || "Belum tersedia"} />
-            <ProfileField label="Jabatan" value={user?.jobTitle || getRoleLabel(user?.role)} />
-            {user?.username && <ProfileField label="Username" value={user.username} />}
-            {user?.phone && <ProfileField label="Nomor telepon" value={user.phone} />}
-          </dl>
-        )}
-
-        {view === "help" && (
-          <p className="rounded-[1.125rem] border border-[var(--project-border)] bg-[var(--project-canvas)] p-4 text-base leading-6 text-[var(--project-text-body)]">
-            Jika mengalami kendala saat membuka project atau mengirim laporan, periksa koneksi internet lalu coba lagi. Jika kendala berlanjut, hubungi admin kantor.
-          </p>
-        )}
-      </SheetContent>
-    </Sheet>
-  );
-}
-
-function MenuItem({
-  icon: Icon,
-  label,
-  onClick,
-  disabled = false,
-  destructive = false,
-}: {
-  icon: typeof UserRound;
-  label: string;
-  onClick: () => void;
-  disabled?: boolean;
-  destructive?: boolean;
-}) {
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      onClick={onClick}
-      disabled={disabled}
-      className={`min-h-14 w-full justify-start gap-3 rounded-xl px-4 text-base font-semibold ${destructive ? "text-[#a72c35] hover:bg-[#fce8e9] hover:text-[#a72c35] focus-visible:ring-[#a72c35]/30" : "text-[var(--project-text-heading)] hover:bg-[var(--project-nav-hover)]"}`}
-    >
-      <Icon className="size-5" aria-hidden="true" />
-      {label}
-    </Button>
-  );
-}
-
-function ProfileField({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid gap-1">
-      <dt className="text-sm font-medium text-[var(--project-text-secondary)]">{label}</dt>
-      <dd className="break-words text-base font-semibold text-[var(--project-text-heading)]">{value}</dd>
-    </div>
-  );
+    </DrawerContent>
+  </Drawer>;
 }
