@@ -1,4 +1,18 @@
+Perbaikan SPV terbaru: [timeout commit dan batch bukti Keuangan](PERBAIKAN-TIMEOUT-SIMPAN-DAN-BATCH-KEUANGAN-SPV-2026-12-15.md).
+
 # Dokumentasi kerja tim — ArchiStudio FE
+
+SPV terbaru: [Keuangan, pagination, loading dan nama bukti](REVISI-KEUANGAN-PAGINATION-LOADING-SPV-2026-12-15.md).
+
+Revisi SPV terbaru: [hierarki riwayat, detail laporan dan batas navigasi](REVISI-DETAIL-DAN-HIERARKI-RIWAYAT-SPV-2026-12-15.md).
+
+Perbaikan pemuatan tampilan SPV di development: [CSS layout, refresh dan hot reload](PERBAIKAN-PEMUATAN-CSS-SPV-2026-12-15.md).
+
+Acuan desain per workspace: [Design MD Supervisor](../DESIGN-SUPERVISOR.md) dan [Design MD Site Manager](../DESIGN-SITE-MANAGER.md). Dokumen Supervisor memisahkan implementasi dan verifikasi 15 Desember 2026, standar visual yang diterapkan, dan pekerjaan terbuka; spesifikasi lintas sistem tetap pada dokumen aktif 00–07 beserta addendum.
+
+Perubahan SPV terbaru: [penyelarasan desain dan kewajiban belum dibuat](PENYELARASAN-DESAIN-DAN-KEWAJIBAN-SPV-2026-12-15.md).
+
+Pembaruan tampilan terbaru: [drawer akun, Laporan Harian dan Riwayat SPV](REVISI-AKUN-LAPORAN-RIWAYAT-SPV-2026-12-15.md).
 
 ## Paket tim terbaru — 14 Desember 2026
 
