@@ -4,7 +4,7 @@ import { DocumentOutContent } from "@/workspaces/office/features/projects/compon
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Dokumen Keluar | ArchiStudio Office",
+  title: "Dokumen Keluar",
 };
 
 export default async function ProjectDocumentsPage({

@@ -7,7 +7,7 @@ import { Button } from "@/shared/components/ui/button";
 import { DialogHeader, DialogTitle, DialogDescription } from "@/shared/components/ui/dialog";
 import { ManagerDialog, ManagerDialogContent } from "../../shell/ManagerDialog";
 import { closeManagerOverlayBeforeNavigation } from "../../shell/use-manager-overlay-back";
-import { managerWeekRange } from "../reports/lib/manager-obligation-display";
+import { managerWeekRange } from "./manager-finance-display";
 import { managerFinanceApi, type ManagerFinanceScope } from "./api/manager-finance.api";
 import { EXPENSE_CATEGORIES } from "./ExpenseCategories";
 export function ManagerFinanceExport({ scope, disabled, project, area, count }: { scope: ManagerFinanceScope; disabled: boolean; project?: string; area?: string; count: number }) {

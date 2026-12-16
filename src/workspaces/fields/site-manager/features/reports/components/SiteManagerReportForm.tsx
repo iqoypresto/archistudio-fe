@@ -2,13 +2,12 @@
 import { ManagerPageLoading } from "../../../shell/ManagerPageLoading";
 import { managerLoadingRoute } from "../../../shell/manager-loading-route";
 import { ManagerReportTransferOverlay } from "./ManagerReportTransferOverlay";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { Button } from "@/shared/components/ui/button";
-import { formatIdDate } from "@/shared/lib/formatters";
 import { closeManagerOverlayBeforeNavigation } from "@/workspaces/fields/site-manager/shell/use-manager-overlay-back";
 import { useSiteManagerBootstrapQuery } from "../../home/hooks/use-site-manager-bootstrap";
 import { useManagerDraft } from "../hooks/use-manager-draft";
@@ -16,14 +15,12 @@ import { useManagerSubmission } from "../hooks/use-manager-submission";
 import { useManagerFormContext } from "../hooks/use-manager-form-context";
 import { useManagerFormExit } from "../hooks/use-manager-form-exit";
 import { managerDraftKey } from "../lib/manager-report-draft";
-import { managerWeekRange } from "../lib/manager-obligation-display";
 import { managerReportSchema, validateManagerPhotos, type ManagerReportValues } from "../schemas/manager-report.schema";
 import { ManagerReportTextStep } from "./ManagerReportTextStep";
 import { ManagerReportPhotoStep } from "./ManagerReportPhotoStep";
 import { ManagerReportContext } from "./ManagerReportContext";
 import { ManagerReportConfirmation } from "./ManagerReportConfirmation";
 import { ManagerReportContextStatus } from "./ManagerReportContextStatus";
-const today = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 type Props = { type: "WEEKLY" | "URGENT"; areaId?: string; weekStart?: string };
 export function SiteManagerReportForm(props: Props) {
   const userId = useAuthStore(s => s.user?.id ?? "");
@@ -35,12 +32,18 @@ export function SiteManagerReportForm(props: Props) {
 function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
   const user = useAuthStore(s => s.user); const bootstrap = useSiteManagerBootstrapQuery();
   const form = useForm<ManagerReportValues>({ resolver: zodResolver(managerReportSchema), defaultValues: {
-    areaId: areaId ?? "", eventDate: today(), bodyBlocks: [{ type: "paragraph", text: "" }],
+    areaId: areaId ?? "", eventDate: bootstrap.data?.businessDate ?? "", bodyBlocks: [{ type: "paragraph", text: "" }],
   } });
   const draftKey = managerDraftKey(user?.id ?? "", type, areaId, weekStart);
   const draft = useManagerDraft(draftKey, form); const values = useWatch({ control: form.control }) as ManagerReportValues;
   const context = { type, areaId: values.areaId, ...(type === "WEEKLY" ? { weekStart } : { eventDate: values.eventDate }) };
   const ctx = useManagerFormContext(context);
+  const serverDate = ctx.data?.businessDate ?? bootstrap.data?.businessDate;
+  useEffect(() => {
+    if (draft.ready && serverDate && !form.getValues("eventDate")) {
+      form.setValue("eventDate", serverDate, { shouldDirty: false });
+    }
+  }, [draft.ready, serverDate, form]);
   const submission = useManagerSubmission({ reportId: draft.reportId, context, values, photos: draft.photos,
     setPhotos: draft.setPhotos, draftKey, onComplete: draft.clearDraft, onUncertain: draft.setUncertain, onSession: () => draft.setSessionStarted(true) });
   const [photoError, setPhotoError] = useState<string | null>(null);
@@ -54,7 +57,7 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
   const visiblePhotoError = photoError ? validateManagerPhotos(draft.photos) : null;
   const transferVisible = sending || Boolean(submission.submitted) || submission.state === "unknown";
   const areaLabel = ctx.data ? `${ctx.data.area.project.code} · ${ctx.data.area.code} — ${ctx.data.area.name}` : "Memeriksa konteks area…";
-  const period = type === "WEEKLY" ? weekStart && Number.isFinite(Date.parse(weekStart)) ? `Minggu ${managerWeekRange(weekStart)}` : "Periode belum dipilih" : values.eventDate ? `Tanggal kejadian ${formatIdDate(values.eventDate)}` : "Pilih tanggal kejadian";
+  const period = ctx.data?.periodLabel ?? (type === "WEEKLY" ? (weekStart ? "Memeriksa periode…" : "Periode belum dipilih") : (values.eventDate ? `Tanggal kejadian ${values.eventDate}` : "Pilih tanggal kejadian"));
   async function navigateSuccess() {
     if (navigating.current || !submission.submitted) return;
     navigating.current = true;
@@ -111,7 +114,7 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
     <ManagerReportContextStatus query={ctx} />
     {bootstrap.isError && type === "URGENT" && <p role="alert">Daftar area gagal dimuat. <Button type="button" variant="outline" onClick={() => void bootstrap.refetch()}>Coba lagi</Button></p>}
     <fieldset disabled={busy || unknown || pending} className="min-w-0 space-y-5">
-      <ManagerReportContext form={form} urgent={type === "URGENT"} maxDate={ctx.data?.businessDate ?? today()} locked={type === "WEEKLY" || draft.sessionStarted} weekStart={weekStart}
+      <ManagerReportContext form={form} urgent={type === "URGENT"} maxDate={serverDate ?? ""} locked={type === "WEEKLY" || draft.sessionStarted} periodLabel={ctx.data?.periodLabel} hasWeekStart={Boolean(weekStart)}
         areas={(bootstrap.data?.areas ?? []).map(a => ({ id: a.area.id, name: a.area.name, project: { id: a.area.project.id, name: a.area.project.name } }))} projectName={ctx.data?.area.project.name} areaName={ctx.data?.area.name} />
       <ManagerReportTextStep form={form} />
       <ManagerReportPhotoStep onRetry={photo => void submission.retryPhoto(photo)} uploading={submission.state === "uploading"} photos={draft.photos} onChange={draft.setPhotos} onError={submission.setError} onRemove={p => void submission.removePhoto(p)} />
@@ -125,7 +128,7 @@ function ManagerReportFormInstance({ type, areaId, weekStart }: Props) {
     </div>
     </div>
   </form>
-    {transferVisible ? <ManagerReportTransferOverlay state={submission.state} submittedAt={submission.submitted?.at} photos={draft.photos} areaLabel={areaLabel}
+    {transferVisible ? <ManagerReportTransferOverlay state={submission.state} submittedAt={submission.submitted?.at} submittedAtLabel={submission.submitted?.label} photos={draft.photos} areaLabel={areaLabel}
       error={submission.error} onCancel={() => setConfirm("exit")} onCheck={() => void checkSubmission()} onClose={() => void navigateSuccess()} confirmation={confirmation} checking={checking} /> : confirmation}
   </>;
 }

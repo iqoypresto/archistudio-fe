@@ -4,7 +4,7 @@ import { ProjectListContent } from "@/workspaces/office/features/projects/compon
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Daftar Proyek | ArchiStudio Office",
+  title: "Daftar Proyek",
 };
 
 export default function OfficeProjectsPage() {

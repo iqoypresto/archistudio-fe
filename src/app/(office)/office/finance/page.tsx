@@ -4,7 +4,7 @@ import { OfficeFinanceContent } from "@/workspaces/office/features/finance/compo
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Laporan Keuangan | ArchiStudio Office",
+  title: "Laporan Keuangan",
 };
 
 export default function OfficeFinancePage() {

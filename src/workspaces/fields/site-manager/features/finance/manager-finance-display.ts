@@ -1,5 +1,12 @@
 import { getTodayInJakarta } from "@/shared/lib/formatters";
 import type { ExpenseItem } from "./types/expense.types";
+const shortDate = new Intl.DateTimeFormat("id-ID", { day: "2-digit", month: "short", timeZone: "Asia/Jakarta" });
+export function managerWeekRange(weekStart: string) {
+  const start = new Date(`${weekStart.slice(0, 10)}T00:00:00Z`);
+  const end = new Date(start.getTime() + 6 * 86400000);
+  const firstYear = start.getUTCFullYear() === end.getUTCFullYear() ? "" : ` ${start.getUTCFullYear()}`;
+  return `${shortDate.format(start)}${firstYear} – ${shortDate.format(end)} ${end.getUTCFullYear()}`;
+}
 export const financeMoney = (value: string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(BigInt(value));
 export const financeColor = (category: string) => `var(--sm-finance-${category.toLowerCase().replaceAll("_", "-")})`;
 export function financeWeek(raw: string | null, today = getTodayInJakarta()) {

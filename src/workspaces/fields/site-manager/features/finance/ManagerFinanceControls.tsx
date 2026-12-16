@@ -2,8 +2,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../../shell/ManagerSelect";
-import { managerWeekRange } from "../reports/lib/manager-obligation-display";
-import { financeWeek } from "./manager-finance-display";
+import { financeWeek, managerWeekRange } from "./manager-finance-display";
 import type { ManagerFinanceContext } from "./api/manager-finance.api";
 export function ManagerFinanceWeek({ weekStart, onShift }: { weekStart: string; onShift: (days: number) => void }) {
   return <div className="manager-finance-period"><Button variant="outline" size="icon" aria-label="Minggu sebelumnya" onClick={() => onShift(-7)}><ArrowLeft aria-hidden /></Button>

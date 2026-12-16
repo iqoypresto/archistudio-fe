@@ -4,7 +4,7 @@ import { OfficeSiteManagerReportDetailView } from "@/workspaces/office/features/
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Detail Laporan Site Manager | ArchiStudio Office",
+  title: "Detail Laporan SM",
 };
 
 export default async function OfficeSiteManagerReportDetailPage({

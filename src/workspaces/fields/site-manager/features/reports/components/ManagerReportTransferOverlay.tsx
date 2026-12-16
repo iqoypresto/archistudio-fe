@@ -7,10 +7,10 @@ import type { ManagerSubmitState } from "../hooks/use-manager-submission";
 import { managerUploadProgress, managerTransferSize } from "../lib/manager-upload-progress";
 import { ManagerReportUploadVisual } from "./ManagerReportUploadVisual";
 import { ManagerReportSuccessOverlay } from "./ManagerReportSuccessOverlay";
-interface Props { state: ManagerSubmitState; submittedAt?: string; photos: ManagerPhoto[]; areaLabel: string;
+interface Props { state: ManagerSubmitState; submittedAt?: string; submittedAtLabel?: string; photos: ManagerPhoto[]; areaLabel: string;
   error: string | null; onCancel: () => void; onCheck: () => void; onClose: () => void; confirmation: ReactNode; checking: boolean }
 export function ManagerReportTransferOverlay(props: Props) {
-  const { state, submittedAt, photos, areaLabel, error, onCancel, onCheck, onClose, confirmation, checking } = props;
+  const { state, submittedAt, submittedAtLabel, photos, areaLabel, error, onCancel, onCheck, onClose, confirmation, checking } = props;
   const saving = state === "saving" || state === "submitted";
   const unknown = state === "unknown";
   const progress = managerUploadProgress(photos);
@@ -18,7 +18,7 @@ export function ManagerReportTransferOverlay(props: Props) {
     <DialogContent showCloseButton={false} style={{ translate: "none" }} className="site-manager-portal manager-report-transfer">
       <DialogTitle className="sr-only">{submittedAt ? "Laporan terkirim" : "Mengirim laporan"}</DialogTitle>
       <DialogDescription className="sr-only">Status pengiriman laporan Site Manager.</DialogDescription>
-      {submittedAt ? <ManagerReportSuccessOverlay submittedAt={submittedAt} areaLabel={areaLabel} photoCount={photos.length} onClose={onClose} /> : <>
+      {submittedAt ? <ManagerReportSuccessOverlay submittedAtLabel={submittedAtLabel ?? submittedAt} areaLabel={areaLabel} photoCount={photos.length} onClose={onClose} /> : <>
         <header><h1 id="manager-transfer-title">{unknown ? "Memastikan pengiriman…" : "Mengirim Laporan…"}</h1></header>
         <div className="manager-transfer-body" aria-busy={!unknown}>
           <ManagerReportUploadVisual />

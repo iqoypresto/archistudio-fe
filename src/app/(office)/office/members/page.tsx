@@ -4,7 +4,7 @@ import { MemberContent } from "@/workspaces/office/features/members/components/M
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Anggota Tim | ArchiStudio Office",
+  title: "Anggota Tim",
 };
 
 export default function MembersPage() {

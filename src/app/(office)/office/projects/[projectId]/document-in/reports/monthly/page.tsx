@@ -4,7 +4,7 @@ import { PeriodPdfExportContent } from "@/workspaces/office/features/daily-repor
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Rekap Laporan Bulanan | ArchiStudio Office",
+  title: "Rekap Bulanan",
 };
 
 export default async function ProjectMonthlyReportsPage({

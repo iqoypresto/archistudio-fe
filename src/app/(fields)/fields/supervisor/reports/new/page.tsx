@@ -6,7 +6,7 @@ import { SupervisorRouteLoading } from "@/workspaces/fields/supervisor/shell/Sup
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Laporan Baru | ArchiStudio Lapangan",
+  title: "Laporan Baru",
 };
 
 export default function NewSupervisorReportPage() {

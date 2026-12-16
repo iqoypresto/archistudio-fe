@@ -4,7 +4,7 @@ import { SupervisorReportDetailContent } from "@/workspaces/fields/supervisor/fe
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Detail Laporan | ArchiStudio Lapangan",
+  title: "Detail Laporan",
 };
 
 export default async function SupervisorReportDetailPage({

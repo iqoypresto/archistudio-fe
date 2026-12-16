@@ -4,7 +4,7 @@ import { ProjectDetailContent } from "@/workspaces/office/features/projects/comp
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Detail Proyek | ArchiStudio Office",
+  title: "Detail Proyek",
 };
 
 export default async function ProjectDetailPage({

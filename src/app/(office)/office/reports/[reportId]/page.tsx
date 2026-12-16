@@ -4,7 +4,7 @@ import { ReportDetailContent } from "@/workspaces/office/features/daily-reports/
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Detail Laporan | ArchiStudio Office",
+  title: "Detail Laporan",
 };
 
 export default async function OfficeReportDetailPage({

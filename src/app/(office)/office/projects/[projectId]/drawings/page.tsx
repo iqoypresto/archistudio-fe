@@ -4,7 +4,7 @@ import { DrawingGalleryContent } from "@/workspaces/office/features/projects/com
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Drawing Proyek | ArchiStudio Office",
+  title: "Drawing Proyek",
 };
 
 export default async function DrawingsPage({

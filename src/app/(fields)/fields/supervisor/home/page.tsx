@@ -4,7 +4,7 @@ import { SupervisorHomeContent } from "@/workspaces/fields/supervisor/features/h
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Home | ArchiStudio Lapangan",
+  title: "Home",
 };
 
 export default function SupervisorHomePage() {

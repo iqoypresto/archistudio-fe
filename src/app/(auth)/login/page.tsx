@@ -5,7 +5,7 @@ import { LoginFormCard } from "@/shared/components/auth/LoginFormCard";
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Masuk | ArchiStudio Internal Office",
+  title: "Masuk",
 };
 
 export default function LoginPage() {
