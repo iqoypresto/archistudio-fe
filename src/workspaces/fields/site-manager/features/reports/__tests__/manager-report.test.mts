@@ -61,4 +61,11 @@ describe("SM AC04/07/13: form limits, refresh drafts and account isolation", () 
     assert.deepEqual(restored.values.bodyBlocks, [{ type: "paragraph", text: "A\nB\n- C" }]);
     assert.equal("bodyText" in restored.values, false);
   });
+  it("does not persist or restore blank untouched drafts", () => {
+    Object.defineProperty(globalThis, "sessionStorage", { value: session, configurable: true });
+    const key = managerDraftKey("sm-one", "WEEKLY", "area", "2026-12-14");
+    saveManagerDraft(key, { reportId: "empty-id", values: { areaId: values.areaId, eventDate: values.eventDate, bodyBlocks: [{ type: "paragraph", text: "   " }] }, photos: [], step: 0, sessionStarted: false });
+    assert.equal(session.getItem(key), null);
+    assert.equal(readManagerDraft(key), null);
+  });
 });

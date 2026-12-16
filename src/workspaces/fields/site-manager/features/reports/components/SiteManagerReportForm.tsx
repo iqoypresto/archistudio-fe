@@ -28,6 +28,7 @@ type Props = { type: "WEEKLY" | "URGENT"; areaId?: string; weekStart?: string };
 export function SiteManagerReportForm(props: Props) {
   const userId = useAuthStore(s => s.user?.id ?? "");
   const { bfcacheId } = useRouter();
+  if (!userId) return <ManagerPageLoading route={managerLoadingRoute("/fields/site-manager/reports/new")} />;
   // A new navigation gets a new submission state; drafts remain scoped to their area/week.
   return <ManagerReportFormInstance key={`${managerDraftKey(userId, props.type, props.areaId, props.weekStart)}:${bfcacheId}`} {...props} />;
 }
