@@ -8,14 +8,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { cn } from "@/shared/lib/cn";
 import { formatRupiahBigInt } from "@/shared/lib/formatters";
-import {
-  getAgentStatusLabel,
-  getAgentStatusTone,
-} from "@/workspaces/office/features/agent-payments/schemas/agent-payment.validation";
+import { formatContractPhone, getContractSubjectConfig, hasContractPhone } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
+import { getAgentStatusLabel, getAgentStatusTone } from "@/workspaces/office/features/agent-payments/schemas/agent-payment.validation";
 import type { PaginationMeta } from "@/core/types/api.types";
-import type { AgentContractStatus, AgentListItem } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+import type { AgentContractStatus, AgentListItem, ContractPayeeType } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 
 interface AgentListPanelProps {
+  payeeType?: ContractPayeeType;
   search: string;
   statusFilter: AgentContractStatus | "ALL";
   onSearchChange: (value: string) => void;
@@ -34,6 +33,7 @@ interface AgentListPanelProps {
 }
 
 export function AgentListPanel({
+  payeeType = "AGENT",
   search,
   statusFilter,
   onSearchChange,
@@ -50,38 +50,37 @@ export function AgentListPanel({
   onAddAgent,
   className,
 }: AgentListPanelProps) {
+  const { entityLabel, entityLower } = getContractSubjectConfig(payeeType);
   const totalCount = meta?.totalItems ?? agents?.length ?? 0;
+  const statusLabel = statusFilter === "ALL" ? "Semua Status" : getAgentStatusLabel(statusFilter);
 
   return (
     <section className={cn("overflow-hidden rounded-xl border border-border bg-surface lg:col-span-4", className)}>
       <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
-        <h2 className="text-sm font-semibold text-text-primary">Daftar Agent</h2>
+        <h2 className="text-sm font-semibold text-text-primary">Daftar {entityLabel}</h2>
         <span className="text-xs text-text-muted">{totalCount} orang</span>
       </div>
 
       <div className="space-y-2.5 border-b border-border p-3.5">
         <div className="relative">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" aria-hidden="true" />
           <Input
             type="text"
+            aria-label={`Cari nama atau HP ${entityLower}`}
             maxLength={100}
             value={search}
             onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Cari nama atau HP agent..."
+            placeholder={`Cari nama atau HP ${entityLower}...`}
             className="h-11 pl-8 lg:h-9 lg:text-xs"
           />
         </div>
 
         <Select
           value={statusFilter}
-          onValueChange={(val: string | null) =>
-            onStatusFilterChange((val as AgentContractStatus | "ALL") ?? "ALL")
-          }
+          onValueChange={(val: string | null) => onStatusFilterChange((val as AgentContractStatus | "ALL") ?? "ALL")}
         >
-          <SelectTrigger aria-label="Filter status kontrak Agent" className="h-11 text-xs lg:h-9">
-            <SelectValue placeholder="Semua Status">
-              {statusFilter === "ALL" ? "Semua Status" : getAgentStatusLabel(statusFilter)}
-            </SelectValue>
+          <SelectTrigger aria-label={`Filter status kontrak ${entityLabel}`} className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
+            <SelectValue placeholder="Semua Status">{statusLabel}</SelectValue>
           </SelectTrigger>
           <SelectContent alignItemWithTrigger={false}>
             <SelectItem value="ALL">Semua Status</SelectItem>
@@ -99,16 +98,16 @@ export function AgentListPanel({
         data={agents}
         isEmpty={(list) => list.length === 0}
         onRetry={onRetry}
-        emptyTitle="Belum ada data Agent"
+        emptyTitle={`Belum ada data ${entityLabel}`}
         emptyDescription={
           search || statusFilter !== "ALL"
-            ? "Tidak ada Agent yang cocok dengan pencarian atau filter status."
-            : "Tambahkan Agent beserta nilai kontraknya untuk mulai mencatat pembayaran cicilan."
+            ? `Tidak ada ${entityLabel} yang cocok dengan pencarian atau filter status.`
+            : `Tambahkan ${entityLabel} beserta nilai kontraknya untuk mulai mencatat pembayaran cicilan.`
         }
         emptyAction={
           !search && statusFilter === "ALL" ? (
-            <Button type="button" size="sm" onClick={onAddAgent} className="h-9 gap-1.5 text-xs">
-              <Plus className="size-3.5" /> Tambah Agent
+            <Button type="button" size="sm" onClick={onAddAgent} className="h-11 gap-1.5 text-xs lg:h-9">
+              <Plus className="size-3.5" /> Tambah {entityLabel}
             </Button>
           ) : undefined
         }
@@ -118,6 +117,7 @@ export function AgentListPanel({
             <ul className="divide-y divide-border/70">
               {list.map((agent) => {
                 const isSelected = agent.id === activeAgentId;
+                const hasPhone = hasContractPhone(agent.phone);
                 return (
                   <li key={agent.id}>
                     <button
@@ -125,16 +125,19 @@ export function AgentListPanel({
                       aria-pressed={isSelected}
                       onClick={() => onSelectAgent(agent.id)}
                       className={cn(
-                        "w-full space-y-1.5 px-4 py-3.5 text-left transition-colors hover:bg-surface-active/60",
+                        "w-full space-y-1.5 px-4 py-3.5 text-left transition-colors hover:bg-surface-active/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         isSelected && "bg-surface-active/70",
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
                         <div className="min-w-0">
                           <p className="truncate text-sm font-semibold text-text-primary">{agent.name}</p>
-                          <p className="mt-0.5 flex items-center gap-1 text-xs text-text-muted">
-                            <Phone className="size-3 shrink-0" />
-                            <span>{agent.phone}</span>
+                          <p
+                            className="mt-0.5 flex items-center gap-1 text-xs text-text-muted"
+                            title={hasPhone ? undefined : "Nomor HP belum diisi"}
+                          >
+                            <Phone className="size-3 shrink-0" aria-hidden="true" />
+                            <span>{formatContractPhone(agent.phone)}</span>
                           </p>
                         </div>
                         <StatusIndicator tone={getAgentStatusTone(agent.contractStatus)} className="shrink-0 text-[11px]">
@@ -159,25 +162,17 @@ export function AgentListPanel({
             {meta && meta.totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-border px-3.5 py-2.5 text-xs">
                 <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!meta.hasPreviousPage}
-                  onClick={() => onPageChange(meta.page - 1)}
-                  className="h-9 gap-1 px-2.5 text-xs"
+                  type="button" variant="outline" size="sm"
+                  disabled={!meta.hasPreviousPage} onClick={() => onPageChange(meta.page - 1)}
+                  className="h-11 gap-1 px-2.5 text-xs sm:h-9"
                 >
                   <ChevronLeft className="size-3.5" /> Sebelumnya
                 </Button>
-                <span className="text-text-muted">
-                  Hal {meta.page} / {meta.totalPages}
-                </span>
+                <span className="text-text-muted">Hal {meta.page} / {meta.totalPages}</span>
                 <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!meta.hasNextPage}
-                  onClick={() => onPageChange(meta.page + 1)}
-                  className="h-9 gap-1 px-2.5 text-xs"
+                  type="button" variant="outline" size="sm"
+                  disabled={!meta.hasNextPage} onClick={() => onPageChange(meta.page + 1)}
+                  className="h-11 gap-1 px-2.5 text-xs sm:h-9"
                 >
                   Berikutnya <ChevronRight className="size-3.5" />
                 </Button>

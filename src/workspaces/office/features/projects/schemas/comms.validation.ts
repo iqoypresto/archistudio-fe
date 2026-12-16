@@ -80,9 +80,14 @@ export function resolveCommsPermissions(
   };
 }
 
-/** Hanya Owner dan Admin yang dapat mengedit catatan Comms. */
+/** Owner dapat mengedit semua catatan; Admin hanya dapat mengedit catatan buatannya sendiri (BR-35). */
 export function canEditCommsEntry(
-  actor: { role: UserRole } | null | undefined,
+  actor: { id?: string; role: UserRole } | null | undefined,
+  entry?: { createdById?: string | null; createdBy?: { id?: string | null } | null } | null,
 ): boolean {
-  return isCommsMutationAllowedRole(actor?.role);
+  if (!actor || !isCommsMutationAllowedRole(actor.role)) return false;
+  if (actor.role === "OWNER") return true;
+  if (!actor.id || !entry) return false;
+  const creatorId = entry.createdById ?? entry.createdBy?.id;
+  return Boolean(creatorId && creatorId === actor.id);
 }

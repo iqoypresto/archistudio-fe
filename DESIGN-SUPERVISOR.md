@@ -35,8 +35,8 @@ Urutan acuan mengikuti [README dokumentasi](docs/README.md): keputusan produk te
 
 - Route: [entry workspace](src/app/(fields)/fields/supervisor/).
 - Source desain dan alur: [workspace SPV](src/workspaces/fields/supervisor/).
-- Kontrak aktif: [PRD](docs/02-prd.md), [API](docs/05-api-contract.md), [UI](docs/06-ui-design.md).
-- Pembanding struktur dokumentasi: [Design MD SM](DESIGN-SITE-MANAGER.md). Desain SM tidak otomatis menjadi keputusan visual SPV.
+- Kontrak aktif: [PRD backend](https://github.com/iqoypresto/archistudio-be/blob/develop/docs/02-prd.md), [API backend](https://github.com/iqoypresto/archistudio-be/blob/develop/docs/05-api-contract.md), [UI](docs/06-ui-design.md).
+- Pembanding struktur dokumentasi: [Design MD SM](docs/design-system/DESIGN-SITE-MANAGER.md). Desain SM tidak otomatis menjadi keputusan visual SPV.
 - [Rencana mobile lama](docs/supervisor-mobile-redesign-plan.md), [direct submit lama](docs/supervisor-direct-submit.md), dan prototipe `../demo-supervisor/` menjadi referensi historis bila berbeda dari source.
 
 Stack pada [manifest](package.json): Next.js App Router, React, Tailwind CSS, shadcn/Base UI, Lucide, TanStack Query, React Hook Form, Zod, Zustand, Motion, dan Lottie. Versi bertanda rentang di manifest tidak membuktikan versi dependency yang terpasang.

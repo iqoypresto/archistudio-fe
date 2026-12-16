@@ -51,10 +51,24 @@ export function MemberMobileCard({
         <p className="text-xs text-text-muted">Dikelola Owner</p>
       ) : (
         <div className="grid grid-cols-2 gap-2">
-          <Button type="button" variant="outline" size="sm" className="h-10 text-xs" onClick={() => onEdit(row)}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={`Ubah ${row.name}`}
+            className="h-11 text-xs"
+            onClick={() => onEdit(row)}
+          >
             Ubah
           </Button>
-          <Button type="button" variant="outline" size="sm" className="h-10 text-xs" onClick={() => onResetPassword(row)}>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={`Reset sandi ${row.name}`}
+            className="h-11 text-xs"
+            onClick={() => onResetPassword(row)}
+          >
             Reset Sandi
           </Button>
           {!isSelf && (
@@ -62,7 +76,8 @@ export function MemberMobileCard({
               type="button"
               variant={row.isActive ? "destructive" : "outline"}
               size="sm"
-              className="col-span-2 h-10 text-xs"
+              aria-label={row.isActive ? `Nonaktifkan ${row.name}` : `Aktifkan ${row.name}`}
+              className="col-span-2 h-11 text-xs"
               onClick={() => onToggleStatus(row)}
             >
               {row.isActive ? "Nonaktifkan Akun" : "Aktifkan Akun"}

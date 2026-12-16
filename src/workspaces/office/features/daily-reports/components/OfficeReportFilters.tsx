@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/shared/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
@@ -34,6 +34,8 @@ export function OfficeReportFilters({
   const externalSearch = filters.search ?? "";
   const [prevExternalSearch, setPrevExternalSearch] = useState(externalSearch);
   const [searchInput, setSearchInput] = useState(externalSearch);
+  const lastExternalSearchRef = useRef(externalSearch);
+  const skipNextDebounceRef = useRef(false);
   if (externalSearch !== prevExternalSearch) {
     setPrevExternalSearch(externalSearch);
     setSearchInput(externalSearch);
@@ -41,10 +43,21 @@ export function OfficeReportFilters({
   const debouncedSearch = useDebouncedValue(searchInput, 300);
 
   useEffect(() => {
+    const normalizedExternal = externalSearch.trim().slice(0, 100);
+    if (lastExternalSearchRef.current !== externalSearch) {
+      lastExternalSearchRef.current = externalSearch;
+      skipNextDebounceRef.current = true;
+    }
     const trimmed = debouncedSearch.trim().slice(0, 100);
-    if (trimmed === externalSearch) return;
+    const normalizedInput = searchInput.trim().slice(0, 100);
+    if (trimmed !== normalizedInput) return;
+    if (skipNextDebounceRef.current) {
+      skipNextDebounceRef.current = false;
+      if (trimmed === normalizedExternal) return;
+    }
+    if (trimmed === normalizedExternal) return;
     onChange({ search: trimmed || undefined });
-  }, [debouncedSearch, externalSearch, onChange]);
+  }, [debouncedSearch, externalSearch, onChange, searchInput]);
 
   const projects = useProjectsQuery({ page: 1, pageSize: 100 }, { staleTime: 2 * 60_000 }).data?.data ?? [];
   const areasQuery = useProjectAreasQuery(filters.projectId ?? "");
@@ -71,6 +84,7 @@ export function OfficeReportFilters({
             <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
             <Input
               type="text"
+              aria-label="Cari laporan harian"
               maxLength={100}
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
@@ -86,7 +100,7 @@ export function OfficeReportFilters({
                 onChange({ projectId: !val || val === "ALL" ? undefined : val, areaId: undefined })
               }
             >
-              <SelectTrigger aria-label="Filter proyek" className="h-11 text-sm lg:h-9 lg:text-xs">
+              <SelectTrigger aria-label="Filter proyek" className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
                 <SelectValue placeholder="Semua Proyek">
                   {selectedProject ? `${selectedProject.code} · ${selectedProject.name}` : "Semua Proyek"}
                 </SelectValue>
@@ -110,7 +124,7 @@ export function OfficeReportFilters({
                 onChange({ areaId: !val || val === "ALL" ? undefined : val })
               }
             >
-              <SelectTrigger aria-label="Filter area" className="h-11 text-sm lg:h-9 lg:text-xs">
+              <SelectTrigger aria-label="Filter area" className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
                 <SelectValue placeholder="Semua Area">
                   {selectedArea ? `${selectedArea.code} · ${selectedArea.name}` : "Semua Area"}
                 </SelectValue>
@@ -139,6 +153,7 @@ export function OfficeReportFilters({
           onReportTypeChange={(reportType) => onChange({ reportType })}
           onSortOrderChange={(nextOrder) => onChange({ sortOrder: nextOrder })}
           onReset={() => {
+            skipNextDebounceRef.current = true;
             setSearchInput("");
             onReset();
           }}

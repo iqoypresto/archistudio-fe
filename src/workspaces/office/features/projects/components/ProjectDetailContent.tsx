@@ -83,6 +83,7 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
         canCompleteProject={archiveActions.canComplete}
         canArchiveProject={archiveActions.canArchive}
         canRestoreProject={archiveActions.canRestore}
+        canViewDocuments={role === "OWNER"}
         isSupervisorReadOnly={isSupervisorReadOnly}
         isProjectReadOnly={isProjectReadOnly}
         onEditProject={() => setIsProjectModalOpen(true)}
@@ -102,7 +103,7 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
               type="button"
               size="sm"
               onClick={() => { setAreaToEdit(null); setIsAreaModalOpen(true); }}
-              className="h-8 gap-1.5 px-3 text-xs"
+              className="h-11 gap-1.5 px-3 text-xs sm:h-8"
             >
               <Plus className="size-3.5" /> Tambah Area
             </Button>

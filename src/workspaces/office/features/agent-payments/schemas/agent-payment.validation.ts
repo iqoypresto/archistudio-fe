@@ -1,9 +1,17 @@
 import { z } from "zod";
-import type { AgentContractStatus } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+import type {
+  AgentContractStatus,
+  ContractPayeeType,
+} from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 
 const PHONE_REGEX = /^[0-9+\-\s()]{6,25}$/;
 const POSITIVE_INT_REGEX = /^[1-9]\d{0,17}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const contractAmountSchema = z
+  .string()
+  .transform((v) => normalizeRupiahDigits(v))
+  .refine((v) => POSITIVE_INT_REGEX.test(v), "Nilai kontrak harus berupa angka bulat lebih dari 0.");
 
 export function normalizeRupiahDigits(raw: string): string {
   return raw.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
@@ -29,11 +37,24 @@ export const agentContractFormSchema = z.object({
     .min(6, "Nomor HP wajib diisi minimal 6 karakter.")
     .max(25, "Nomor HP maksimal 25 karakter.")
     .regex(PHONE_REGEX, "Format nomor HP tidak valid."),
-  contractAmount: z
-    .string()
-    .transform((v) => normalizeRupiahDigits(v))
-    .refine((v) => POSITIVE_INT_REGEX.test(v), "Nilai kontrak harus berupa angka bulat lebih dari 0."),
+  contractAmount: contractAmountSchema,
 });
+
+export const freelanceContractFormSchema = z.object({
+  name: z.string().trim().min(1, "Nama Freelance wajib diisi.").max(120, "Nama maksimal 120 karakter."),
+  phone: z
+    .string()
+    .trim()
+    .refine(
+      (v) => v.length === 0 || (v.length >= 6 && v.length <= 25 && PHONE_REGEX.test(v)),
+      "Format nomor HP tidak valid.",
+    ),
+  contractAmount: contractAmountSchema,
+});
+
+export function getContractFormSchema(payeeType: ContractPayeeType = "AGENT") {
+  return payeeType === "FREELANCE" ? freelanceContractFormSchema : agentContractFormSchema;
+}
 
 export const agentInstallmentFormSchema = z.object({
   amount: z

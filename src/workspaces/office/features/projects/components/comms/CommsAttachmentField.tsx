@@ -52,9 +52,9 @@ export function CommsAttachmentField({
 
   return (
     <div className="space-y-1.5">
-      <Label htmlFor="comms-attachment-input">
+      <p className="text-xs font-medium text-text-secondary">
         Lampiran (Opsional — 1 file PDF/Word/Excel, maks. 5 MB)
-      </Label>
+      </p>
 
       {attachment ? (
         <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-input p-2.5 text-xs">
@@ -69,7 +69,7 @@ export function CommsAttachmentField({
                 <button
                   type="button"
                   onClick={handleOpenExisting}
-                  className="mt-1.5 inline-flex min-h-10 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active md:mt-1 md:min-h-7 md:px-2"
+                  className="mt-1.5 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-surface px-2.5 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active md:mt-1 md:min-h-7 md:px-2"
                 >
                   <Eye className="size-3.5" aria-hidden="true" />
                   Lihat lampiran

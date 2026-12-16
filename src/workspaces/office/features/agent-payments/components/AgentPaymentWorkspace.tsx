@@ -13,9 +13,10 @@ import {
   useUpdateAgentMutation,
   useVoidAgentPaymentMutation,
 } from "@/workspaces/office/features/agent-payments/hooks/agent-payment.hooks";
+import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { cn } from "@/shared/lib/cn";
-import type { AgentContractStatus, AgentListItem, AgentPaymentItem } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+import type { AgentContractStatus, AgentListItem, AgentPaymentItem, ContractPayeeType } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 import { AgentContractFormModal } from "./AgentContractFormModal";
 import { AgentInstallmentFormModal } from "./AgentInstallmentFormModal";
 import { AgentInstallmentList } from "./AgentInstallmentList";
@@ -24,7 +25,12 @@ import { AgentOwnerNotesPanel } from "./AgentOwnerNotesPanel";
 import { AgentSummaryCards } from "./AgentSummaryCards";
 import { AgentVoidPaymentDialog } from "./AgentVoidPaymentDialog";
 
-export function AgentPaymentWorkspace() {
+interface AgentPaymentWorkspaceProps {
+  payeeType?: ContractPayeeType;
+}
+
+export function AgentPaymentWorkspace({ payeeType = "AGENT" }: AgentPaymentWorkspaceProps) {
+  const subject = getContractSubjectConfig(payeeType);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebouncedValue(search, 300);
   const [statusFilter, setStatusFilter] = useState<AgentContractStatus | "ALL">("ALL");
@@ -33,7 +39,6 @@ export function AgentPaymentWorkspace() {
   const [includeVoided, setIncludeVoided] = useState(false);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "detail">("list");
-
   const [agentModalOpen, setAgentModalOpen] = useState(false);
   const [agentToEdit, setAgentToEdit] = useState<AgentListItem | null>(null);
   const [installmentModalOpen, setInstallmentModalOpen] = useState(false);
@@ -46,8 +51,9 @@ export function AgentPaymentWorkspace() {
       search: debouncedSearch.trim() || undefined,
       status: statusFilter === "ALL" ? undefined : statusFilter,
     },
+    true,
+    payeeType,
   );
-
   const agents = useMemo(() => agentsQuery.data?.data ?? [], [agentsQuery.data?.data]);
   const selectedAgent = useMemo(
     () => agents.find((item) => item.id === selectedAgentId) ?? agents[0] ?? null,
@@ -59,48 +65,52 @@ export function AgentPaymentWorkspace() {
     activeAgentId,
     { page: paymentPage, pageSize: 20, includeVoided },
     Boolean(activeAgentId),
+    payeeType,
   );
 
   const createAgent = useCreateAgentMutation((createdId) => {
+    setStatusFilter("ALL");
+    setSearch("");
+    setAgentPage(1);
     setSelectedAgentId(createdId);
     setPaymentPage(1);
     setMobileView("detail");
     setAgentModalOpen(false);
-  });
+  }, payeeType);
   const updateAgent = useUpdateAgentMutation(() => {
     setAgentModalOpen(false);
     setAgentToEdit(null);
-  });
-  const createPayment = useCreateAgentPaymentMutation(activeAgentId, () => setInstallmentModalOpen(false));
-  const voidPayment = useVoidAgentPaymentMutation(activeAgentId, () => setPaymentToVoid(null));
-
+  }, payeeType);
+  const createPayment = useCreateAgentPaymentMutation(activeAgentId, () => setInstallmentModalOpen(false), payeeType);
+  const voidPayment = useVoidAgentPaymentMutation(activeAgentId, () => setPaymentToVoid(null), payeeType);
   const showMobileDetail = mobileView === "detail" && Boolean(selectedAgent);
 
   return (
     <div className="space-y-5 tabular-nums">
       <PageHeader
-        title="Pembayaran Agent"
-        titleSuffix={
-          <PageInfoDialog
-            title="Tentang Pembayaran Agent"
-            description="Kelola kontrak Agent, cicilan pembayaran bertahap beserta bukti transfer wajib, pembatalan beralasan (void), dan catatan pribadi khusus Owner."
-          />
-        }
+        title={subject.title}
+        titleSuffix={<PageInfoDialog title={`Tentang ${subject.title}`} description={subject.infoDescription} />}
         action={
           <Button
             type="button"
             onClick={() => { setAgentToEdit(null); setAgentModalOpen(true); }}
             className="h-11 w-full gap-1.5 text-xs sm:h-9 sm:w-auto"
           >
-            <Plus className="size-3.5" /> Tambah Agent
+            <Plus className="size-3.5" /> Tambah {subject.entityLabel}
           </Button>
         }
       />
 
-      <AgentSummaryCards summary={agentsQuery.data?.summary} />
+      <AgentSummaryCards
+        payeeType={payeeType}
+        summary={agentsQuery.data?.summary}
+        isLoading={agentsQuery.isLoading}
+        isError={agentsQuery.isError}
+      />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
         <AgentListPanel
+          payeeType={payeeType}
           search={search}
           statusFilter={statusFilter}
           onSearchChange={(val) => { setSearch(val); setAgentPage(1); }}
@@ -117,6 +127,9 @@ export function AgentPaymentWorkspace() {
             setSelectedAgentId(id);
             setPaymentPage(1);
             setMobileView("detail");
+            if (typeof window !== "undefined" && window.innerWidth < 1024) {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
           }}
           onAddAgent={() => { setAgentToEdit(null); setAgentModalOpen(true); }}
           className={showMobileDetail ? "hidden lg:block" : undefined}
@@ -124,6 +137,7 @@ export function AgentPaymentWorkspace() {
 
         <section className={cn("space-y-5 lg:col-span-8", !showMobileDetail && "hidden lg:block")}>
           <AgentInstallmentList
+            payeeType={payeeType}
             agent={selectedAgent}
             payments={paymentsQuery.data?.data}
             meta={paymentsQuery.data?.meta}
@@ -135,22 +149,18 @@ export function AgentPaymentWorkspace() {
             onRetry={() => paymentsQuery.refetch()}
             onPageChange={setPaymentPage}
             onBackToList={() => setMobileView("list")}
-            onEditAgent={() => {
-              if (!selectedAgent) return;
-              setAgentToEdit(selectedAgent);
-              setAgentModalOpen(true);
-            }}
+            onEditAgent={() => { if (!selectedAgent) return; setAgentToEdit(selectedAgent); setAgentModalOpen(true); }}
             onAddPayment={() => setInstallmentModalOpen(true)}
             onVoidPayment={setPaymentToVoid}
           />
-
-          {selectedAgent && <AgentOwnerNotesPanel key={selectedAgent.id} agentId={selectedAgent.id} />}
+          {selectedAgent && <AgentOwnerNotesPanel key={`${payeeType}-${selectedAgent.id}`} payeeType={payeeType} agentId={selectedAgent.id} />}
         </section>
       </div>
 
       {agentModalOpen && (
         <AgentContractFormModal
-          key={agentToEdit?.id ?? "new-agent"}
+          key={agentToEdit?.id ?? `new-${payeeType}`}
+          payeeType={payeeType}
           isOpen={agentModalOpen}
           onClose={() => { setAgentModalOpen(false); setAgentToEdit(null); }}
           agentToEdit={agentToEdit}
@@ -162,7 +172,8 @@ export function AgentPaymentWorkspace() {
 
       {selectedAgent && installmentModalOpen && (
         <AgentInstallmentFormModal
-          key={`${selectedAgent.id}-${selectedAgent.activePaymentCount}`}
+          key={`${payeeType}-${selectedAgent.id}-${selectedAgent.activePaymentCount}`}
+          payeeType={payeeType}
           isOpen={installmentModalOpen}
           onClose={() => setInstallmentModalOpen(false)}
           agent={selectedAgent}
@@ -173,6 +184,7 @@ export function AgentPaymentWorkspace() {
 
       <AgentVoidPaymentDialog
         key={paymentToVoid?.id ?? "void-none"}
+        payeeType={payeeType}
         payment={paymentToVoid}
         onClose={() => setPaymentToVoid(null)}
         onConfirm={(paymentId, reason) => voidPayment.mutate({ paymentId, payload: { reason } })}

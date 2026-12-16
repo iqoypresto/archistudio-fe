@@ -32,13 +32,15 @@ export function ReportMobileSearchBar({
   return (
     <div className="flex items-center gap-2 lg:hidden">
       <div className="relative min-w-0 flex-1">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
+        <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" aria-hidden="true" />
         <Input
           type="text"
+          aria-label="Cari laporan harian"
+          maxLength={100}
           value={value}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={placeholder}
-          className="h-11 pl-8 text-base md:h-9 md:text-xs"
+          className="h-11 pl-8 text-base md:text-xs lg:h-9"
         />
       </div>
       <Button
@@ -47,7 +49,7 @@ export function ReportMobileSearchBar({
         aria-expanded={mobileOpen}
         aria-controls={panelId}
         onClick={onToggleOpen}
-        className="h-11 shrink-0 gap-1.5 px-3 text-xs"
+        className="h-11 shrink-0 gap-1.5 px-3 text-xs lg:h-9"
       >
         <SlidersHorizontal className="size-3.5" aria-hidden="true" />
         <span>Filter</span>
@@ -125,7 +127,7 @@ export function ReportSecondaryFilterRow({
               onReportTypeChange(!val || val === "ALL" ? undefined : (val as ReportType))
             }
           >
-            <SelectTrigger aria-label={typeAriaLabel} className="h-11 text-sm lg:h-9 lg:text-xs">
+            <SelectTrigger aria-label={typeAriaLabel} className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
               <SelectValue placeholder="Semua Tipe">{TYPE_LABELS[typeVal]}</SelectValue>
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>
@@ -141,7 +143,7 @@ export function ReportSecondaryFilterRow({
             value={sortOrder}
             onValueChange={(val: string | null) => onSortOrderChange(val === "asc" ? "asc" : "desc")}
           >
-            <SelectTrigger aria-label={sortAriaLabel} className="h-11 text-sm lg:h-9 lg:text-xs">
+            <SelectTrigger aria-label={sortAriaLabel} className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
               <SelectValue>{sortOrder === "asc" ? "Terlama dahulu" : "Terbaru dahulu"}</SelectValue>
             </SelectTrigger>
             <SelectContent alignItemWithTrigger={false}>

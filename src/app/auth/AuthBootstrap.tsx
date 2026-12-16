@@ -67,7 +67,7 @@ export function AuthBootstrap({
     }
   }, [hydrateFromStorage, isHydrated]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (meQuery.isSuccess && meQuery.data) {
       setUser(meQuery.data);
     }
@@ -101,7 +101,12 @@ export function AuthBootstrap({
 
   if (sessionFailed || sessionTimedOut) return <SessionCheckView failed onRetry={() => void retrySession()} />;
 
-  const shouldBlockChildren = !isHydrated || meQuery.isPending || Boolean(redirectTarget);
+  const isSyncingUser =
+    meQuery.isSuccess &&
+    Boolean(meQuery.data) &&
+    (!user || user.id !== meQuery.data.id || user.role !== meQuery.data.role);
+
+  const shouldBlockChildren = !isHydrated || meQuery.isPending || isSyncingUser || Boolean(redirectTarget);
 
   if (shouldBlockChildren) {
     return <AuthBootstrapFallback scope={scope} />;

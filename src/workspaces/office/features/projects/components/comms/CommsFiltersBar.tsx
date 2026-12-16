@@ -46,6 +46,7 @@ export function CommsFiltersBar({
       <div className="relative w-full lg:max-w-xs">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
         <Input
+          aria-label="Cari subjek atau isi catatan komunikasi"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Cari subjek atau isi catatan..."
@@ -62,6 +63,7 @@ export function CommsFiltersBar({
               type="date"
               aria-label="Dari tanggal"
               value={dateFrom}
+              max={dateTo || undefined}
               onChange={(event) => onDateFromChange(event.target.value)}
               className="h-11 w-full tabular-nums sm:h-9 sm:w-38 sm:text-xs"
             />
@@ -73,6 +75,7 @@ export function CommsFiltersBar({
               type="date"
               aria-label="Sampai tanggal"
               value={dateTo}
+              min={dateFrom || undefined}
               onChange={(event) => onDateToChange(event.target.value)}
               className="h-11 w-full tabular-nums sm:h-9 sm:w-38 sm:text-xs"
             />
@@ -89,7 +92,7 @@ export function CommsFiltersBar({
                     onDirectionChange((!val || val === "ALL" ? "" : val) as CommsDirection | "")
                   }
                 >
-                  <SelectTrigger aria-label="Filter arah komunikasi" className="h-11 text-sm sm:h-9 sm:text-xs">
+                  <SelectTrigger aria-label="Filter arah komunikasi" className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
                     <SelectValue placeholder="Semua Arah">{directionLabel}</SelectValue>
                   </SelectTrigger>
                   <SelectContent alignItemWithTrigger={false}>

@@ -210,8 +210,28 @@ Header, navigasi, tab dan input/filter tetap mounted saat hasil query berubah. P
 
 ### Pemeriksaan sesi global — 14 Desember 2026
 
-Scope root dan guest menggunakan `SessionCheckView` shared: logo asli, wordmark dan tagline ArchiStudio di tengah latar charcoal, responsif dan reduced-motion. Tidak memakai skeleton/titik/spinner pada entry global atau durasi animasi wajib. Intro sebelum form Login digabungkan ke pemeriksaan sesi ini; splash konstruksi setelah login Fields tetap terpisah. Sesi aktif menuju workspace role, 401 menuju Login, kegagalan jaringan/server menampilkan retry. Rincian dan verifikasi: `docs/PEMERIKSAAN-SESI-GLOBAL-2026-12-14.md` pada root/frontend.
+Scope root dan guest menggunakan `SessionCheckView` shared: logo asli, wordmark dan tagline ArchiStudio di tengah latar charcoal, responsif dan reduced-motion. Tidak memakai skeleton/titik/spinner pada entry global atau durasi animasi wajib. Intro sebelum form Login digabungkan ke pemeriksaan sesi ini; splash konstruksi setelah login Fields tetap terpisah. Sesi aktif menuju workspace role, 401 menuju Login, kegagalan jaringan/server menampilkan retry. Rincian dan verifikasi: `archive/2026-12/PEMERIKSAAN-SESI-GLOBAL-2026-12-14.md`.
 
+---
+
+## Addendum `CR-03` & `CR-04` — Laporan Keuangan Office Periode Fleksibel & Hardening Office Surface (14 Desember 2026)
+
+### 1. `/office/finance` (Laporan Keuangan Office)
+- **Filter Periode Terpadu:** Segmented control `Harian` | `Mingguan` *(default)* | `Bulanan` beserta navigator tanggal (`<` / `>`, input date/month, dan tombol `Periode Ini`), dropdown Proyek memuat semua status (`BERJALAN`, `PERSIAPAN`, `SELESAI`, default memilih `BERJALAN` pertama), serta filter sekunder `Area`, `Kategori`, `Urutkan` (`Terbaru`, `Terlama`, `Nominal Tertinggi`), dan `Reset`.
+- **Sinkronisasi Kedua Section & Ekspor:** Perubahan filter langsung menyinkronkan **Section Atas** (Total Pengeluaran, Jumlah Transaksi, Rentang Aktif, Diagram Rincian Kategori) dan **Section Bawah** (Riwayat Pengeluaran + reset pagination ke halaman 1), serta kedua tombol ekspor (**Ekspor CSV** dan **Ekspor XLSX**).
+- **4 Async States & Layout:** Kedua section dibungkus `CachedAsyncStateView` (tidak menampilkan `Rp 0` palsu saat loading/error); multi-foto bukti ditampilkan ringkas tanpa overflow horizontal; progress bar kategori dilengkapi atribut ARIA `role="progressbar"`.
+
+### 2. Hardening Office Surface (`CR-04`)
+- `AuthBootstrap` menyelesaikan sinkronisasi user sebelum membuka `OfficeRouteGuard` sehingga hard reload/direct URL ke semua halaman Office tidak me-redirect ke dashboard.
+- Standar WCAG 2.1 AA: kontras `--ring` ≥ 3:1, tombol `"Lunasi sisa"` kontras ≥ 4.5:1, baris anggota nonaktif tidak menurunkan kontras di bawah 4.5:1, skip-to-content link, tidak ada nested `<main>` di `ProjectFilePreviewDialog`, seluruh input search/textarea memiliki `aria-label`, touch target mobile ≥ 44px (`min-h-11`), dan fallback `alt` foto dokumentasi.
+- Seluruh form tanggal default Office memakai zona waktu bisnis WIB (`getTodayInJakarta()`), bukan tanggal UTC.
+
+---
+
+## Addendum `CR-05` — Penyelarasan HR Freelance & Komponen Select Office (16 Desember 2026)
+
+- **`/office/hr/freelance/payment`:** Disamakan penuh dengan `/office/hr/agent/payment` menggunakan workspace kontrak terpadu (`AgentPaymentWorkspace payeeType="FREELANCE"`): berbasis kontrak, cicilan dengan bukti transfer wajib, tombol `"Lunasi sisa"`, tanpa edit pencatatan (hanya **Void** beralasan + toggle tampilkan void), dan panel **Catatan Pribadi Owner** per subjek. Nomor HP bersifat opsional dan ditampilkan sebagai `"-"` apabila belum diisi.
+- **Standarisasi `<Select>` Office Surface:** Seluruh filter & form Office (termasuk `/office/finance`) memakai komponen shadcn/ui `<Select>` seragam mengikuti `DashboardFilterBar` (`SelectTrigger` `h-11 bg-surface text-sm sm:h-9 sm:text-xs`, `<SelectContent alignItemWithTrigger={false}>`, dan label eksplisit pada `<SelectValue>`), tanpa elemen `<select>` native.
 
 ## Revisi SPV - Keuangan, pagination dan loading (15 Desember 2026)
 

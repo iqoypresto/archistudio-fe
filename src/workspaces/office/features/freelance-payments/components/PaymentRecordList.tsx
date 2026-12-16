@@ -54,6 +54,7 @@ export function PaymentRecordList({
   }
 
   const segmentValue: StatusSegment = statusFilter || "ALL";
+  const hasStatusFilter = Boolean(statusFilter);
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-surface">
@@ -131,8 +132,24 @@ export function PaymentRecordList({
         data={records}
         isEmpty={(items) => items.length === 0}
         onRetry={onRetry}
-        emptyTitle="Belum ada catatan pembayaran"
-        emptyDescription="Tambahkan catatan pembayaran pertama untuk orang ini."
+        emptyTitle={hasStatusFilter ? "Tidak ada data yang cocok dengan filter" : "Belum ada catatan pembayaran"}
+        emptyDescription={
+          hasStatusFilter
+            ? "Tidak ada catatan transaksi dengan status pembayaran yang dipilih."
+            : "Tambahkan catatan pembayaran pertama untuk orang ini."
+        }
+        emptyAction={
+          hasStatusFilter ? (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onStatusFilterChange("")}
+              className="h-10 text-xs sm:h-9"
+            >
+              Tampilkan Semua
+            </Button>
+          ) : undefined
+        }
       >
         {(items) => <PaymentRecordRows items={items} onEditRecord={onEditRecord} />}
       </AsyncStateView>

@@ -34,7 +34,7 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
   const breadcrumbGroups = activeProjectId
     ? getOfficeProjectNavGroups(activeProjectId, role)
     : getOfficeGlobalNavGroups(role, true);
-  const showMobileBreadcrumbs = pathname !== "/office/dashboard";
+  const showBreadcrumbs = pathname !== "/office/dashboard";
 
   async function handleLogout(): Promise<void> {
     await logoutMutation.mutateAsync();
@@ -61,6 +61,12 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
   return (
     <OfficeRouteGuard role={user?.role}>
       <SidebarProvider defaultOpen>
+        <a
+          href="#office-main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-lg focus:border focus:border-border focus:bg-surface focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-text-primary focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-ring"
+        >
+          Langsung ke konten utama
+        </a>
         <div className="flex min-h-dvh bg-canvas lg:items-start lg:gap-4 lg:p-4">
           <OfficeSidebar
             role={role}
@@ -73,13 +79,17 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
           />
           <SidebarInset>
             <OfficeMobileTopbar projectTitle={projectTitle} user={user} />
-            <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-24 lg:px-6 lg:pt-3 lg:pb-24">
-              {showMobileBreadcrumbs && (
+            <main
+              id="office-main-content"
+              className="mx-auto w-full max-w-7xl flex-1 p-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:p-6 sm:pb-24 lg:px-6 lg:pt-3 lg:pb-24"
+            >
+              {showBreadcrumbs && (
                 <WorkspaceBreadcrumbs
                   groups={breadcrumbGroups}
                   projectTitle={activeProjectId ? projectTitle : undefined}
                   projectHref={activeProjectId ? `/office/projects/${activeProjectId}` : undefined}
-                  className="mb-3 lg:hidden"
+                  isArchivedProject={Boolean(project?.archivedAt)}
+                  className="mb-3"
                 />
               )}
               {content}

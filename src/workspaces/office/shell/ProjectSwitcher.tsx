@@ -12,6 +12,7 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "@/shared/components/ui/combobox";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useProjectsQuery } from "@/workspaces/office/features/projects/hooks/project.hooks";
 import type { ProjectListItem } from "@/workspaces/office/features/projects/types/project.types";
 
@@ -30,11 +31,12 @@ export function ProjectSwitcher({
 }) {
   const router = useRouter();
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebouncedValue(search, 300);
   const projectRoot = "/office/projects";
   const projectsQuery = useProjectsQuery({
     page: 1,
     pageSize: 100,
-    search: search.trim() || undefined,
+    search: debouncedSearch.trim() || undefined,
   }, { staleTime: 60_000, surface: "office" });
   const options = projectsQuery.data?.data ?? [];
   const includesActive =

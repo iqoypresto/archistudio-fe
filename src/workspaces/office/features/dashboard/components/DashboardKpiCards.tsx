@@ -21,6 +21,7 @@ export function DashboardKpiCards({
   const unassignedCount = metrics.unassignedCount ?? 0;
   const requiredToday = metrics.requiredToday ?? 0;
   const progressPct = metrics.progressPct ?? 0;
+  const clampedProgress = Math.min(Math.max(progressPct, 0), 100);
   const hasLate = metrics.lateReports > 0;
   const archivedTotal = systemOverview
     ? systemOverview.projects.completed + systemOverview.projects.archivedManual
@@ -52,10 +53,17 @@ export function DashboardKpiCards({
           </span>
           <span className="text-xs text-text-muted sm:text-sm">/ {requiredToday}</span>
         </div>
-        <div className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10">
+        <div
+          role="progressbar"
+          aria-valuenow={clampedProgress}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label={`Progres laporan masuk ${clampedProgress}%`}
+          className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10"
+        >
           <div
             className="h-full rounded-full bg-text-primary/55 transition-all"
-            style={{ width: `${progressPct}%` }}
+            style={{ width: `${clampedProgress}%` }}
           />
         </div>
         <p className="mt-1.5 text-[11px] text-text-muted">
@@ -70,7 +78,7 @@ export function DashboardKpiCards({
         </p>
         <p className="mt-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
           {unassignedCount > 0 ? `${unassignedCount} belum di-plot · ` : ""}
-          {holidayCount > 0 ? `${holidayCount} libur rutin · ` : ""}Batas pelaporan 17:00 WIB
+          {holidayCount > 0 ? `${holidayCount} libur rutin · ` : ""}Batas pelaporan 17:00 zona proyek
         </p>
       </div>
 

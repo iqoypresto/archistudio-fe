@@ -15,14 +15,21 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { formatRupiahBigInt } from "@/shared/lib/formatters";
+import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
 import {
-  agentContractFormSchema,
+  getContractFormSchema,
   normalizeRupiahDigits,
   type AgentContractFormValues,
 } from "@/workspaces/office/features/agent-payments/schemas/agent-payment.validation";
-import type { AgentListItem, CreateAgentPayload, UpdateAgentPayload } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+import type {
+  AgentListItem,
+  ContractPayeeType,
+  CreateAgentPayload,
+  UpdateAgentPayload,
+} from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 
 interface AgentContractFormModalProps {
+  payeeType?: ContractPayeeType;
   isOpen: boolean;
   onClose: () => void;
   agentToEdit?: AgentListItem | null;
@@ -32,6 +39,7 @@ interface AgentContractFormModalProps {
 }
 
 export function AgentContractFormModal({
+  payeeType = "AGENT",
   isOpen,
   onClose,
   agentToEdit,
@@ -39,6 +47,7 @@ export function AgentContractFormModal({
   onSubmitUpdate,
   isSubmitting,
 }: AgentContractFormModalProps) {
+  const subject = getContractSubjectConfig(payeeType);
   const isEdit = Boolean(agentToEdit);
   const isContractLocked = Boolean(agentToEdit?.isContractLocked);
 
@@ -49,7 +58,7 @@ export function AgentContractFormModal({
     handleSubmit,
     formState: { errors },
   } = useForm<AgentContractFormValues>({
-    resolver: zodResolver(agentContractFormSchema),
+    resolver: zodResolver(getContractFormSchema(payeeType)),
     defaultValues: {
       name: agentToEdit?.name ?? "",
       phone: agentToEdit?.phone ?? "",
@@ -61,36 +70,43 @@ export function AgentContractFormModal({
   const normalizedPreview = normalizeRupiahDigits(contractAmount ?? "");
 
   const onValidSubmit = (values: AgentContractFormValues) => {
+    const phone = subject.phoneRequired ? values.phone : values.phone.trim() || null;
     if (agentToEdit) {
       const payload: UpdateAgentPayload = {
         name: values.name,
-        phone: values.phone,
+        phone,
         ...(!isContractLocked && { contractAmount: values.contractAmount }),
       };
       onSubmitUpdate(agentToEdit.id, payload);
       return;
     }
-    onSubmitCreate(values);
+    onSubmitCreate({ name: values.name, phone, contractAmount: values.contractAmount });
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit(onValidSubmit)} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>{isEdit ? "Edit Profil & Kontrak Agent" : "Tambah Agent Baru"}</DialogTitle>
+            <DialogTitle>
+              {isEdit ? `Edit Profil & Kontrak ${subject.entityLabel}` : `Tambah ${subject.entityLabel} Baru`}
+            </DialogTitle>
             <DialogDescription className="text-xs">
-              Nama, nomor HP, dan nilai kontrak wajib diisi. Pembayaran dapat dicicil bertahap hingga lunas.
+              {subject.phoneRequired
+                ? "Nama, nomor HP, dan nilai kontrak wajib diisi. Pembayaran dapat dicicil bertahap hingga lunas."
+                : "Nama dan nilai kontrak wajib diisi (nomor HP opsional). Pembayaran dapat dicicil bertahap hingga lunas."}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="agent-name" className="text-xs font-medium">Nama Agent *</Label>
+              <Label htmlFor="contract-payee-name" className="text-xs font-medium">
+                Nama {subject.entityLabel} *
+              </Label>
               <Input
-                id="agent-name"
+                id="contract-payee-name"
                 maxLength={120}
-                placeholder="Contoh: PT Material Jaya / Budi Agen"
+                placeholder={subject.namePlaceholder}
                 className="h-11 sm:h-9 sm:text-xs"
                 {...register("name")}
               />
@@ -98,12 +114,14 @@ export function AgentContractFormModal({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="agent-phone" className="text-xs font-medium">Nomor HP *</Label>
+              <Label htmlFor="contract-payee-phone" className="text-xs font-medium">
+                {subject.phoneRequired ? "Nomor HP *" : "Nomor HP (Opsional)"}
+              </Label>
               <Input
-                id="agent-phone"
+                id="contract-payee-phone"
                 type="tel"
                 maxLength={25}
-                placeholder="Contoh: 081234567890"
+                placeholder={subject.phonePlaceholder}
                 className="h-11 tabular-nums sm:h-9 sm:text-xs"
                 {...register("phone")}
               />
@@ -111,14 +129,18 @@ export function AgentContractFormModal({
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="agent-contract" className="text-xs font-medium">Nilai Kontrak (Rp) *</Label>
+              <Label htmlFor="contract-payee-amount" className="text-xs font-medium">
+                Nilai Kontrak (Rp) *
+              </Label>
               <Input
-                id="agent-contract"
+                id="contract-payee-amount"
                 type="text"
                 inputMode="numeric"
                 disabled={isContractLocked}
                 value={contractAmount ?? ""}
-                onChange={(e) => setValue("contractAmount", normalizeRupiahDigits(e.target.value), { shouldValidate: true })}
+                onChange={(e) =>
+                  setValue("contractAmount", normalizeRupiahDigits(e.target.value), { shouldValidate: true })
+                }
                 placeholder="Contoh: 25000000"
                 className="h-11 tabular-nums sm:h-9 sm:text-xs"
               />
@@ -138,11 +160,11 @@ export function AgentContractFormModal({
           </div>
 
           <DialogFooter className="gap-2">
-            <Button type="button" variant="outline" size="sm" onClick={onClose} className="h-11 sm:h-9">
+            <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isSubmitting} className="h-11 sm:h-9">
               Batal
             </Button>
             <Button type="submit" size="sm" disabled={isSubmitting} className="h-11 sm:h-9">
-              {isSubmitting ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : "Simpan Agent"}
+              {isSubmitting ? "Menyimpan..." : isEdit ? "Simpan Perubahan" : `Simpan ${subject.entityLabel}`}
             </Button>
           </DialogFooter>
         </form>

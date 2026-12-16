@@ -39,7 +39,7 @@ export function MonthYearSelect({
         value={monthVal}
         onValueChange={(next: string | null) => next && onChange(`${yearNum}-${next}`)}
       >
-        <SelectTrigger aria-label="Pilih bulan kalender" className="h-11 text-sm sm:h-9 sm:text-xs">
+        <SelectTrigger aria-label="Pilih bulan kalender" className="h-11 bg-surface text-sm sm:h-9 sm:text-xs">
           <SelectValue>{monthLabel}</SelectValue>
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
@@ -53,7 +53,7 @@ export function MonthYearSelect({
         value={String(yearNum)}
         onValueChange={(next: string | null) => next && onChange(`${next}-${monthVal}`)}
       >
-        <SelectTrigger aria-label="Pilih tahun kalender" className="h-11 text-sm tabular-nums sm:h-9 sm:text-xs">
+        <SelectTrigger aria-label="Pilih tahun kalender" className="h-11 bg-surface text-sm tabular-nums sm:h-9 sm:text-xs">
           <SelectValue>{String(yearNum)}</SelectValue>
         </SelectTrigger>
         <SelectContent alignItemWithTrigger={false}>
