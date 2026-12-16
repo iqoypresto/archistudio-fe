@@ -34,7 +34,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     removeLegacyCredentials();
     set({ user, isHydrated: true });
   },
-  setUser: (user) => set({ user }),
+  setUser: (user) => {
+    if (get().user?.id && get().user?.id !== user.id) { clearPrivateClientState(); cleanupListeners.forEach((listener) => listener()); }
+    set({ user });
+  },
   clearSession: (broadcast = true) => {
     finishFieldsEntry();
     clearPrivateClientState();

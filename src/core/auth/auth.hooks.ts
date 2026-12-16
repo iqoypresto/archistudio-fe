@@ -25,6 +25,7 @@ export function useLoginMutation() {
   return useMutation({
     mutationFn: (payload: LoginPayload) => authApi.login(payload),
     onSuccess: async (data) => {
+      clearPrivateQueryState(queryClient);
       armFieldsEntry(data.user.role, data.user.id);
       setSession({
         user: data.user,
