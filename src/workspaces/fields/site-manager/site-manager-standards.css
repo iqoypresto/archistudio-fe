@@ -75,6 +75,10 @@
 .site-manager-portal .manager-account-row-icon { background: var(--sm-accent-soft); color: var(--sm-accent); }
 .site-manager-portal :is(.manager-account-role, .manager-profile-status) { color: var(--sm-accent); }
 .site-manager-shell :is(a, button):active, .site-manager-portal :is(a, button):active { opacity: 0.85; }
+@media (max-width: 359px) {
+  .manager-bottom-navigation { width: calc(100% - var(--sm-space-4)); padding: 6px; gap: 2px; }
+  .manager-bottom-navigation-link { padding-inline: 2px; font-size: 11px; }
+}
 @media (prefers-reduced-motion: reduce) {
   .site-manager-shell *, .site-manager-portal *, .site-manager-portal { transition: none !important; animation: none !important; }
 }
