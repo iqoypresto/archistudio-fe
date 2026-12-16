@@ -24,15 +24,15 @@ export function SupervisorDrawingList({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-5 text-[var(--project-text-heading)]">
       <header className="space-y-1 px-1 pt-3">
-        <h1 className="break-words text-[1.8rem] font-bold leading-tight tracking-tight sm:text-3xl">{projectQuery.data?.name ?? "Project"}</h1>
-        <p className="text-lg text-[var(--project-text-secondary)]">
+        <h1 className="break-words spv-text-display font-bold tracking-tight sm:spv-text-metric">{projectQuery.data?.name ?? "Project"}</h1>
+        <p className="spv-text-heading text-[var(--project-text-secondary)]">
           {drawingsQuery.isLoading ? "Memuat gambar…" : `${files.length} file gambar`}
         </p>
       </header>
       <label className="relative block">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-6 -translate-y-1/2 text-[var(--project-action)]" aria-hidden="true" />
         <Input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari nama file"
-          aria-label="Cari nama file gambar" className="h-14 rounded-[1.125rem] border-[var(--project-border)] bg-white pl-12 text-base text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
+          aria-label="Cari nama file gambar" className="h-14 spv-radius-card border-[var(--project-border)] bg-white pl-12 spv-text-body text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
       </label>
       <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="files" />} isPlaceholderData={drawingsQuery.isPlaceholderData} isFetching={drawingsQuery.isFetching} isLoading={drawingsQuery.isLoading} isError={drawingsQuery.isError} error={drawingsQuery.error}
         data={drawingsQuery.data === undefined ? undefined : filteredFiles} isEmpty={(items) => items.length === 0} onRetry={() => void drawingsQuery.refetch()}

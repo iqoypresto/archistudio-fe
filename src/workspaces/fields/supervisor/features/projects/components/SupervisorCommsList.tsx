@@ -35,8 +35,8 @@ export function SupervisorCommsList({ projectId }: { projectId: string }) {
   return (
     <div className="space-y-5 text-[var(--project-text-heading)]">
       <header className="space-y-1 px-1 pt-3">
-        <h1 className="break-words text-[1.8rem] font-bold leading-tight tracking-tight sm:text-3xl">{projectQuery.data?.name ?? "Project"}</h1>
-        <p className="text-lg text-[var(--project-text-secondary)]">{countLabel}</p>
+        <h1 className="break-words spv-text-display font-bold tracking-tight sm:spv-text-metric">{projectQuery.data?.name ?? "Project"}</h1>
+        <p className="spv-text-heading text-[var(--project-text-secondary)]">{countLabel}</p>
       </header>
       {projectQuery.isError && <ErrorState description={projectQuery.error.message} onRetry={() => void projectQuery.refetch()} />}
       <Tabs value={direction} onValueChange={(value) => {
@@ -44,11 +44,11 @@ export function SupervisorCommsList({ projectId }: { projectId: string }) {
         setSearch("");
       }} className="gap-0">
         <TabsList aria-label="Arah komunikasi" variant="default"
-          className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-[var(--project-border)] bg-[#fffaf7] p-1 group-data-horizontal/tabs:h-auto">
-          <TabsTrigger value="INBOUND" className="h-auto min-h-11 min-w-0 rounded-xl px-2 py-2 text-base font-semibold text-[var(--project-text-secondary)] data-active:bg-[var(--project-action)] data-active:text-white data-active:shadow-sm focus-visible:ring-2 focus-visible:ring-[var(--project-action)] focus-visible:ring-offset-1">
+          className="grid w-full grid-cols-2 gap-1 spv-radius-card border border-[var(--project-border)] bg-[var(--spv-popover)] p-1 group-data-horizontal/tabs:h-auto">
+          <TabsTrigger value="INBOUND" className="h-auto spv-touch min-w-0 spv-radius-control px-2 py-2 spv-text-body font-semibold text-[var(--project-text-secondary)] data-active:bg-[var(--project-action)] data-active:text-white data-active:shadow-sm focus-visible:ring-2 focus-visible:ring-[var(--project-action)] focus-visible:ring-offset-1">
             Comms In
           </TabsTrigger>
-          <TabsTrigger value="OUTBOUND" className="h-auto min-h-11 min-w-0 rounded-xl px-2 py-2 text-base font-semibold text-[var(--project-text-secondary)] data-active:bg-[var(--project-action)] data-active:text-white data-active:shadow-sm focus-visible:ring-2 focus-visible:ring-[var(--project-action)] focus-visible:ring-offset-1">
+          <TabsTrigger value="OUTBOUND" className="h-auto spv-touch min-w-0 spv-radius-control px-2 py-2 spv-text-body font-semibold text-[var(--project-text-secondary)] data-active:bg-[var(--project-action)] data-active:text-white data-active:shadow-sm focus-visible:ring-2 focus-visible:ring-[var(--project-action)] focus-visible:ring-offset-1">
             Comms Out
           </TabsTrigger>
         </TabsList>
@@ -81,9 +81,9 @@ function DirectionPanel({ direction, files, isPlaceholderData, isFetching, isLoa
       <label className="relative block">
         <Search className="pointer-events-none absolute left-4 top-1/2 size-6 -translate-y-1/2 text-[var(--project-action)]" aria-hidden="true" />
         <Input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Cari dokumen"
-          aria-label={`Cari dokumen Comms ${incoming ? "In" : "Out"}`} className="h-14 rounded-[1.125rem] border-[var(--project-border)] bg-white pl-12 text-base text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
+          aria-label={`Cari dokumen Comms ${incoming ? "In" : "Out"}`} className="h-14 spv-radius-card border-[var(--project-border)] bg-white pl-12 spv-text-body text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
       </label>
-      <h2 className="text-xl font-bold">{documents}</h2>
+      <h2 className="spv-text-title font-bold">{documents}</h2>
       <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="files" />} isPlaceholderData={isPlaceholderData} isFetching={isFetching} isLoading={isLoading} isError={isError} error={error} data={isLoading ? undefined : filtered}
         isEmpty={(items) => items.length === 0} onRetry={onRetry}
         emptyTitle={search.trim() ? "Dokumen tidak ditemukan" : `Belum ada dokumen Comms ${incoming ? "In" : "Out"}`}
