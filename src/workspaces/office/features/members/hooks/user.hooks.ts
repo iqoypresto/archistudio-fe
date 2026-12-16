@@ -30,6 +30,7 @@ export function useCreateUserMutation(onSuccessCallback?: () => void) {
     onSuccess: () => {
       toast.success("Akun pengguna berhasil dibuat.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {
@@ -46,6 +47,7 @@ export function useUpdateUserMutation(onSuccessCallback?: () => void) {
     onSuccess: () => {
       toast.success("Data pengguna berhasil diperbarui.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {
@@ -62,6 +64,7 @@ export function useResetPasswordMutation(onSuccessCallback?: () => void) {
     onSuccess: (data: { id: string; username: string }) => {
       toast.success(`Kata sandi akun ${data.username} berhasil di-reset.`);
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {
@@ -82,6 +85,7 @@ export function useToggleUserStatusMutation(onSuccessCallback?: () => void) {
           : "Akun pengguna telah dinonaktifkan.",
       );
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.dashboard.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {

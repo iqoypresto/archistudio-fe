@@ -11,7 +11,7 @@ import { Label } from "@/shared/components/ui/label";
 import { ModalContextStrip } from "@/shared/components/ui/ModalContextStrip";
 import { SegmentedControl } from "@/shared/components/ui/SegmentedControl";
 import { usePaymentProofUpload } from "@/workspaces/office/features/freelance-payments/hooks/payment.hooks";
-import { formatCurrencyIdr } from "@/shared/lib/formatters";
+import { formatCurrencyIdr, getTodayInJakarta } from "@/shared/lib/formatters";
 import { paymentRecordFormSchema, type PaymentRecordFormValues } from "@/workspaces/office/features/freelance-payments/schemas/payment.validation";
 import type {
   CreatePaymentRecordPayload, PaymentProofMime, PaymentProofPayload,
@@ -59,7 +59,7 @@ export function PaymentRecordFormModal({
           status: recordToEdit.status, amount: String(recordToEdit.amount),
           recordDate: recordToEdit.recordDate.slice(0, 10), dueDate: recordToEdit.dueDate?.slice(0, 10) ?? "",
         }
-      : { status: "UNPAID", amount: "", recordDate: new Date().toISOString().slice(0, 10), dueDate: "" },
+      : { status: "UNPAID", amount: "", recordDate: getTodayInJakarta(), dueDate: "" },
   });
 
   const amountRaw = useWatch({ control, name: "amount" });
@@ -82,7 +82,10 @@ export function PaymentRecordFormModal({
 
   return (
     <>
-      <Dialog open={isOpen && !previewFile} onOpenChange={(open) => !open && onClose()}>
+      <Dialog
+        open={isOpen && !previewFile}
+        onOpenChange={(open) => !open && !isSubmitting && !isUploading && onClose()}
+      >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-md">
         <DialogHeader>
           <DialogTitle>{isEditing ? "Ubah Catatan Pembayaran" : "Tambah Catatan Pembayaran"}</DialogTitle>

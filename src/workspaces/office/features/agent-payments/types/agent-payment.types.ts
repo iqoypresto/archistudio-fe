@@ -1,5 +1,6 @@
 import type { PaginatedResponse } from "@/core/types/api.types";
 
+export type ContractPayeeType = "AGENT" | "FREELANCE";
 export type AgentContractStatus = "UNPAID" | "PARTIALLY_PAID" | "PAID";
 type AgentPaymentEntryStatus = "ACTIVE" | "VOIDED";
 
@@ -17,7 +18,7 @@ interface AgentContractSummaryFields {
 export interface AgentListItem extends AgentContractSummaryFields {
   id: string;
   name: string;
-  phone: string;
+  phone: string | null;
   latestPaidAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -89,13 +90,13 @@ export interface ListAgentPaymentsQueryParams {
 
 export interface CreateAgentPayload {
   name: string;
-  phone: string;
+  phone?: string | null;
   contractAmount: string;
 }
 
 export interface UpdateAgentPayload {
   name?: string;
-  phone?: string;
+  phone?: string | null;
   contractAmount?: string;
 }
 

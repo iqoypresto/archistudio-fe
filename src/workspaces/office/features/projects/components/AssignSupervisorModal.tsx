@@ -23,7 +23,7 @@ import {
   SelectValue,
 } from "@/shared/components/ui/select";
 import { useUsersQuery } from "@/workspaces/office/features/members/hooks/user.hooks";
-import { formatIdDate } from "@/shared/lib/formatters";
+import { formatIdDate, getTodayInJakarta } from "@/shared/lib/formatters";
 import { filterAssignableSupervisors } from "@/workspaces/office/features/projects/schemas/area-access";
 import {
   assignSupervisorFormSchema,
@@ -67,14 +67,14 @@ export function AssignSupervisorModal({
     resolver: zodResolver(assignSupervisorFormSchema),
     defaultValues: {
       supervisorId: "",
-      effectiveStartDate: new Date().toISOString().slice(0, 10),
+      effectiveStartDate: getTodayInJakarta(),
     },
   });
 
   useEffect(() => {
     reset({
       supervisorId: "",
-      effectiveStartDate: new Date().toISOString().slice(0, 10),
+      effectiveStartDate: getTodayInJakarta(),
     });
   }, [targetArea, reset, isOpen]);
 
@@ -112,23 +112,20 @@ export function AssignSupervisorModal({
               control={control}
               render={({ field }) => {
                 const selected = assignableSupervisors.find((s) => s.id === field.value);
+                const placeholderText = isLoading ? "Memuat daftar supervisor..." : "Pilih supervisor aktif";
                 const label = selected
                   ? `${selected.name} (@${selected.username}) · ${selected.jobTitle}`
-                  : undefined;
+                  : placeholderText;
                 return (
                   <Select
                     value={field.value}
                     disabled={isLoading || isError}
                     onValueChange={(val: string | null) => field.onChange(val ?? "")}
                   >
-                    <SelectTrigger id="supervisorId" className="h-9 text-xs">
-                      <SelectValue
-                        placeholder={isLoading ? "Memuat daftar supervisor..." : "Pilih supervisor aktif"}
-                      >
-                        {label}
-                      </SelectValue>
+                    <SelectTrigger id="supervisorId" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
+                      <SelectValue placeholder={placeholderText}>{label}</SelectValue>
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent alignItemWithTrigger={false}>
                       {assignableSupervisors.map((s) => (
                         <SelectItem key={s.id} value={s.id}>
                           {s.name} (@{s.username}) · {s.jobTitle}

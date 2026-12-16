@@ -23,7 +23,7 @@ export function useProjectDrawingsQuery(
 ) {
   return useQuery({
     queryKey: QUERY_KEYS.drawings.list(surface, projectId, params ?? {}),
-    queryFn: () => drawingApi.getDrawings(projectId, params, surface),
+    queryFn: ({ signal }) => drawingApi.getDrawings(projectId, params, surface, signal),
     enabled: Boolean(projectId) && (options?.enabled ?? true),
   });
 }
@@ -35,6 +35,7 @@ export function useArchiveDrawingMutation(projectId: string) {
     onSuccess: () => {
       toast.success("Drawing berhasil diarsipkan.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.drawings.project("office", projectId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.detail("office", projectId) });
     },
     onError: (error: Error) => {
       toast.error(error.message || "Gagal mengarsipkan Drawing.");
@@ -76,6 +77,7 @@ export function useDrawingUpload(projectId: string) {
 
       toast.success("Drawing berhasil diunggah.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.drawings.project("office", projectId) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.detail("office", projectId) });
       return true;
     } catch (error) {
       const msg = error instanceof Error ? error.message : "Gagal mengunggah Drawing.";

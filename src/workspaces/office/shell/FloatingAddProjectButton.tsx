@@ -17,7 +17,11 @@ export function FloatingAddProjectButton({ canManageProjects }: { canManageProje
     router.push(getOfficeProjectDetailHref(createdProject.id));
   });
 
-  if (!canManageProjects || pathname === "/office/projects") {
+  const isVisibleRoute =
+    pathname === "/office/dashboard" ||
+    (pathname.startsWith("/office/projects/") && pathname.length > "/office/projects/".length);
+
+  if (!canManageProjects || !isVisibleRoute) {
     return null;
   }
 

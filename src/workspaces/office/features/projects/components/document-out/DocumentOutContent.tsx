@@ -28,13 +28,25 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
 
   const projectQuery = useProjectDetailQuery(projectId);
   const project = projectQuery.data;
-  const { canMutate, isProjectReadOnly } = resolveProjectDocumentPermissions(
+  const { canView, canMutate, isProjectReadOnly } = resolveProjectDocumentPermissions(
     role,
     project,
   );
-  const docsQuery = useProjectDocumentsQuery(projectId, { type: activeType });
+  const docsQuery = useProjectDocumentsQuery(
+    projectId,
+    { type: activeType },
+    { enabled: canView },
+  );
   const deleteMutation = useDeleteProjectDocumentMutation(projectId, () => setDocToDelete(null));
   const { uploadFiles, isUploading } = useProjectDocumentUpload(projectId);
+
+  if (!canView) {
+    return (
+      <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary">
+        Halaman Document Out hanya dapat diakses oleh Owner.
+      </div>
+    );
+  }
 
   const countsByType = docsQuery.data?.countsByType ?? { QUOTATION: 0, BAST: 0, INVOICE: 0 };
   const visibleDocs = docsQuery.data?.data ?? [];

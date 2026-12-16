@@ -11,18 +11,24 @@ import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Textarea } from "@/shared/components/ui/textarea";
 import { useUploadAgentProofMutation } from "@/workspaces/office/features/agent-payments/hooks/agent-payment.hooks";
-import { formatRupiahBigInt } from "@/shared/lib/formatters";
+import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
+import { formatRupiahBigInt, getTodayInJakarta } from "@/shared/lib/formatters";
 import {
   agentInstallmentFormSchema,
   normalizeRupiahDigits,
   type AgentInstallmentFormValues,
 } from "@/workspaces/office/features/agent-payments/schemas/agent-payment.validation";
 import { validatePaymentProofFile } from "@/workspaces/office/features/freelance-payments/schemas/payment.validation";
-import type { AgentListItem, CreateAgentPaymentPayload } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+import type {
+  AgentListItem,
+  ContractPayeeType,
+  CreateAgentPaymentPayload,
+} from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 import type { PaymentProofMime, PaymentProofPayload } from "@/workspaces/office/features/freelance-payments/types/payment.types";
 import type { ProjectFilePreviewItem } from "@/shared/components/files/project-file.types";
 
 interface AgentInstallmentFormModalProps {
+  payeeType?: ContractPayeeType;
   isOpen: boolean;
   onClose: () => void;
   agent: AgentListItem;
@@ -30,16 +36,15 @@ interface AgentInstallmentFormModalProps {
   isSubmitting: boolean;
 }
 
-const todayJakarta = () =>
-  new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-
 export function AgentInstallmentFormModal({
+  payeeType = "AGENT",
   isOpen,
   onClose,
   agent,
   onSubmit,
   isSubmitting,
 }: AgentInstallmentFormModalProps) {
+  const { entityLabel } = getContractSubjectConfig(payeeType);
   const [proof, setProof] = useState<PaymentProofPayload | null>(null);
   const [proofError, setProofError] = useState<string | null>(null);
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
@@ -48,7 +53,7 @@ export function AgentInstallmentFormModal({
 
   const { register, control, setValue, setError, handleSubmit, formState: { errors } } = useForm<AgentInstallmentFormValues>({
     resolver: zodResolver(agentInstallmentFormSchema),
-    defaultValues: { amount: "", paidAt: todayJakarta(), note: "", proofStoredFileId: "" },
+    defaultValues: { amount: "", paidAt: getTodayInJakarta(), note: "", proofStoredFileId: "" },
   });
 
   const amount = useWatch({ control, name: "amount" });
@@ -85,15 +90,17 @@ export function AgentInstallmentFormModal({
     );
   };
 
+  const isBusy = isSubmitting || uploadMutation.isPending;
+
   return (
     <>
-      <Dialog open={isOpen && !previewFile} onOpenChange={(open) => !open && onClose()}>
+      <Dialog open={isOpen && !previewFile} onOpenChange={(open) => !open && !isBusy && onClose()}>
         <DialogContent className="sm:max-w-md">
           <form onSubmit={handleSubmit(onValidSubmit)} className="space-y-4">
             <DialogHeader>
               <DialogTitle>Catat Pembayaran Cicilan</DialogTitle>
               <DialogDescription className="text-xs">
-                Agent: <strong className="text-text-primary">{agent.name}</strong> · Sisa kontrak:{" "}
+                {entityLabel}: <strong className="text-text-primary">{agent.name}</strong> · Sisa kontrak:{" "}
                 <strong className="text-text-primary">{formatRupiahBigInt(agent.remaining)}</strong>
               </DialogDescription>
             </DialogHeader>
@@ -105,7 +112,7 @@ export function AgentInstallmentFormModal({
                   <button
                     type="button"
                     onClick={() => { setValue("amount", agent.remaining, { shouldValidate: true }); resetKey(); }}
-                    className="text-xs font-medium text-primary hover:underline"
+                    className="rounded px-1.5 py-1 text-xs font-medium text-text-primary underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     Lunasi sisa
                   </button>
@@ -159,8 +166,8 @@ export function AgentInstallmentFormModal({
             </div>
 
             <DialogFooter className="gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={onClose} className="h-11 sm:h-9">Batal</Button>
-              <Button type="submit" size="sm" disabled={isSubmitting || uploadMutation.isPending || !proof} className="h-11 sm:h-9">
+              <Button type="button" variant="outline" size="sm" onClick={onClose} disabled={isBusy} className="h-11 sm:h-9">Batal</Button>
+              <Button type="submit" size="sm" disabled={isBusy || !proof} className="h-11 sm:h-9">
                 {isSubmitting ? "Menyimpan..." : "Simpan Pembayaran"}
               </Button>
             </DialogFooter>

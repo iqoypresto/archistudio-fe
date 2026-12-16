@@ -16,8 +16,10 @@ import {
 import { PdfExportDialog } from "@/workspaces/office/features/dashboard/components/PdfExportDialog";
 import { SupervisorLatenessTable } from "@/workspaces/office/features/dashboard/components/SupervisorLatenessTable";
 import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { CachedAsyncStateView } from "@/shared/components/ui/CachedAsyncStateView";
 import { PageHeader } from "@/shared/components/ui/PageHeader";
 import { UnderlineTabsBar } from "@/shared/components/ui/UnderlineTabsNav";
+import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { useDashboardSummary, useSupervisorLateness } from "@/workspaces/office/features/dashboard/hooks/dashboard.hooks";
 import { getTodayInJakarta } from "@/shared/lib/formatters";
 import type { DashboardStatusFilter } from "@/workspaces/office/features/dashboard/types/dashboard.types";
@@ -35,10 +37,13 @@ export function DashboardContent() {
   const [dateTo, setDateTo] = useState("");
   const [isPdfExportOpen, setIsPdfExportOpen] = useState(false);
 
+  const debouncedAreaSearch = useDebouncedValue(areaSearch, 300);
+
   const summaryQuery = useDashboardSummary({
     projectId: projectId || undefined,
     date: targetDate || undefined,
-    statusFilter, search: areaSearch,
+    statusFilter,
+    search: debouncedAreaSearch.trim() || undefined,
   });
   const latenessQuery = useSupervisorLateness(
     { tier: tierFilter, projectId: projectId || undefined, dateFrom: dateFrom || undefined, dateTo: dateTo || undefined },
@@ -47,7 +52,6 @@ export function DashboardContent() {
 
   useOwnerMaintenance(Boolean(summaryQuery.data));
   const filteredAreas = summaryQuery.data?.areas ?? [];
-  const filteredSupervisors = latenessQuery.data?.data ?? [];
 
   return (
     <div className="space-y-5">
@@ -136,15 +140,20 @@ export function DashboardContent() {
                       tierFilter={tierFilter}
                       onTierFilterChange={setTierFilter}
                     />
-                    <AsyncStateView
+                    <CachedAsyncStateView
                       data={latenessQuery.data}
                       isLoading={latenessQuery.isLoading}
+                      isFetching={latenessQuery.isFetching}
+                      isPlaceholderData={latenessQuery.isPlaceholderData}
                       isError={latenessQuery.isError}
                       error={latenessQuery.error as Error | null}
                       onRetry={() => latenessQuery.refetch()}
+                      noticeClassName="border-t border-border bg-surface-active/60 px-4 py-2 text-xs text-text-secondary sm:px-5"
                     >
-                      {() => <SupervisorLatenessTable items={filteredSupervisors} summary={latenessQuery.data?.summary} />}
-                    </AsyncStateView>
+                      {(lateness) => (
+                        <SupervisorLatenessTable items={lateness.data} summary={lateness.summary} />
+                      )}
+                    </CachedAsyncStateView>
                   </div>
                 ) : overview ? (
                   <DashboardSystemOverviewPanel overview={overview} />

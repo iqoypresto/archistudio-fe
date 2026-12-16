@@ -2,10 +2,12 @@ import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { useDashboardSummary } from "@/workspaces/office/features/dashboard/hooks/dashboard.hooks";
 import { resolveAreaStatusBadgeTone } from "@/workspaces/office/features/dashboard/schemas/dashboard.validation";
 import type { AreaDailyStatusType } from "@/workspaces/office/features/dashboard/types/dashboard.types";
+import type { ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
 
 interface PdfExportReadinessPanelProps {
   projectId: string;
   date: string;
+  projectStatus?: ProjectStatus;
 }
 
 const SHORT_STATUS: Record<AreaDailyStatusType, string> = {
@@ -17,17 +19,41 @@ const SHORT_STATUS: Record<AreaDailyStatusType, string> = {
   DI_LUAR_JADWAL: "Di Luar Jadwal",
 };
 
-export function PdfExportReadinessPanel({ projectId, date }: PdfExportReadinessPanelProps) {
+export function PdfExportReadinessPanel({
+  projectId,
+  date,
+  projectStatus,
+}: PdfExportReadinessPanelProps) {
   const ready = Boolean(projectId && date);
+  const isNonRunningProject = Boolean(projectStatus && projectStatus !== "BERJALAN");
   const { data, isLoading } = useDashboardSummary(
     ready ? { projectId, date } : {},
-    { enabled: ready },
+    { enabled: ready && !isNonRunningProject },
   );
 
   if (!ready) {
     return (
       <div className="rounded-lg border border-border bg-canvas/60 px-3.5 py-3 text-xs text-text-muted">
         Pilih proyek dan tanggal terlebih dahulu untuk mengecek kelengkapan laporan tiap area.
+      </div>
+    );
+  }
+
+  if (isNonRunningProject) {
+    const isCompleted = projectStatus === "SELESAI";
+    return (
+      <div className="space-y-1.5 rounded-lg border border-border bg-canvas/60 px-3.5 py-3 text-xs">
+        <div className="flex items-center justify-between gap-2">
+          <span className="font-medium text-text-primary">Status Proyek</span>
+          <StatusIndicator tone="info" className="text-[11px]">
+            {isCompleted ? "Selesai" : "Persiapan"}
+          </StatusIndicator>
+        </div>
+        <p className="text-text-secondary">
+          {isCompleted
+            ? "Proyek ini sudah berstatus Selesai sehingga tidak lagi tampil pada pemantauan harian aktif. Ekspor PDF historis tetap diproses oleh server sesuai laporan yang tersimpan pada tanggal terpilih."
+            : "Proyek ini berstatus Persiapan sehingga belum masuk pemantauan harian aktif. Ekspor PDF historis tetap diproses oleh server apabila terdapat laporan tersimpan pada tanggal terpilih."}
+        </p>
       </div>
     );
   }

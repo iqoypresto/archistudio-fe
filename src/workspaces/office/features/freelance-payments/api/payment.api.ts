@@ -23,8 +23,15 @@ export const paymentApi = {
     return response.data.data;
   },
 
-  async getRecords(personId: string, params?: PaymentRecordsFilterParams): Promise<PaymentRecordItem[]> {
-    const response = await api.get<ApiResponse<PaymentRecordItem[]>>(`/office/payments/people/${personId}/records`, { params });
+  async getRecords(
+    personId: string,
+    params?: PaymentRecordsFilterParams,
+    signal?: AbortSignal,
+  ): Promise<PaymentRecordItem[]> {
+    const response = await api.get<ApiResponse<PaymentRecordItem[]>>(
+      `/office/payments/people/${personId}/records`,
+      { params, signal },
+    );
     return response.data.data;
   },
 

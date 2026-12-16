@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
+import { CachedAsyncStateView } from "@/shared/components/ui/CachedAsyncStateView";
 import { Button } from "@/shared/components/ui/button";
 import { PageHeader } from "@/shared/components/ui/PageHeader";
 import { PageInfoDialog } from "@/shared/components/ui/PageInfoDialog";
@@ -81,13 +81,16 @@ export function OfficeReportListContent() {
           />
         </div>
 
-        <AsyncStateView
+        <CachedAsyncStateView
           isLoading={reportsQuery.isLoading}
+          isFetching={reportsQuery.isFetching}
+          isPlaceholderData={reportsQuery.isPlaceholderData}
           isError={reportsQuery.isError}
           error={reportsQuery.error}
           data={reportsQuery.data}
           isEmpty={(res) => res.data.length === 0}
           onRetry={() => reportsQuery.refetch()}
+          noticeClassName="border-t border-border bg-surface-active/60 px-4 py-2 text-xs text-text-secondary sm:px-5"
           emptyTitle={hasFilters ? "Tidak ada laporan yang cocok dengan filter" : "Belum ada laporan harian"}
           emptyDescription={
             hasFilters
@@ -96,7 +99,7 @@ export function OfficeReportListContent() {
           }
           emptyAction={
             hasFilters ? (
-              <Button type="button" variant="outline" size="sm" onClick={handleReset}>
+              <Button type="button" variant="outline" size="sm" onClick={handleReset} className="h-11 sm:h-9">
                 Reset Filter
               </Button>
             ) : undefined
@@ -112,7 +115,7 @@ export function OfficeReportListContent() {
               isUpdating={reportsQuery.isPlaceholderData}
             />
           )}
-        </AsyncStateView>
+        </CachedAsyncStateView>
       </section>
     </div>
   );

@@ -103,6 +103,7 @@ export function MemberTable({
               type="button"
               variant="outline"
               size="sm"
+              aria-label={`Ubah ${row.name}`}
               className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
               onClick={() => onEdit(row)}
             >
@@ -112,6 +113,7 @@ export function MemberTable({
               type="button"
               variant="outline"
               size="sm"
+              aria-label={`Reset sandi ${row.name}`}
               className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
               onClick={() => onResetPassword(row)}
             >
@@ -122,6 +124,7 @@ export function MemberTable({
                 type="button"
                 variant={row.isActive ? "destructive" : "outline"}
                 size="sm"
+                aria-label={row.isActive ? `Nonaktifkan ${row.name}` : `Aktifkan ${row.name}`}
                 className="h-8 px-2.5 text-xs"
                 onClick={() => onToggleStatus(row)}
               >
@@ -139,7 +142,7 @@ export function MemberTable({
       columns={columns}
       data={users}
       getRowKey={(row) => row.id}
-      getRowClassName={(row) => (!row.isActive ? "opacity-60" : undefined)}
+      getRowClassName={(row) => (!row.isActive ? "bg-canvas/40" : undefined)}
       renderMobileCard={(row) => (
         <MemberMobileCard
           row={row}

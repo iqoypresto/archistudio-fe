@@ -95,7 +95,7 @@
   --destructive: #df9696;
   --border: rgba(255, 255, 255, 0.13);
   --input: rgba(255, 255, 255, 0.16);
-  --ring: rgba(255, 255, 255, 0.28);
+  --ring: rgba(255, 255, 255, 0.56);
   --radius: 0.5rem;
   --status-success-fg: #8cc5a2;
   --status-success-bg: rgba(140, 197, 162, 0.12);
@@ -114,7 +114,7 @@
   --sidebar-accent: #24272f;
   --sidebar-accent-foreground: #fafafa;
   --sidebar-border: rgba(255, 255, 255, 0.11);
-  --sidebar-ring: rgba(255, 255, 255, 0.28);
+  --sidebar-ring: rgba(255, 255, 255, 0.56);
 }
 
 @layer base {

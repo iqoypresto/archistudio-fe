@@ -163,6 +163,7 @@ function AccountFooter({
       {isCollapsed ? (
         <span title={user.name} className="flex size-8 items-center justify-center text-text-secondary">
           <UserRound className="size-4" aria-hidden="true" />
+          <span className="sr-only">{user.name}</span>
         </span>
       ) : (
         <div className="min-w-0">

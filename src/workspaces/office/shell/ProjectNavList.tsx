@@ -41,7 +41,7 @@ export function ProjectNavList({
   return (
     <MotionConfig reducedMotion="user">
       <LayoutGroup id={layoutGroupId}>
-        <nav className="space-y-2" aria-label={navLabel}>
+        <nav className="space-y-3" aria-label={navLabel}>
           {groups.map((group, groupIndex) => {
             const groupKey = `${resetKey ?? "global"}:${group.label}:${groupIndex}`;
             const activeItem = group.items.find((item) => isItemActive(pathname, item.href, item.exact));
@@ -51,7 +51,7 @@ export function ProjectNavList({
             const controlId = `${layoutGroupId}-group-${groupIndex}`;
 
             const menuContent = (
-              <SidebarMenu>
+              <SidebarMenu className="space-y-3">
                 {group.items.map((item) => {
                   const isActive = isItemActive(pathname, item.href, item.exact);
                   const Icon = item.icon;
@@ -99,7 +99,7 @@ export function ProjectNavList({
                     }}
                     title={isCollapsed ? group.label : undefined}
                     className={cn(
-                      "flex min-h-11 w-full items-center justify-start gap-3 rounded-lg px-3 text-left text-xs font-semibold uppercase tracking-wide text-text-muted hover:bg-surface-active hover:text-text-primary",
+                      "flex min-h-11 w-full items-center justify-start gap-3 rounded-lg px-3 text-left text-text-secondary hover:bg-surface-active hover:text-text-primary",
                       largeTouchTarget && "min-h-12",
                       isCollapsed && "justify-center px-0",
                       isCollapsed && Boolean(activeItem) && "bg-primary-soft text-text-primary",

@@ -14,6 +14,7 @@ interface WorkspaceBreadcrumbsProps {
   groups: OfficeNavGroup[];
   projectTitle?: string;
   projectHref?: string;
+  isArchivedProject?: boolean;
   className?: string;
 }
 
@@ -21,12 +22,13 @@ export function WorkspaceBreadcrumbs({
   groups,
   projectTitle,
   projectHref,
+  isArchivedProject = false,
   className,
 }: WorkspaceBreadcrumbsProps) {
   const pathname = usePathname();
   const active = findActiveItem(groups, pathname);
   const ActiveIcon = active?.item.icon;
-  const items = getBreadcrumbItems(pathname, active, projectTitle, projectHref);
+  const items = getBreadcrumbItems(pathname, active, projectTitle, projectHref, isArchivedProject);
 
   return (
     <nav aria-label="Breadcrumb" className={className}>
@@ -44,7 +46,7 @@ export function WorkspaceBreadcrumbs({
               {item.href && !isCurrent ? (
                 <Link
                   href={item.href}
-                  className="inline-flex min-h-8 items-center truncate rounded px-0.5 transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex min-h-11 items-center truncate rounded px-0.5 transition-colors hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8"
                 >
                   {item.label}
                 </Link>
@@ -74,12 +76,33 @@ function getBreadcrumbItems(
   active: ReturnType<typeof findActiveItem>,
   projectTitle?: string,
   projectHref?: string,
+  isArchivedProject = false,
 ): BreadcrumbItem[] {
   if (projectHref) {
+    const rootItem: BreadcrumbItem = isArchivedProject
+      ? { label: "Archive Project", href: "/office/archive" }
+      : { label: "Semua Project", href: "/office/projects" };
     return [
-      { label: "Semua Project", href: "/office/projects" },
+      rootItem,
       { label: projectTitle ?? "Project", href: projectHref },
       { label: active?.item.label ?? "Overview & Area" },
+    ];
+  }
+  if (pathname.startsWith("/office/reports/") && pathname.slice("/office/reports/".length).replace(/\/+$/, "").length > 0) {
+    return [
+      { label: "Dashboard", href: "/office/dashboard" },
+      { label: "Laporan Harian", href: "/office/reports" },
+      { label: "Detail Laporan" },
+    ];
+  }
+  if (
+    pathname.startsWith("/office/site-manager-reports/") &&
+    pathname.slice("/office/site-manager-reports/".length).replace(/\/+$/, "").length > 0
+  ) {
+    return [
+      { label: "Dashboard", href: "/office/dashboard" },
+      { label: "Laporan Site Manager", href: "/office/site-manager-reports" },
+      { label: "Detail Laporan" },
     ];
   }
   if (pathname === "/office/projects") return [{ label: "Project" }, { label: "Semua Project" }];

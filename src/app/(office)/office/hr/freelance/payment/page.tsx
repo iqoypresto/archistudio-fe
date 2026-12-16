@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { PaymentWorkspaceContent } from "@/workspaces/office/features/freelance-payments/components/PaymentWorkspaceContent";
+import { AgentPaymentWorkspace } from "@/workspaces/office/features/agent-payments/components/AgentPaymentWorkspace";
 
 export const instant = false;
 
@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function FreelancePaymentPage() {
-  return <PaymentWorkspaceContent payeeType="FREELANCE" />;
+  return <AgentPaymentWorkspace payeeType="FREELANCE" />;
 }

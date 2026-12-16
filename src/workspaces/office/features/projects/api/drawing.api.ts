@@ -10,10 +10,18 @@ import { api } from "@/core/api/http-client";
 import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
 
 export const drawingApi = {
-  async getDrawings(projectId: string, params?: DrawingFilterParams, surface: ApiSurface = "office"): Promise<DrawingItem[]> {
+  async getDrawings(
+    projectId: string,
+    params?: DrawingFilterParams,
+    surface: ApiSurface = "office",
+    signal?: AbortSignal,
+  ): Promise<DrawingItem[]> {
     const response = await api.get<ApiResponse<DrawingItem[]>>(
       apiSurfacePath(surface, `/projects/${projectId}/drawings`),
-      { params: { ...params, includeArchived: params?.includeArchived ? "true" : undefined } },
+      {
+        params: { ...params, includeArchived: params?.includeArchived ? "true" : undefined },
+        signal,
+      },
     );
     return response.data.data;
   },

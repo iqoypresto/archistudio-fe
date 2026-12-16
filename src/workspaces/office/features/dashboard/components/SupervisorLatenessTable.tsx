@@ -60,6 +60,7 @@ export function SupervisorLatenessTable({ items, summary }: SupervisorLatenessTa
       <div className="divide-y divide-border/70 md:hidden">
         {sorted.map((spv) => {
           const { tone, label } = resolveTier(spv.disciplineTier);
+          const clampedPct = Math.min(Math.max(spv.onTimePercentage, 0), 100);
           return (
             <div key={spv.supervisorId} className="space-y-2.5 p-4">
               <div className="flex items-start justify-between gap-2">
@@ -91,10 +92,17 @@ export function SupervisorLatenessTable({ items, summary }: SupervisorLatenessTa
                   <span className="text-text-muted">Tingkat Ketepatan</span>
                   <span className="font-semibold text-text-primary">{spv.onTimePercentage}%</span>
                 </div>
-                <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  role="progressbar"
+                  aria-valuenow={clampedPct}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-label={`Tingkat ketepatan ${spv.supervisorName} sebesar ${clampedPct}%`}
+                  className="h-1.5 w-full overflow-hidden rounded-full bg-white/10"
+                >
                   <div
                     className={`h-full rounded-full ${tone === "danger" ? "bg-status-danger-fg/80" : "bg-text-primary/55"}`}
-                    style={{ width: `${Math.min(Math.max(spv.onTimePercentage, 0), 100)}%` }}
+                    style={{ width: `${clampedPct}%` }}
                   />
                 </div>
               </div>
@@ -127,6 +135,7 @@ export function SupervisorLatenessTable({ items, summary }: SupervisorLatenessTa
         <TableBody>
           {sorted.map((spv) => {
             const { tone, label } = resolveTier(spv.disciplineTier);
+            const clampedPct = Math.min(Math.max(spv.onTimePercentage, 0), 100);
             return (
               <TableRow
                 key={spv.supervisorId}
@@ -158,14 +167,21 @@ export function SupervisorLatenessTable({ items, summary }: SupervisorLatenessTa
                         {spv.onTimePercentage}%
                       </span>
                     </div>
-                    <div className="h-1 w-full overflow-hidden rounded-full bg-white/10">
+                    <div
+                      role="progressbar"
+                      aria-valuenow={clampedPct}
+                      aria-valuemin={0}
+                      aria-valuemax={100}
+                      aria-label={`Tingkat ketepatan ${spv.supervisorName} sebesar ${clampedPct}%`}
+                      className="h-1 w-full overflow-hidden rounded-full bg-white/10"
+                    >
                       <div
                         className={`h-full rounded-full ${
                           tone === "danger"
                             ? "bg-status-danger-fg/80"
                             : "bg-text-primary/55"
                         }`}
-                        style={{ width: `${Math.min(Math.max(spv.onTimePercentage, 0), 100)}%` }}
+                        style={{ width: `${clampedPct}%` }}
                       />
                     </div>
                   </div>

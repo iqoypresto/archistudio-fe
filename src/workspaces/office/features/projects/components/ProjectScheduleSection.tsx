@@ -63,12 +63,12 @@ export function ProjectScheduleSection({ register, control, errors }: ProjectSch
             control={control}
             render={({ field }) => (
               <Select value={field.value} onValueChange={(val: string | null) => val && field.onChange(val)}>
-                <SelectTrigger id="timezone" className="h-9 text-xs">
+                <SelectTrigger id="timezone" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
                   <SelectValue placeholder="Pilih Zona Waktu">
-                    {TIMEZONE_OPTIONS.find((t) => t.value === field.value)?.label}
+                    {TIMEZONE_OPTIONS.find((t) => t.value === field.value)?.label ?? "Pilih Zona Waktu"}
                   </SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent alignItemWithTrigger={false}>
                   {TIMEZONE_OPTIONS.map((tz) => (
                     <SelectItem key={tz.value} value={tz.value}>{tz.label}</SelectItem>
                   ))}

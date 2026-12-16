@@ -55,6 +55,7 @@ export function PeriodPdfExportContent({ projectId, mode }: { projectId: string;
   const dailyRangeMutation = useFetchDailyReportRangePdfMutation();
 
   const rangeDays = fromDate && toDate ? inclusiveDays(fromDate, toDate) : 0;
+  const isInvalidOrder = Boolean(fromDate && toDate && fromDate > toDate);
   const validRange = rangeDays > 0 && rangeDays <= 7;
   const isMonthly = mode === "monthly";
   const activeMutation = isMonthly ? monthlyMutation : dailyRangeMutation;
@@ -62,6 +63,9 @@ export function PeriodPdfExportContent({ projectId, mode }: { projectId: string;
   const error = activeMutation.error instanceof Error
     ? activeMutation.error.message
     : activeMutation.isError ? "Gagal membuat PDF. Silakan coba lagi." : null;
+  const updateMonth = (value: string) => { setMonth(value); monthlyMutation.reset(); };
+  const updateFromDate = (value: string) => { setFromDate(value); dailyRangeMutation.reset(); };
+  const updateToDate = (value: string) => { setToDate(value); dailyRangeMutation.reset(); };
 
   const applyDailyPreset = (preset: "last7" | "thisWeek" | "lastWeek") => {
     const today = getTodayInTimeZone(projectTimeZone);
@@ -112,37 +116,40 @@ export function PeriodPdfExportContent({ projectId, mode }: { projectId: string;
             <div className="flex flex-wrap gap-2">
               {isMonthly ? (
                 <>
-                  <Button type="button" variant="outline" size="sm" className="h-10 text-xs sm:h-8" onClick={() => setMonth(getMonthPreset(0, projectTimeZone))}>Bulan Ini</Button>
-                  <Button type="button" variant="outline" size="sm" className="h-10 text-xs sm:h-8" onClick={() => setMonth(getMonthPreset(-1, projectTimeZone))}>Bulan Lalu</Button>
+                  <Button type="button" variant="outline" size="sm" className="h-11 text-xs sm:h-9" onClick={() => updateMonth(getMonthPreset(0, projectTimeZone))}>Bulan Ini</Button>
+                  <Button type="button" variant="outline" size="sm" className="h-11 text-xs sm:h-9" onClick={() => updateMonth(getMonthPreset(-1, projectTimeZone))}>Bulan Lalu</Button>
                 </>
               ) : (
                 <>
-                  <Button type="button" variant="outline" size="sm" className="h-10 text-xs sm:h-8" onClick={() => applyDailyPreset("last7")}>7 Hari Terakhir</Button>
-                  <Button type="button" variant="outline" size="sm" className="h-10 text-xs sm:h-8" onClick={() => applyDailyPreset("thisWeek")}>Minggu Ini</Button>
-                  <Button type="button" variant="outline" size="sm" className="h-10 text-xs sm:h-8" onClick={() => applyDailyPreset("lastWeek")}>Minggu Lalu</Button>
+                  <Button type="button" variant="outline" size="sm" className="h-11 text-xs sm:h-9" onClick={() => applyDailyPreset("last7")}>7 Hari Terakhir</Button>
+                  <Button type="button" variant="outline" size="sm" className="h-11 text-xs sm:h-9" onClick={() => applyDailyPreset("thisWeek")}>Minggu Ini</Button>
+                  <Button type="button" variant="outline" size="sm" className="h-11 text-xs sm:h-9" onClick={() => applyDailyPreset("lastWeek")}>Minggu Lalu</Button>
                 </>
               )}
             </div>
           </div>
 
           {isMonthly ? (
-            <div className="max-w-sm space-y-1.5">
-              <Label className="text-xs font-medium">Bulan &amp; Tahun Kalender</Label>
-              <MonthYearSelect value={month} onChange={setMonth} />
-            </div>
+            <fieldset className="max-w-sm space-y-1.5">
+              <legend className="text-xs font-medium text-text-secondary">Bulan &amp; Tahun Kalender</legend>
+              <MonthYearSelect value={month} onChange={updateMonth} />
+            </fieldset>
           ) : (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="from-date" className="text-xs font-medium">Tanggal Awal</Label>
-                <Input id="from-date" type="date" required max={toDate || undefined} value={fromDate} className="h-11 sm:h-9 sm:text-xs" onChange={(e) => setFromDate(e.target.value)} />
+                <Input id="from-date" type="date" required max={toDate || undefined} value={fromDate} className="h-11 sm:h-9 sm:text-xs" onChange={(e) => updateFromDate(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="to-date" className="text-xs font-medium">Tanggal Akhir</Label>
-                <Input id="to-date" type="date" required min={fromDate || undefined} value={toDate} className="h-11 sm:h-9 sm:text-xs" onChange={(e) => setToDate(e.target.value)} />
+                <Input id="to-date" type="date" required min={fromDate || undefined} value={toDate} className="h-11 sm:h-9 sm:text-xs" onChange={(e) => updateToDate(e.target.value)} />
               </div>
             </div>
           )}
 
+          {!isMonthly && isInvalidOrder && (
+            <p role="alert" className="text-xs text-status-danger-fg">Tanggal mulai tidak boleh lebih akhir dari tanggal selesai.</p>
+          )}
           {!isMonthly && rangeDays > 7 && (
             <p role="alert" className="text-xs text-status-danger-fg">
               Rentang terpilih {rangeDays} hari melebihi batas maksimal 7 hari kalender.
@@ -177,7 +184,6 @@ export function PeriodPdfExportContent({ projectId, mode }: { projectId: string;
         <PeriodMonthlyPreviewPanel projectId={projectId} month={month} />
       ) : (
         <PeriodDailyPreviewPanel
-          key={`${projectId}:${fromDate}:${toDate}`}
           projectId={projectId}
           fromDate={fromDate}
           toDate={toDate}

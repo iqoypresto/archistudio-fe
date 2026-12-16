@@ -3,7 +3,7 @@ import { Input } from "@/shared/components/ui/input";
 import { SegmentedControl } from "@/shared/components/ui/SegmentedControl";
 import type { DashboardStatusFilter } from "@/workspaces/office/features/dashboard/types/dashboard.types";
 
-export type DisciplineTier = "ALL" | "GOOD" | "LOW";
+export type DisciplineTier = "ALL" | "GOOD" | "FAIR" | "LOW";
 
 const AREA_STATUS_OPTIONS = [
   { value: "ALL", label: "Semua" },
@@ -14,6 +14,7 @@ const AREA_STATUS_OPTIONS = [
 const TIER_OPTIONS = [
   { value: "ALL", label: "Semua" },
   { value: "GOOD", label: "≥ 80%" },
+  { value: "FAIR", label: "Cukup (60–79%)" },
   { value: "LOW", label: "< 60%" },
 ] as const;
 
@@ -33,6 +34,7 @@ export function DashboardAreaToolbar({
       <div className="relative w-full sm:max-w-xs">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-text-muted" />
         <Input
+          aria-label="Cari kode area, proyek, atau supervisor"
           value={search}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder="Cari kode area, proyek, atau supervisor..."
@@ -74,6 +76,7 @@ export function DashboardSupervisorToolbar({
           <Input
             type="date"
             aria-label="Dari tanggal"
+            max={dateTo || undefined}
             value={dateFrom}
             onChange={(e) => onDateFromChange(e.target.value)}
             className="h-11 w-full tabular-nums sm:h-9 sm:w-38 sm:text-xs"
@@ -85,6 +88,7 @@ export function DashboardSupervisorToolbar({
           <Input
             type="date"
             aria-label="Sampai tanggal"
+            min={dateFrom || undefined}
             value={dateTo}
             onChange={(e) => onDateToChange(e.target.value)}
             className="h-11 w-full tabular-nums sm:h-9 sm:w-38 sm:text-xs"
@@ -96,7 +100,7 @@ export function DashboardSupervisorToolbar({
         options={TIER_OPTIONS}
         value={tierFilter}
         onChange={onTierFilterChange}
-        className="grid w-full auto-cols-fr grid-flow-col sm:inline-flex sm:w-auto"
+        className="w-full sm:w-auto"
       />
     </div>
   );

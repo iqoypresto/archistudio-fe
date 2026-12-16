@@ -28,9 +28,10 @@ export const dashboardApi = {
   },
   /** Mengambil ringkasan metrik KPI dan status area harian (US-12). */
   async getDashboardSummary(params: DashboardSummaryParams): Promise<DashboardSummaryResponse> {
+    const trimmedSearch = params.search?.trim();
     const res = await api.get<ApiResponse<DashboardSummaryResponse>>("/office/dashboard/summary", {
       params: {
-        search: params.search,
+        ...(trimmedSearch ? { search: trimmedSearch } : {}),
         ...(params.projectId ? { projectId: params.projectId } : {}),
         ...(params.date ? { date: params.date } : {}),
         ...(params.statusFilter && params.statusFilter !== "ALL"
