@@ -1,5 +1,6 @@
 import type { CreateExpensePayload, ExpenseSubmissionPhase } from "../types/expense.types";
 import type { ExpenseFormValues } from "../schemas/expense.schema";
+import { uploadPhotoBatch } from "@/shared/lib/report-photo-upload";
 
 export interface UploadedExpenseProof {
   file: File; date: string; areaId: string; expenseId: string; storedFileId: string;
@@ -24,18 +25,29 @@ export async function submitExpenseWithProof(options: {
     receipt = { file: proof, sourceFiles: files, photos: [], date: values.expenseDate, areaId, expenseId: crypto.randomUUID(), storedFileId: "" };
   }
   let photos = receipt.photos ?? (receipt.storedFileId ? [{ file: receipt.file, storedFileId: receipt.storedFileId }] : []);
-  if (photos.length < files.length) options.onPhase("uploading");
-  for (const [index, file] of files.entries()) {
-    if (photos.some(photo => photo.file === file)) continue;
-    const uploaded = await options.upload(receipt.expenseId, file, index);
-    signal.throwIfAborted();
-    photos = [...photos, { file, storedFileId: uploaded.storedFileId }];
-    receipt = { ...receipt, photos, storedFileId: photos[0].storedFileId };
-    options.onUploaded(receipt);
-  }
+  const identity = receipt;
+  options.onUploaded(receipt);
+  const pending = files.map((file, index) => ({ file, index })).filter(item => !photos.some(photo => photo.file === item.file));
+  const failures: unknown[] = [];
+  if (pending.length) options.onPhase("uploading");
+  await uploadPhotoBatch(pending, async item => {
+    if (failures.length) return null;
+    try {
+      const uploaded = await options.upload(identity.expenseId, item.file, item.index);
+      signal.throwIfAborted();
+      photos = [...photos, { file: item.file, storedFileId: uploaded.storedFileId }];
+      receipt = { ...identity, photos, storedFileId: photos.find(photo => photo.file === proof)?.storedFileId ?? "" };
+      options.onUploaded(receipt);
+      return item;
+    } catch (error) { failures.push(error); return null; }
+  }, signal);
+  // Both workers must settle before retry becomes available; no late upload can race a retry.
+  signal.throwIfAborted();
+  if (failures.length) throw failures[0];
+  if (photos.length !== files.length) throw new Error("Sebagian bukti belum selesai diunggah. Coba lagi.");
   options.onPhase("saving");
   const ids = files.map(file => photos.find(photo => photo.file === file)!.storedFileId);
-  await options.save({ ...values, expenseId: receipt.expenseId, amount: Number(values.amount), proofStoredFileId: ids[0], proofStoredFileIds: ids });
+  await options.save({ ...values, expenseId: identity.expenseId, amount: Number(values.amount), proofStoredFileId: ids[0], proofStoredFileIds: ids });
   signal.throwIfAborted();
   return receipt;
 }

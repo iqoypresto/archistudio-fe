@@ -3,9 +3,9 @@ import type { ExpenseFormValues } from "../schemas/expense.schema";
 import type { ExpenseContext } from "../types/expense-context.types";
 
 export function ExpenseReviewDetails({ values, active }: { values: ExpenseFormValues; active: ExpenseContext["active"] }) {
-  return <dl className="min-w-0 space-y-4 rounded-xl border border-border bg-canvas p-4 text-sm leading-6">
+  return <dl className="min-w-0 space-y-4 spv-radius-control border border-border bg-canvas p-4 spv-text-label ">
     <div className="border-b border-border pb-4"><dt className="text-text-secondary">Total pengeluaran</dt>
-      <dd className="break-words text-3xl leading-tight font-bold tabular-nums">{rupiah(values.amount)}</dd></div>
+      <dd className="break-words spv-text-metric font-bold tabular-nums">{rupiah(values.amount)}</dd></div>
     <div><dt className="text-text-secondary">Project aktif</dt><dd className="break-words font-semibold">{active?.project.name}</dd></div>
     <div><dt className="text-text-secondary">Area aktif</dt><dd className="break-words font-semibold">{active?.area.name}</dd></div>
     <div className="grid grid-cols-2 gap-4">

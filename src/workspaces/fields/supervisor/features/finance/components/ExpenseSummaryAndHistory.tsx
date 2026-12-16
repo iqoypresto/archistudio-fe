@@ -1,39 +1,39 @@
 "use client";
-
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { Plus, Undo2, WalletCards } from "lucide-react";
 import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
-import { Button } from "@/shared/components/ui/button";
-import { SupervisorContentSkeleton } from "@/workspaces/fields/supervisor/components/SupervisorContentSkeleton";
+import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { useExpenseListQuery, useExpenseSummaryQuery } from "../hooks/expense.hooks";
 import type { useExpenseNavigation } from "../hooks/use-expense-navigation";
 import type { ExpenseContextItem } from "../types/expense-context.types";
-import { expenseDateLabel, mondayOf, shiftDays, todayJakarta } from "../lib/expense.utils";
+import { mondayOf, todayJakarta } from "../lib/expense.utils";
+import { expenseWeekRange } from "../lib/expense-period.utils";
 import { ExpenseSummaryCard } from "./ExpenseSummaryCard";
 import { ExpenseHistoryList } from "./ExpenseHistoryList";
+import { ExpensePeriodPicker } from "./ExpensePeriodPicker";
 
-export function ExpenseSummaryAndHistory({ context, navigation }: {
-  context: ExpenseContextItem; navigation: ReturnType<typeof useExpenseNavigation>;
+export function ExpenseSummaryAndHistory({ context, navigation, canCreate }: {
+  context: ExpenseContextItem; navigation: ReturnType<typeof useExpenseNavigation>; canCreate: boolean;
 }) {
   const { weekStart, page } = navigation;
   const list = useExpenseListQuery(context.project.id, context.area.id, weekStart, page);
   const summary = useExpenseSummaryQuery(context.project.id, context.area.id, weekStart);
-  return <div className="space-y-5">
-    <div className="flex items-center justify-between gap-2">
-      <Button type="button" variant="outline" size="icon" aria-label="Minggu sebelumnya" onClick={() => navigation.setWeek(shiftDays(weekStart, -7))}><ChevronLeft className="size-5" /></Button>
-      <p className="text-center text-sm font-medium">{expenseDateLabel(weekStart)}<span className="block text-text-secondary">sampai {expenseDateLabel(shiftDays(weekStart, 6))}</span></p>
-      <Button type="button" variant="outline" size="icon" aria-label="Minggu berikutnya" disabled={weekStart >= mondayOf(todayJakarta())} onClick={() => navigation.setWeek(shiftDays(weekStart, 7))}><ChevronRight className="size-5" /></Button>
-    </div>
-    <AsyncStateView isPlaceholderData={summary.isPlaceholderData} isFetching={summary.isFetching} isLoading={summary.isLoading} isError={summary.isError} error={summary.error} data={summary.data}
-      onRetry={() => void summary.refetch()} loadingFallback={<SupervisorContentSkeleton variant="summary" />}>
-      {data => <ExpenseSummaryCard summary={data} currentWeek={weekStart === mondayOf(todayJakarta())} />}
-    </AsyncStateView>
-    <section className="space-y-3">
-      <h2 className="text-xl font-bold">Riwayat Pengeluaran</h2>
-      <AsyncStateView isPlaceholderData={list.isPlaceholderData} isFetching={list.isFetching} isLoading={list.isLoading} isError={list.isError} error={list.error} data={list.data}
-        isEmpty={result => result.data.length === 0} onRetry={() => void list.refetch()}
-        loadingFallback={<SupervisorContentSkeleton variant="history" />}
-        emptyTitle="Belum ada pengeluaran" emptyDescription="Tidak ada transaksi untuk area dan minggu yang dipilih.">
-        {result => <ExpenseHistoryList key={`${context.area.id}:${weekStart}`} result={result} onPageChange={navigation.setPage} updating={list.isFetching} />}
+  const currentWeek = weekStart === mondayOf(todayJakarta());
+  return <div className="spv-finance-sections">
+    <section className="spv-finance-summary" aria-label="Ringkasan pengeluaran">
+      <div className="spv-finance-summary-heading"><div><h2>Total Pengeluaran</h2><p>{expenseWeekRange(weekStart)}</p></div>
+        <ExpensePeriodPicker key={context.area.id} projectId={context.project.id} areaId={context.area.id} week={weekStart} onSelect={navigation.setWeek} /></div>
+      {!currentWeek && <Button variant="outline" className="spv-finance-current" onClick={() => navigation.setWeek(mondayOf(todayJakarta()))}><Undo2 />Kembali ke Minggu Ini</Button>}
+      <AsyncStateView skeleton="summary" isPlaceholderData={summary.isPlaceholderData} isFetching={summary.isFetching} isLoading={summary.isLoading} isError={summary.isError} error={summary.error} data={summary.data} onRetry={() => void summary.refetch()}>
+        {data => <ExpenseSummaryCard summary={data} currentWeek={currentWeek} />}
+      </AsyncStateView>
+    </section>
+    {canCreate && <Link href="/fields/supervisor/finance/new" className={buttonVariants({ className: "spv-finance-create spv-touch w-full gap-2" })}><Plus />Catat Pengeluaran</Link>}
+    <section className="space-y-4"><h2 className="spv-finance-history-title">Riwayat Pengeluaran</h2>
+      <AsyncStateView skeleton="expenses" isPlaceholderData={list.isPlaceholderData} isFetching={list.isFetching} isLoading={list.isLoading} isError={list.isError} error={list.error} data={list.data}
+        onRetry={() => void list.refetch()}>
+        {result => result.data.length ? <ExpenseHistoryList key={`${context.area.id}:${weekStart}`} result={result} onPageChange={navigation.setPage} updating={list.isFetching} />
+          : <div className="spv-finance-empty"><WalletCards aria-hidden="true" /><p>Belum ada catatan pengeluaran untuk area dan minggu ini.</p></div>}
       </AsyncStateView>
     </section>
   </div>;

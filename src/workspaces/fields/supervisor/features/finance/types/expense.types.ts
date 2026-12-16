@@ -9,9 +9,10 @@ export interface ExpenseItem {
   expenseDate: string;
   amount: string;
   description: string;
+  createdAt?: string;
   proofStoredFileId: string;
   proofContentPath: string;
-  proofPhotos?: { storedFileId: string; sortOrder: number; contentPath: string }[];
+  proofPhotos?: { storedFileId: string; sortOrder: number; contentPath: string; fileName?: string | null; sizeBytes?: number | null; uploadedAt?: string | null }[];
   project: { id: string; code: string; name: string };
   area: { id: string; code: string; name: string };
   supervisor: { id: string; name: string };
@@ -24,6 +25,9 @@ export interface ExpenseSummary {
   totalAmount: string;
   categories: { category: ExpenseCategory; amount: string; count: number; percentage: number }[];
 }
+
+export interface ExpensePeriod { weekStart: string; weekEnd: string; totalAmount: string }
+export type ExpensePeriodsResponse = import("@/core/types/api.types").PaginatedResponse<ExpensePeriod> & { earliestWeek: string | null };
 
 export interface CreateExpensePayload {
   expenseId: string;

@@ -25,31 +25,31 @@ export function ExpenseSubmissionDialog({ values, active, phase, progress, error
     : phase === "failed" ? saveUncertain ? "Penyimpanan Belum Dapat Dipastikan" : "Pengeluaran Belum Tersimpan" : phase === "saving" ? "Menyimpan Pengeluaran" : "Mengunggah Bukti Foto";
   return <MotionConfig reducedMotion="user"><Dialog open={Boolean(values)} onOpenChange={open => { if (!open && !busy && phase !== "success") onCancel(); }}>
     <SupervisorDialogContent showCloseButton={reviewing} className="flex max-h-[calc(100dvh_-_2rem_-_env(safe-area-inset-top)_-_env(safe-area-inset-bottom))] min-h-0 w-[calc(100%_-_2rem)] min-w-0 max-w-md flex-col gap-4 overflow-hidden p-4 [overflow-wrap:anywhere] sm:max-w-md sm:p-5">
-      <DialogHeader className={reviewing ? "shrink-0 text-left" : "shrink-0 items-center pr-0 text-center"}><DialogTitle className="min-w-0 break-words text-xl leading-7">{title}</DialogTitle><DialogDescription className="text-base leading-6">
+      <DialogHeader className={reviewing ? "shrink-0 text-left" : "shrink-0 items-center pr-0 text-center"}><DialogTitle className="min-w-0 break-words spv-text-title ">{title}</DialogTitle><DialogDescription className="spv-text-body ">
         {reviewing ? `Periksa rincian sebelum mengunggah ${photoCount} foto bukti dan menyimpan catatan.` : busy ? "Tunggu hingga proses selesai."
           : phase === "success" ? "Catatan pengeluaran dan bukti foto sudah tersimpan." : saveUncertain ? "Respons server terputus. Coba lagi untuk memastikan catatan yang sama tersimpan tanpa membuat duplikat."
             : "Isian dan bukti yang berhasil diunggah tetap tersedia untuk dicoba kembali."}
       </DialogDescription></DialogHeader>
       {reviewing && values && <>
         <div className="min-h-0 min-w-0 overflow-y-auto overscroll-contain"><ExpenseReviewDetails values={values} active={active} /></div>
-        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3"><Button type="button" variant="outline" onClick={onCancel} className="min-h-12 min-w-0">Batal</Button>
-          <Button type="button" onClick={onConfirm} className="min-h-12 min-w-0 px-2 text-sm">Unggah & Simpan</Button></div>
+        <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-3"><Button type="button" variant="outline" onClick={onCancel} className="spv-touch min-w-0">Batal</Button>
+          <Button type="button" onClick={onConfirm} className="spv-touch min-w-0 px-2 spv-text-label">Unggah & Simpan</Button></div>
       </>}
       <AnimatePresence mode="wait" initial={false}>
         {!reviewing && <motion.div key={phase} initial={{ opacity: 0, y: reduced ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
           transition={{ duration: reduced ? 0.1 : 0.2 }} className="min-h-0 min-w-0 space-y-5 overflow-y-auto overscroll-contain py-3 text-center">
           <div className="flex justify-center" aria-hidden="true">
             {phase === "success" ? <motion.div initial={{ scale: reduced ? 1 : 0.75, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
-              transition={{ type: "spring", stiffness: 260, damping: 24 }} className="rounded-full bg-status-success-bg p-5 text-status-success-fg"><CheckCircle2 className="size-16" /></motion.div>
+              transition={{ type: "spring", stiffness: 260, damping: 24 }} className="spv-radius-pill bg-status-success-bg p-5 text-status-success-fg"><CheckCircle2 className="size-16" /></motion.div>
               : phase === "failed" ? <TriangleAlert className="size-16 text-status-danger-fg" />
                 : <ExpenseWritingIndicator />}
           </div>
-          <p role={phase === "failed" ? "alert" : "status"} aria-live="polite" className="break-words text-base leading-6">
+          <p role={phase === "failed" ? "alert" : "status"} aria-live="polite" className="break-words spv-text-body ">
             {phase === "uploading" ? progress === 100 ? "Memeriksa bukti di server…" : `Mengunggah bukti ${progress ?? 0}%` : phase === "saving" ? "Memastikan catatan tersimpan di server…"
               : phase === "success" ? "Membuka riwayat pengeluaran…" : error}
           </p>
           {phase === "uploading" && <Progress value={progress ?? 0} aria-label="Progres unggah bukti pengeluaran" />}
-          {phase === "failed" && <div className="flex gap-3"><Button type="button" variant="outline" onClick={onCancel} className="flex-1 px-2 text-sm">Kembali ke Form</Button>
+          {phase === "failed" && <div className="flex gap-3"><Button type="button" variant="outline" onClick={onCancel} className="flex-1 px-2 spv-text-label">Kembali ke Form</Button>
             <Button type="button" onClick={onConfirm} className="flex-1">Coba Lagi</Button></div>}
         </motion.div>}
       </AnimatePresence>

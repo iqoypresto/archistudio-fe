@@ -14,6 +14,7 @@ import { isExpenseSaveUncertain } from "../lib/expense-save-outcome";
 import { expenseFormSchema, type ExpenseFormValues } from "../schemas/expense.schema";
 import { submitExpenseWithProof, type UploadedExpenseProof } from "../lib/expense-submission";
 import { mondayOf, todayJakarta } from "../lib/expense.utils";
+import { expenseProofFileName } from "../lib/expense-proof-file-name";
 import type { ExpenseSubmissionPhase } from "../types/expense.types";
 import type { ExpenseContext } from "../types/expense-context.types";
 
@@ -71,15 +72,22 @@ export function useExpenseForm(active: ExpenseContext["active"]) {
     setController(requestController);
     const signal = AbortSignal.any([requestController.signal, getAuthSignal()]);
     let saving = false;
+    const previousFiles = uploaded?.sourceFiles ?? (uploaded ? [uploaded.file] : []);
+    const reusable = uploaded?.date === values.expenseDate && uploaded.areaId === active.area.id && previousFiles.length === proofs.length && proofs.every((file, index) => file === previousFiles[index]);
+    const fileProgress: number[] = proofs.map(file => reusable && (uploaded?.photos?.some(photo => photo.file === file) || uploaded?.file === file && uploaded.storedFileId) ? 100 : 0);
+    const reportProgress = (index: number, value: number) => {
+      fileProgress[index] = Math.max(fileProgress[index], Math.min(100, Math.max(0, value)));
+      setProgress(Math.round(fileProgress.reduce((sum, percent) => sum + percent, 0) / proofs.length));
+    };
     try {
-      setProgress(0);
+      setProgress(Math.round(fileProgress.reduce((sum, percent) => sum + percent, 0) / proofs.length));
       setPhase("uploading");
       setSubmissionError(null);
       setSaveUncertain(false);
       await submitExpenseWithProof({ proof, proofs, areaId: active.area.id, values, uploaded, signal,
         onUploaded: setUploaded, onPhase: next => { saving = next === "saving"; setPhase(next); },
         upload: (expenseId, file, index) => uploadApi.uploadFile({ purpose: "expense-proof", projectId: active.project.id,
-          areaId: active.area.id, expenseId, expenseDate: values.expenseDate }, file, file.type as "image/jpeg" | "image/png", value => setProgress(Math.round((index * 100 + value) / proofs.length)), file.name, undefined, signal),
+          areaId: active.area.id, expenseId, expenseDate: values.expenseDate }, file, file.type as "image/jpeg" | "image/png", value => reportProgress(index, value), expenseProofFileName(values.expenseDate, index + 1, file.type), undefined, signal),
         save: payload => mutation.mutateAsync({ ...payload, signal }),
       });
       if (signal.aborted || generation !== getAuthGeneration()) return;

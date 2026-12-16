@@ -15,8 +15,8 @@ export function ExpenseAmountInput({ value, onChange, onBlur, invalid, inputRef 
     const caret = expenseAmountCaret(formatExpenseAmount(digits), precedingDigits);
     requestAnimationFrame(() => { if (document.activeElement === input) input.setSelectionRange(caret, caret); });
   }
-  return <Input ref={inputRef} id="expense-amount" name="amount" type="text" inputMode="numeric" autoComplete="off"
+  return <div className="spv-expense-amount-input"><span aria-hidden="true">Rp</span><Input ref={inputRef} id="expense-amount" name="amount" type="text" inputMode="numeric" autoComplete="off"
     value={formatExpenseAmount(value)} onChange={change} onBlur={onBlur} placeholder="Contoh: 50.000"
     aria-invalid={invalid} aria-describedby={invalid ? "expense-amount-error" : undefined}
-    className="min-h-12 text-base tabular-nums" />;
+    className="spv-touch spv-text-body tabular-nums" /></div>;
 }

@@ -12,7 +12,7 @@ export function SupervisorExpenseNewPage() {
   return <AsyncStateView isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data}
     onRetry={() => void query.refetch()} isEmpty={context => !context.active}
     emptyTitle="Tidak ada penugasan aktif" emptyDescription="Pengeluaran baru memerlukan area aktif pada project yang berjalan. Riwayat tetap tersedia di halaman keuangan."
-    loadingFallback={<SupervisorContentSkeleton variant="form" />}>
+    loadingFallback={<SupervisorContentSkeleton variant="expense-form" />}>
     {context => <ExpenseNewContent active={context.active} />}
   </AsyncStateView>;
 }
