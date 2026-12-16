@@ -4,7 +4,7 @@ import { ProjectArchiveContent } from "@/workspaces/office/features/projects/com
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Arsip Proyek | ArchiStudio Office",
+  title: "Arsip Proyek",
 };
 
 export default function ProjectArchivePage() {

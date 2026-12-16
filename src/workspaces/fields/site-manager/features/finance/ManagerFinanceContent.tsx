@@ -2,7 +2,7 @@
 import { Button } from "@/shared/components/ui/button";
 import { ManagerHeader } from "../../shell/ManagerHeader";
 import { ManagerBackButton } from "../../shell/ManagerBackButton";
-import { managerWeekRange } from "../reports/lib/manager-obligation-display";
+import { managerWeekRange } from "./manager-finance-display";
 import { ManagerFinanceExport } from "./ManagerFinanceExport";
 import { ManagerFinancePanels } from "./ManagerFinancePanels";
 import { ManagerFinanceContextControls } from "./ManagerFinanceContextControls";

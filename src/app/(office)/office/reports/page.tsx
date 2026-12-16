@@ -4,7 +4,7 @@ import { OfficeReportListContent } from "@/workspaces/office/features/daily-repo
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Laporan Harian | ArchiStudio Office",
+  title: "Laporan Harian",
 };
 
 export default function OfficeReportsPage() {

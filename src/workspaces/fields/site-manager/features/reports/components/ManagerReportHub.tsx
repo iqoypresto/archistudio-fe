@@ -22,7 +22,7 @@ export function ManagerReportHub() {
   const projectFilter = <ManagerProjectFilterDrawer projects={query.data?.projects ?? []} projectId={projectId} onChange={id => change({ projectId: id })}
     loading={query.isLoading} failed={query.isError} onRetry={() => void query.refetch()} context={tab} />;
   return <div className="manager-report-hub"><Tabs value={tab} onValueChange={v => change({ tab: v })}>
-    <TabsList className="grid w-full grid-cols-2" aria-label="Jenis daftar laporan"><TabsTrigger value="obligations">Kewajiban{query.data ? ` (${query.data.summary.currentWeekMissing + query.data.summary.overdueMissing})` : ""}</TabsTrigger><TabsTrigger value="history">Riwayat{history.data ? ` (${history.data.meta.totalItems})` : ""}</TabsTrigger></TabsList>
+    <TabsList className="grid w-full grid-cols-2" aria-label="Jenis daftar laporan"><TabsTrigger value="obligations">Kewajiban{query.data ? ` (${query.data.summary.totalMissing})` : ""}</TabsTrigger><TabsTrigger value="history">Riwayat{history.data ? ` (${history.data.meta.totalItems})` : ""}</TabsTrigger></TabsList>
     <TabsContent value="obligations"><SiteManagerObligationList filters={{ projectId, page }} onPage={p => change({ page: String(p) })}
       projectFilter={projectFilter} /></TabsContent>
     <TabsContent value="history"><div className="manager-history-filters">{projectFilter}<ManagerReportTypeFilterDrawer type={type} onChange={value => change({ type: value })} />

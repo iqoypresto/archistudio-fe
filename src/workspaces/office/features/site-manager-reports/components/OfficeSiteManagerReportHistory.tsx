@@ -7,31 +7,9 @@ import { Button, buttonVariants } from "@/shared/components/ui/button";
 import { CachedAsyncStateView } from "@/shared/components/ui/CachedAsyncStateView";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { useOfficeSiteManagerReportHistoryQuery } from "@/workspaces/office/features/site-manager-reports/hooks/site-manager-report.hooks";
-import type {
-  SiteManagerReportListItem,
-  SiteManagerReportType,
-} from "@/workspaces/office/features/site-manager-reports/types/site-manager-report.types";
+import type { SiteManagerReportType } from "@/workspaces/office/features/site-manager-reports/types/site-manager-report.types";
 import { cn } from "@/shared/lib/cn";
-import { formatIdDate } from "@/shared/lib/formatters";
 import { OfficeSiteManagerReportFilters } from "./OfficeSiteManagerReportFilters";
-
-function formatSubmittedAt(iso: string): string {
-  return `${new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(iso))} WIB`;
-}
-
-function formatReportPeriod(item: SiteManagerReportListItem): string | null {
-  if (item.type === "WEEKLY" && item.routineWeekStart) {
-    return `Pekan ${formatIdDate(item.routineWeekStart)}`;
-  }
-  if (item.type === "URGENT" && item.eventDate) {
-    return `Kejadian ${formatIdDate(item.eventDate)}`;
-  }
-  return null;
-}
 
 export function OfficeSiteManagerReportHistory() {
   const [projectId, setProjectId] = useState<string | undefined>(undefined);
@@ -88,7 +66,9 @@ export function OfficeSiteManagerReportHistory() {
               {items.map((item) => {
                 const isUrgent = item.type === "URGENT";
                 const project = item.project ?? item.area.project;
-                const periodLabel = formatReportPeriod(item);
+                const periodLabel = item.periodLabel
+                  ? `${isUrgent ? "Kejadian" : "Pekan"} ${item.periodLabel}`
+                  : null;
                 const summaryText = item.preview || item.bodyBlocks?.[0]?.text;
                 const photoCount = item.photoCount ?? item.photos?.length ?? 0;
 
@@ -106,7 +86,7 @@ export function OfficeSiteManagerReportHistory() {
                           <StatusIndicator tone="danger">Terlambat</StatusIndicator>
                         )}
                         <span className="text-xs text-text-muted">
-                          {formatSubmittedAt(item.submittedAt)}
+                          {item.submittedAtLabel ?? item.submittedAt}
                         </span>
                       </div>
 

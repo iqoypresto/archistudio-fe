@@ -24,7 +24,13 @@ export interface SiteManagerReportListItem {
   id: string;
   type: SiteManagerReportType;
   routineWeekStart?: string | null;
+  routineWeekEnd?: string | null;
   eventDate?: string | null;
+  periodLabel?: string | null;
+  submittedAtLabel?: string;
+  typeLabel?: string;
+  statusLabel?: string;
+  statusTone?: "urgent" | "late" | "on-time";
   late?: boolean;
   preview?: string;
   photoCount?: number;

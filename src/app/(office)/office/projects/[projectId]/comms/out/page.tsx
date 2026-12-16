@@ -4,7 +4,7 @@ import { CommsContent } from "@/workspaces/office/features/projects/components/c
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Comms Out | ArchiStudio Office",
+  title: "Comms Out",
 };
 
 export default async function ProjectCommsOutPage({

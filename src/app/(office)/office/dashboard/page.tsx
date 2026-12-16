@@ -4,7 +4,7 @@ import { DashboardContent } from "@/workspaces/office/features/dashboard/compone
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Dashboard Monitoring | ArchiStudio Office",
+  title: "Dashboard",
 };
 
 export default function DashboardPage() {

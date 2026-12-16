@@ -17,7 +17,7 @@ interface Options { reportId: string; context: ManagerContextInput; values: Mana
   setPhotos: Dispatch<SetStateAction<ManagerPhoto[]>>; draftKey: string; onSession: () => void; onComplete: () => void; onUncertain: (value: boolean) => void }
 export function useManagerSubmission(options: Options) {
   const [state, setState] = useState<ManagerSubmitState>("idle");
-  const [submitted, setSubmitted] = useState<{ id: string; at: string } | null>(null);
+  const [submitted, setSubmitted] = useState<{ id: string; at: string; label?: string } | null>(null);
   // Activity preserves pages: a success notification must not replay after navigating back.
   useLayoutEffect(() => () => setSubmitted(null), []);
   const [error, setError] = useState<string | null>(null);
@@ -26,13 +26,13 @@ export function useManagerSubmission(options: Options) {
   const busy = useRef(false);
   const router = useRouter(); const cache = useQueryClient();
   const alive = () => getAuthGeneration() === generation;
-  const finish = async (id: string, at?: string) => {
+  const finish = async (id: string, at?: string, label?: string) => {
     await closeManagerOverlayBeforeNavigation();
     if (!alive()) return;
-    const report = at ? { submittedAt: at } : await siteManagerReportApi.getById(id, getAuthSignal());
+    const report = at && label ? { submittedAt: at, submittedAtLabel: label } : await siteManagerReportApi.getById(id, getAuthSignal());
     if (!alive()) return;
     options.onComplete(); options.onUncertain(false); setError(null); setState("submitted");
-    setSubmitted({ id, at: report.submittedAt });
+    setSubmitted({ id, at: report.submittedAt, label: report.submittedAtLabel });
     void cache.invalidateQueries({ queryKey: QUERY_KEYS.siteManagerReports.all });
     void cache.invalidateQueries({ queryKey: QUERY_KEYS.fieldBootstrap.all });
   };
@@ -80,7 +80,7 @@ export function useManagerSubmission(options: Options) {
         bodyBlocks: options.values.bodyBlocks, photos: uploaded.map((p, position) => ({ storedFileId: p.storedFileId!, caption: p.caption.trim(), position })),
         ...(options.context.type === "WEEKLY" ? { weekStart: options.context.weekStart } : { eventDate: options.context.eventDate }) };
       const report = options.context.type === "WEEKLY" ? await siteManagerReportApi.createWeekly(payload) : await siteManagerReportApi.createUrgent(payload);
-      await finish(report.id, report.submittedAt);
+      await finish(report.id, report.submittedAt, report.submittedAtLabel);
     } catch (e) {
       if (!alive() || signal.aborted) return;
       if (saving && (!(e instanceof ApiError) || e.statusCode >= 500 || e.code === "NETWORK_ERROR")) await reconcile();

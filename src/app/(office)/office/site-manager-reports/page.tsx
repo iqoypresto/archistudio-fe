@@ -4,7 +4,7 @@ import { OfficeSiteManagerReportListView } from "@/workspaces/office/features/si
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Laporan Site Manager | ArchiStudio Office",
+  title: "Laporan Site Manager",
 };
 
 export default function OfficeSiteManagerReportsPage() {

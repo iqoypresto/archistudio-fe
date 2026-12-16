@@ -8,28 +8,8 @@ import { buttonVariants } from "@/shared/components/ui/button";
 import { PageHeader } from "@/shared/components/ui/PageHeader";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { useOfficeSiteManagerReportDetailQuery } from "@/workspaces/office/features/site-manager-reports/hooks/site-manager-report.hooks";
-import type { SiteManagerReportListItem } from "@/workspaces/office/features/site-manager-reports/types/site-manager-report.types";
 import { cn } from "@/shared/lib/cn";
-import { formatIdDate } from "@/shared/lib/formatters";
 import { OfficeSiteManagerReportPhotos } from "./OfficeSiteManagerReportPhotos";
-
-function formatSubmittedAt(iso: string): string {
-  return `${new Intl.DateTimeFormat("id-ID", {
-    dateStyle: "medium",
-    timeStyle: "short",
-    timeZone: "Asia/Jakarta",
-  }).format(new Date(iso))} WIB`;
-}
-
-function formatDetailPeriod(report: SiteManagerReportListItem): string | null {
-  if (report.type === "WEEKLY" && report.routineWeekStart) {
-    return `Pekan mulai ${formatIdDate(report.routineWeekStart)}`;
-  }
-  if (report.type === "URGENT" && report.eventDate) {
-    return `Tanggal kejadian ${formatIdDate(report.eventDate)}`;
-  }
-  return null;
-}
 
 export function OfficeSiteManagerReportDetail({ reportId }: { reportId: string }) {
   const query = useOfficeSiteManagerReportDetailQuery(reportId);
@@ -72,7 +52,9 @@ export function OfficeSiteManagerReportDetail({ reportId }: { reportId: string }
         {(report) => {
           const isUrgent = report.type === "URGENT";
           const project = report.project ?? report.area.project;
-          const periodLabel = formatDetailPeriod(report);
+          const periodLabel = report.periodLabel
+            ? `${isUrgent ? "Tanggal kejadian" : "Periode"} ${report.periodLabel}`
+            : null;
 
           return (
             <article className="space-y-4">
@@ -107,7 +89,7 @@ export function OfficeSiteManagerReportDetail({ reportId }: { reportId: string }
                       {periodLabel}
                     </span>
                   )}
-                  <span>Dikirim {formatSubmittedAt(report.submittedAt)}</span>
+                  <span>Dikirim {report.submittedAtLabel ?? report.submittedAt}</span>
                 </div>
               </section>
 

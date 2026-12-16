@@ -4,7 +4,7 @@ import { SupervisorHistoryContent } from "@/workspaces/fields/supervisor/feature
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Riwayat Laporan | ArchiStudio Lapangan",
+  title: "Riwayat Laporan",
 };
 
 export default function SupervisorHistoryPage() {

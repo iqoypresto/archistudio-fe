@@ -4,7 +4,7 @@ import { AgentPaymentWorkspace } from "@/workspaces/office/features/agent-paymen
 export const instant = false;
 
 export const metadata: Metadata = {
-  title: "Pembayaran Agent | ArchiStudio Office",
+  title: "Pembayaran Agent",
 };
 
 export default function AgentPaymentPage() {
