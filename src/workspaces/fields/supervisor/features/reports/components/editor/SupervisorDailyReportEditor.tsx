@@ -173,10 +173,10 @@ export function SupervisorDailyReportEditor({ areaTask, reportDate }: { areaTask
   const returnToReportList = useCallback(() => { void leave("/fields/supervisor/reports"); }, [leave]);
   return <div className="report-form-theme space-y-4">
     <ReportContextCard projectName={areaTask.projectName} areaName={areaTask.areaName} reportDate={reportDate} />
-    {draft.draftNotice && <p role="status" className="rounded-xl bg-status-warning-bg px-3 py-2 text-sm text-status-warning-fg">{draft.draftNotice}</p>}
-    {draft.storageWarning && <p role="alert" className="rounded-xl bg-status-danger-bg px-3 py-2 text-sm text-status-danger-fg">{draft.storageWarning}</p>}
+    {draft.draftNotice && <p role="status" className="spv-radius-control bg-status-warning-bg px-3 py-2 spv-text-label text-status-warning-fg">{draft.draftNotice}</p>}
+    {draft.storageWarning && <p role="alert" className="spv-radius-control bg-status-danger-bg px-3 py-2 spv-text-label text-status-danger-fg">{draft.storageWarning}</p>}
     <ReportStepIndicator step={draft.step} />
-    {stepError && !isReadyLocally(photoQueue.items) && <p role="alert" className="rounded-xl bg-status-danger-bg p-3 text-sm font-medium text-status-danger-fg">{stepError}</p>}
+    {stepError && !isReadyLocally(photoQueue.items) && <p role="alert" className="spv-radius-control bg-status-danger-bg p-3 spv-text-label font-medium text-status-danger-fg">{stepError}</p>}
     {draft.step === 1 && <><ReportTypeSwitch value={reportType} disabled={isBusy} onChange={(type) => form.setValue("reportType", type, { shouldValidate: true })} /><Card className="border border-border bg-surface"><CardContent className="space-y-5 pt-5">{reportType === "WORK" ? <WorkReportFields form={form} disabled={isBusy} /> : <NoWorkReportFields form={form} disabled={isBusy} />}</CardContent></Card></>}
     {draft.step === 2 && <Card className="border border-border bg-surface"><CardContent className="pt-5"><PhotoUploadQueue items={photoQueue.items} disabled={isBusy} onAddFiles={photoQueue.addFiles} onReplaceFile={photoQueue.replacePhotoFile} onRetry={(id) => { void photoQueue.retryPhoto(id); }} onCaptionChange={photoQueue.updateCaption} onRemove={photoQueue.removePhoto} /></CardContent></Card>}
     {draft.step === 3 && <ReportReview values={form.getValues()} photos={photoQueue.items} signerName={user?.name ?? "Supervisor"} signerTitle={user?.jobTitle ?? "Supervisor Lapangan"} late={late} onEdit={(step) => { void stepper.goTo(STEP_IDS[step - 1]); }} />}

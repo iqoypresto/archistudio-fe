@@ -10,8 +10,8 @@ export function ReportContextCard({ projectName, areaName, reportDate }: {
   reportDate: string;
 }) {
   return (
-    <section aria-label="Informasi laporan" className="overflow-hidden rounded-xl border border-[var(--project-border)] bg-[var(--project-surface)] shadow-[var(--project-card-shadow)]">
-      <table className="w-full table-fixed border-collapse text-[13px] leading-[1.125rem]">
+    <section aria-label="Informasi laporan" className="overflow-hidden spv-radius-control border border-[var(--project-border)] bg-[var(--project-surface)] shadow-[var(--project-card-shadow)]">
+      <table className="w-full table-fixed border-collapse spv-text-label ">
         <caption className="sr-only">Informasi laporan baru</caption>
         <tbody>
           <InfoRow label="Proyek" value={projectName} prominent />
@@ -30,7 +30,7 @@ function InfoRow({ label, value, prominent = false }: {
 }) {
   return (
     <tr className="border-b border-[var(--project-border)] last:border-b-0">
-      <th scope="row" className="w-20 px-3 py-2 text-left align-top text-[13px] font-medium text-[var(--project-text-secondary)]">
+      <th scope="row" className="w-20 px-3 py-2 text-left align-top spv-text-label font-medium text-[var(--project-text-secondary)]">
         {label}
       </th>
       <td className={`break-words px-3 py-2 align-top ${prominent ? "font-bold text-[var(--project-text-heading)]" : "font-medium text-[var(--project-text-body)]"}`}>

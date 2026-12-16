@@ -36,22 +36,22 @@ export function WorkReportFields({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label id="weather-label" className="text-base font-semibold">Cuaca Lapangan</Label>
+        <Label id="weather-label" className="spv-text-body font-semibold">Cuaca Lapangan</Label>
         <RadioGroup aria-labelledby="weather-label" name="weather" value={selectedWeather} disabled={disabled}
-          onValueChange={value => { if (value === "CERAH" || value === "BERAWAN" || value === "HUJAN") setValue("weather", value, { shouldValidate: true }); }} className="grid grid-cols-3 gap-2.5">
-          {WEATHER_OPTIONS.map(option => <RadioGroupItem key={option.value} value={option.value} className="flex min-h-20 flex-col items-center justify-center gap-1 text-sm font-semibold">
+          onValueChange={value => { if (value === "CERAH" || value === "BERAWAN" || value === "HUJAN") setValue("weather", value, { shouldValidate: true }); }} className="grid grid-cols-3 gap-3">
+          {WEATHER_OPTIONS.map(option => <RadioGroupItem key={option.value} value={option.value} className="flex min-h-20 flex-col items-center justify-center gap-1 spv-text-label font-semibold">
             <option.icon className="size-5" /><span>{option.label}</span>
           </RadioGroupItem>)}
         </RadioGroup>
         {errors.weather && (
-          <p className="text-sm font-medium text-status-danger-fg">
+          <p className="spv-text-label font-medium text-status-danger-fg">
             {errors.weather.message}
           </p>
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="workerCount" className="text-base font-semibold text-text-primary">
+      <div className="space-y-2">
+        <Label htmlFor="workerCount" className="spv-text-body font-semibold text-text-primary">
           Jumlah Pekerja Hadir
         </Label>
         <Input
@@ -60,18 +60,18 @@ export function WorkReportFields({
           inputMode="numeric"
           min={0}
           disabled={disabled}
-          className="min-h-12 font-mono text-base tabular-nums"
+          className="spv-touch tabular-nums spv-text-body tabular-nums"
           {...register("workerCount", { valueAsNumber: true })}
         />
         {errors.workerCount && (
-          <p className="text-sm font-medium text-status-danger-fg">
+          <p className="spv-text-label font-medium text-status-danger-fg">
             {errors.workerCount.message}
           </p>
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="progressText" className="text-base font-semibold text-text-primary">
+      <div className="space-y-2">
+        <Label htmlFor="progressText" className="spv-text-body font-semibold text-text-primary">
           Uraian pekerjaan hari ini
         </Label>
         <Textarea
@@ -80,19 +80,19 @@ export function WorkReportFields({
           maxLength={500}
           disabled={disabled}
           placeholder="Contoh: Pengecoran sloof zona barat selesai 80%"
-          className="w-full rounded-xl border-border bg-surface-input p-3 text-base text-text-primary focus-visible:ring-ring"
+          className="w-full spv-radius-control border-border bg-surface-input p-3 spv-text-body text-text-primary focus-visible:ring-ring"
           {...register("progressText")}
         />
-        <p className="text-right text-xs tabular-nums text-text-secondary">{progressText.length}/500</p>
+        <p className="text-right spv-text-label tabular-nums text-text-secondary">{progressText.length}/500</p>
         {errors.progressText && (
-          <p className="text-sm font-medium text-status-danger-fg">
+          <p className="spv-text-label font-medium text-status-danger-fg">
             {errors.progressText.message}
           </p>
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="obstaclesText" className="text-base font-semibold text-text-primary">
+      <div className="space-y-2">
+        <Label htmlFor="obstaclesText" className="spv-text-body font-semibold text-text-primary">
           Hambatan / Kendala
         </Label>
         <Textarea
@@ -100,18 +100,18 @@ export function WorkReportFields({
           rows={2}
           disabled={disabled}
           placeholder="Tulis kendala atau 'Tidak ada'"
-          className="w-full rounded-xl border-border bg-surface-input p-3 text-base text-text-primary focus-visible:ring-ring"
+          className="w-full spv-radius-control border-border bg-surface-input p-3 spv-text-body text-text-primary focus-visible:ring-ring"
           {...register("obstaclesText")}
         />
         {errors.obstaclesText && (
-          <p className="text-sm font-medium text-status-danger-fg">
+          <p className="spv-text-label font-medium text-status-danger-fg">
             {errors.obstaclesText.message}
           </p>
         )}
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="tomorrowPlanText" className="text-base font-semibold text-text-primary">
+      <div className="space-y-2">
+        <Label htmlFor="tomorrowPlanText" className="spv-text-body font-semibold text-text-primary">
           Rencana Pekerjaan Besok
         </Label>
         <Textarea
@@ -119,11 +119,11 @@ export function WorkReportFields({
           rows={2}
           disabled={disabled}
           placeholder="Contoh: Lanjut pemasangan bekisting kolom lantai 1"
-          className="w-full rounded-xl border-border bg-surface-input p-3 text-base text-text-primary focus-visible:ring-ring"
+          className="w-full spv-radius-control border-border bg-surface-input p-3 spv-text-body text-text-primary focus-visible:ring-ring"
           {...register("tomorrowPlanText")}
         />
         {errors.tomorrowPlanText && (
-          <p className="text-sm font-medium text-status-danger-fg">
+          <p className="spv-text-label font-medium text-status-danger-fg">
             {errors.tomorrowPlanText.message}
           </p>
         )}

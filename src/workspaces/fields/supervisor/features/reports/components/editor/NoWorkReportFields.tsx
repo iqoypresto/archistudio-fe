@@ -26,10 +26,10 @@ export function NoWorkReportFields({
   return (
     <div className="space-y-4">
       <div className="space-y-2">
-        <Label className="text-base font-semibold text-text-primary">
+        <Label className="spv-text-body font-semibold text-text-primary">
           Alasan Tidak Ada Pekerjaan
         </Label>
-        <div className="grid grid-cols-2 gap-2.5">
+        <div className="grid grid-cols-2 gap-3">
           {NO_WORK_REASONS.map((reason) => {
             const active =
               reason === "Lainnya"
@@ -51,9 +51,9 @@ export function NoWorkReportFields({
                   })
                 }
                 className={cn(
-                  "h-auto min-h-12 rounded-xl px-3 py-2 text-base font-medium transition-colors",
+                  "h-auto spv-touch spv-radius-control px-3 py-2 spv-text-body font-medium transition-colors",
                   active
-                    ? "border-[#c98f6d] bg-primary-soft font-semibold text-primary shadow-2xs"
+                    ? "border-[var(--spv-project-border)] bg-primary-soft font-semibold text-primary shadow-2xs"
                     : "border-border bg-surface-input text-text-secondary hover:bg-surface-active/60"
                 )}
               >
@@ -64,8 +64,8 @@ export function NoWorkReportFields({
         </div>
       </div>
 
-      <div className="space-y-1.5">
-        <Label htmlFor="noWorkReason" className="text-base font-semibold text-text-primary">
+      <div className="space-y-2">
+        <Label htmlFor="noWorkReason" className="spv-text-body font-semibold text-text-primary">
           Keterangan Alasan
         </Label>
         <Textarea
@@ -73,11 +73,11 @@ export function NoWorkReportFields({
           rows={3}
           disabled={disabled}
           placeholder="Jelaskan kondisi lapangan (wajib disertai minimal 1 foto bukti)"
-          className="w-full rounded-xl border-border bg-surface-input p-3 text-base text-text-primary focus-visible:ring-ring"
+          className="w-full spv-radius-control border-border bg-surface-input p-3 spv-text-body text-text-primary focus-visible:ring-ring"
           {...register("noWorkReason")}
         />
         {errors.noWorkReason && (
-          <p className="text-sm font-medium text-status-danger-fg">
+          <p className="spv-text-label font-medium text-status-danger-fg">
             {errors.noWorkReason.message}
           </p>
         )}

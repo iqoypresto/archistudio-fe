@@ -17,6 +17,6 @@ export function useMyReportWorkItemsQuery(query: ListMyReportWorkItemsQuery, ena
     placeholderData: scopedPlaceholder(QUERY_KEYS.reportObligations.workItems(query), { fields: ["page", "status"] }),
     queryKey: QUERY_KEYS.reportObligations.workItems(query),
     enabled,
-    queryFn: () => reportObligationApi.listMyReportWorkItems(query),
+    queryFn: ({ signal }) => reportObligationApi.listMyReportWorkItems(query, signal),
   });
 }

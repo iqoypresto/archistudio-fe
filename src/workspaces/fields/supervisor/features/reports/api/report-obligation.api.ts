@@ -14,10 +14,10 @@ class ReportObligationApi {
     return res.data.data;
   }
 
-  async listMyReportWorkItems(query: ListMyReportWorkItemsQuery): Promise<PaginatedSupervisorReportWorkItems> {
+  async listMyReportWorkItems(query: ListMyReportWorkItemsQuery, signal?: AbortSignal): Promise<PaginatedSupervisorReportWorkItems> {
     const res = await api.get<PaginatedSupervisorReportWorkItems>(
       "/fields/supervisor/reports/my-obligations",
-      { params: query },
+      { params: query, signal },
     );
     return res.data;
   }

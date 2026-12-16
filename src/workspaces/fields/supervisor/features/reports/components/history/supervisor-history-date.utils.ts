@@ -47,6 +47,13 @@ export function formatSupervisorHistoryDate(dateKey: string): string {
   });
 }
 
+export function formatSupervisorSubmittedAt(value: string | null, timezone = BUSINESS_TIME_ZONE): string {
+  if (!value || Number.isNaN(Date.parse(value))) return "Waktu kirim tidak tersedia";
+  const parts = new Intl.DateTimeFormat("id-ID", { timeZone: timezone, hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZoneName: "short" }).formatToParts(new Date(value));
+  const part = (name: string) => parts.find(entry => entry.type === name)?.value ?? "";
+  return `Dikirim ${part("hour")}:${part("minute")} ${part("timeZoneName")}`;
+}
+
 export function formatSupervisorHistoryDateRange(from?: string, to?: string): string {
   if (from && to) {
     return `${supervisorDateLabel(from)} – ${supervisorDateLabel(to)}`;

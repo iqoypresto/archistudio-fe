@@ -45,43 +45,43 @@ export function PhotoUploadQueue({ items, disabled, onAddFiles, onReplaceFile, o
     else void onAddFiles(files);
   }
   return <div className="space-y-4">
-    <div className="rounded-2xl border border-dashed border-primary/70 bg-surface-input px-4 py-5 text-center">
+    <div className="spv-radius-card border border-dashed border-primary/70 bg-surface-input px-4 py-5 text-center">
       <Camera aria-hidden="true" className="mx-auto size-10 text-primary" />
-      <Button type="button" disabled={disabled || !canAddMore} onClick={openAddPicker} className="mt-3 min-h-11 rounded-xl bg-primary px-5 text-base font-semibold text-primary-foreground">
+      <Button type="button" disabled={disabled || !canAddMore} onClick={openAddPicker} className="mt-3 spv-touch spv-radius-control bg-primary px-5 spv-text-body font-semibold text-primary-foreground">
         {canAddMore ? "Ambil atau Pilih Foto" : "Maksimal 15 Foto Tercapai"}
       </Button>
-      <p className="mt-2 text-sm text-text-secondary">Minimal 1, maksimal 15 foto</p>
+      <p className="mt-2 spv-text-label text-text-secondary">Minimal 1, maksimal 15 foto</p>
       <Input ref={inputRef} type="file" accept="image/jpeg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif" multiple className="hidden" onChange={(event) => {
         handleFileSelection(event.target.files);
         event.target.value = "";
       }} />
     </div>
-    <p className="text-sm font-medium text-text-primary">{items.length} dari {MAX_REPORT_PHOTOS} foto</p>
+    <p className="spv-text-label font-medium text-text-primary">{items.length} dari {MAX_REPORT_PHOTOS} foto</p>
     <div className="grid grid-cols-2 gap-3">
-      {items.map((item, index) => <article key={item.id} className="min-w-0 space-y-2 rounded-2xl border border-border bg-surface p-2 shadow-xs">
-        <div className="relative aspect-square overflow-hidden rounded-xl bg-secondary">
+      {items.map((item, index) => <article key={item.id} className="min-w-0 space-y-2 spv-radius-card border border-border bg-surface p-2 shadow-xs">
+        <div className="relative aspect-square overflow-hidden spv-radius-control bg-secondary">
           {item.previewUrl && !["image/heic", "image/heif"].includes(item.contentType) && <Image src={item.previewUrl} alt={`Foto laporan ${index + 1}`} fill unoptimized sizes="(max-width: 640px) 45vw, 240px" className="object-cover" />}
           {item.status === "uploaded" && item.storedFileId && ["image/heic", "image/heif"].includes(item.contentType)
             ? <StoredFileImage contentPath={`/files/${item.storedFileId}/content`} variant="thumb" alt={`Foto laporan ${index + 1}`} className="size-full object-cover" fallbackClassName="size-full" />
-            : (!item.previewUrl || ["image/heic", "image/heif"].includes(item.contentType)) && <div className="grid h-full place-items-center p-2 text-center text-sm text-text-secondary">{item.storedFileId ? "Foto tersimpan" : item.file ? "Foto iPhone siap dikirim" : "Foto perlu dipilih ulang"}</div>}
-          <Button type="button" aria-label={`Hapus foto ${index + 1}`} disabled={disabled || item.status === "uploading"} onClick={() => onRemove(item.id)} variant="secondary" size="icon" className="absolute right-2 top-2 !size-11 !min-h-11 !min-w-11 rounded-full bg-surface text-primary shadow">
+            : (!item.previewUrl || ["image/heic", "image/heif"].includes(item.contentType)) && <div className="grid h-full place-items-center p-2 text-center spv-text-label text-text-secondary">{item.storedFileId ? "Foto tersimpan" : item.file ? "Foto iPhone siap dikirim" : "Foto perlu dipilih ulang"}</div>}
+          <Button type="button" aria-label={`Hapus foto ${index + 1}`} disabled={disabled || item.status === "uploading"} onClick={() => onRemove(item.id)} variant="secondary" size="icon" className="absolute right-2 top-2 !size-11 !spv-touch !spv-touch spv-radius-pill bg-surface text-primary shadow">
             <Trash2 aria-hidden="true" className="size-4" />
           </Button>
           {item.status === "uploading" && <Progress value={item.progress} aria-label={`Progres unggah foto ${index + 1}`} className="absolute inset-x-2 bottom-2 w-auto" />}
         </div>
-        <div role="status" className="flex min-h-8 w-full flex-col items-stretch gap-2 text-sm [&_[data-slot=badge]]:w-full [&_[data-slot=badge]]:justify-center [&_[data-slot=badge]]:whitespace-normal">
-          <StatusBadge className="h-auto min-h-8 w-full justify-center whitespace-normal px-2 py-1 text-center text-sm leading-5" tone={item.status === "failed" ? "danger" : item.status === "uploaded" ? "success" : item.status === "local" ? "muted" : "info"}>
+        <div role="status" className="flex spv-touch w-full flex-col items-stretch gap-2 spv-text-label [&_[data-slot=badge]]:w-full [&_[data-slot=badge]]:justify-center [&_[data-slot=badge]]:whitespace-normal">
+          <StatusBadge className="h-auto spv-touch w-full justify-center whitespace-normal px-2 py-1 text-center spv-text-label " tone={item.status === "failed" ? "danger" : item.status === "uploaded" ? "success" : item.status === "local" ? "muted" : "info"}>
             {item.status === "compressing" || item.status === "signing" ? <><Loader2 className="mr-1 inline size-3 animate-spin" />Menyiapkan…</> : item.status === "failed" ? "Gagal" : item.status === "uploading" ? (item.progress > 0 ? `Mengunggah ${item.progress}%` : "Mengunggah…") : item.status === "uploaded" ? "Terunggah" : "Siap dikirim"}
           </StatusBadge>
           {item.status === "failed" && item.file && <Button type="button" disabled={disabled} variant="outline" className="w-full whitespace-normal font-semibold text-status-danger-fg underline disabled:opacity-50" onClick={() => onRetry(item.id)}>Coba lagi</Button>}
           {item.status === "failed" && !item.file && <Button type="button" disabled={disabled} variant="outline" className="w-full whitespace-normal font-semibold text-primary underline disabled:opacity-50" onClick={() => openReplacementPicker(item.id)}>Pilih ulang</Button>}
         </div>
         <div className="space-y-2">
-          {item.caption.trim() && <p className="line-clamp-2 break-words px-1 text-sm leading-5 text-text-secondary">{item.caption}</p>}
-          <Button type="button" variant="outline" disabled={disabled} onClick={() => setCaptionId(item.id)} className="h-auto min-h-11 w-full whitespace-normal px-2 text-sm"><Pencil className="size-4 shrink-0" />{item.caption ? "Edit" : "Tambah"} keterangan</Button>
+          {item.caption.trim() && <p className="line-clamp-2 break-words px-1 spv-text-label text-text-secondary">{item.caption}</p>}
+          <Button type="button" variant="outline" disabled={disabled} onClick={() => setCaptionId(item.id)} className="h-auto spv-touch w-full whitespace-normal px-2 spv-text-label"><Pencil className="size-4 shrink-0" />{item.caption ? "Edit" : "Tambah"} keterangan</Button>
         </div>
       </article>)}
-      {items.length > 0 && canAddMore && <Button type="button" disabled={disabled} onClick={openAddPicker} variant="outline" aria-label="Tambah foto" className="grid h-auto aspect-square place-items-center rounded-2xl border border-dashed border-primary/70 text-primary"><Camera aria-hidden="true" className="size-9" /></Button>}
+      {items.length > 0 && canAddMore && <Button type="button" disabled={disabled} onClick={openAddPicker} variant="outline" aria-label="Tambah foto" className="grid h-auto aspect-square place-items-center spv-radius-card border border-dashed border-primary/70 text-primary"><Camera aria-hidden="true" className="size-9" /></Button>}
     </div>
     {captionPhoto && <PhotoCaptionDialog key={captionPhoto.id} photo={captionPhoto} index={items.findIndex(item => item.id === captionPhoto.id)} total={items.length} disabled={disabled} onClose={() => setCaptionId(null)} onSave={onCaptionChange} />}
   </div>;

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { SupervisorPageLayout, SupervisorPageTitle } from "@/workspaces/fields/supervisor/shell/SupervisorPageLayout";
 import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/supervisor/components/SupervisorAsyncStateView";
 import { Button } from "@/shared/components/ui/button";
-import { ServerPagination } from "@/shared/components/ui/ServerPagination";
+import { SupervisorPagination } from "@/workspaces/fields/supervisor/components/SupervisorPagination";
 import { SupervisorContentSkeleton } from "../../../../components/SupervisorContentSkeleton";
 import { useMyReportWorkItemsQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-obligations";
 import { ReportObligationCard } from "./ReportObligationCard";
@@ -21,12 +21,14 @@ export function SupervisorReportObligationsContent() {
 
   return (
     <SupervisorPageLayout
-      headerContent={<SupervisorPageTitle>Laporan</SupervisorPageTitle>}
+      headerContent={<SupervisorPageTitle>Laporan Harian</SupervisorPageTitle>}
       overlap="raised"
     >
       <div className="space-y-5">
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-[var(--project-text-secondary)]">Kewajiban dan laporan terlambat</p>
+        <div className="spv-obligation-toolbar">
+          <h2>Laporan Tertunda <span data-pending-count aria-label="Jumlah laporan tertunda" aria-busy={isRefreshing}>
+            {workItemsQuery.isError ? "—" : workItemsQuery.data?.meta.totalItems ?? "…"}
+          </span></h2>
           <Button type="button" variant="outline" onClick={refreshList} disabled={isRefreshing}>
             <RefreshCw className={`size-4 ${isRefreshing ? "animate-spin motion-reduce:animate-none" : ""}`} /> Segarkan
           </Button>
@@ -41,12 +43,12 @@ export function SupervisorReportObligationsContent() {
           onRetry={() => void workItemsQuery.refetch()}
           loadingFallback={<SupervisorContentSkeleton variant="reports" />}
           emptyTitle="Tidak ada laporan yang perlu ditindaklanjuti"
-          emptyDescription="Kewajiban yang belum dikirim dan laporan terlambat akan muncul di sini."
+          emptyDescription="Semua kewajiban telah dipenuhi. Laporan terkirim tersedia di Riwayat."
         >
           {(result) => (
             <div className="space-y-3">
               {result.data.map((item) => <ReportObligationCard key={item.id} item={item} />)}
-              <ServerPagination meta={result.meta} onPageChange={setPage} isUpdating={workItemsQuery.isPlaceholderData} />
+              <SupervisorPagination meta={result.meta} onPageChange={setPage} isUpdating={workItemsQuery.isPlaceholderData} />
             </div>
           )}
         </AsyncStateView>

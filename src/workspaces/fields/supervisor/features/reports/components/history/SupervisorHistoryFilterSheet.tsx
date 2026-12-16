@@ -67,23 +67,23 @@ export function SupervisorHistoryFilterSheet({
       <SheetContent
         side="bottom"
         closeButtonLabel="Tutup filter"
-        overlayClassName="bg-black/55 backdrop-blur-none supports-backdrop-filter:backdrop-blur-none"
-        className="supervisor-ui max-h-[88svh] gap-3 overflow-y-auto rounded-t-[1.5rem] border border-[#e8d9cf] bg-[#fffaf7] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 text-[#1d1c1b] shadow-[0_-16px_40px_rgba(29,28,27,0.2)]"
+        overlayClassName="bg-[var(--spv-overlay-bg)] backdrop-blur-none supports-backdrop-filter:backdrop-blur-none"
+        className="supervisor-ui spv-panel-top max-h-[88svh] gap-3 overflow-y-auto border border-[var(--spv-project-border)] bg-[var(--spv-popover)] px-4 pb-[calc(env(safe-area-inset-bottom)+1rem)] pt-2 text-[var(--spv-project-text-heading)] shadow-[var(--spv-sheet-shadow)]"
       >
-        <div aria-hidden="true" className="mx-auto h-1.5 w-12 shrink-0 rounded-full bg-[#d8c3b6]" />
+        <div aria-hidden="true" className="mx-auto h-1.5 w-12 shrink-0 spv-radius-pill bg-[var(--spv-project-border)]" />
         <SheetHeader className="px-1 pb-1 pt-5">
-          <SheetTitle className="text-xl font-bold text-[#1d1c1b]">Filter laporan</SheetTitle>
-          <SheetDescription className="text-sm leading-5 text-[#64564d]">
+          <SheetTitle className="spv-text-title font-bold text-[var(--spv-project-text-heading)]">Filter laporan</SheetTitle>
+          <SheetDescription className="spv-text-label text-[var(--spv-project-text-secondary)]">
             Atur urutan tanggal atau pilih rentang laporan.
           </SheetDescription>
         </SheetHeader>
 
         <div className="grid min-w-0 gap-4 px-1">
-          <label className="grid min-w-0 gap-1.5 text-sm font-semibold">
+          <label className="grid min-w-0 gap-2 spv-text-label font-semibold">
             Urutkan tanggal
             <Select value={draft.sortOrder ?? "desc"} onValueChange={changeSortOrder}>
-              <SelectTrigger aria-label="Urutan tanggal laporan" className="min-h-12 min-w-0 border-[#e8d9cf] bg-white text-base text-[#1d1c1b]">
-                <SelectValue />
+              <SelectTrigger aria-label="Urutan tanggal laporan" className="spv-touch min-w-0 border-[var(--spv-project-border)] bg-white spv-text-body text-[var(--spv-project-text-heading)]">
+                <SelectValue>{draft.sortOrder === "asc" ? "Terlama" : "Terbaru"}</SelectValue>
               </SelectTrigger>
               <SelectContent className="supervisor-ui">
                 <SelectItem value="desc">Terbaru</SelectItem>
@@ -93,13 +93,13 @@ export function SupervisorHistoryFilterSheet({
           </label>
 
           <fieldset className="grid min-w-0 gap-2">
-            <legend className="mb-1 text-sm font-semibold text-[#1d1c1b]">Rentang tanggal</legend>
+            <legend className="mb-1 spv-text-label font-semibold text-[var(--spv-project-text-heading)]">Rentang tanggal</legend>
             <div className="grid min-w-0 grid-cols-1 gap-3 min-[380px]:grid-cols-2">
-              <label className="grid min-w-0 gap-1.5 text-sm text-[#64564d]">
+              <label className="grid min-w-0 gap-2 spv-text-label text-[var(--spv-project-text-secondary)]">
                 Dari
                 <SupervisorDatePicker value={draft.dateFrom ?? ""} max={draft.dateTo} onChange={changeDateFrom} label="Tanggal mulai" clearable />
               </label>
-              <label className="grid min-w-0 gap-1.5 text-sm text-[#64564d]">
+              <label className="grid min-w-0 gap-2 spv-text-label text-[var(--spv-project-text-secondary)]">
                 Sampai
                 <SupervisorDatePicker value={draft.dateTo ?? ""} min={draft.dateFrom} onChange={changeDateTo} label="Tanggal akhir" clearable />
               </label>
@@ -107,11 +107,11 @@ export function SupervisorHistoryFilterSheet({
           </fieldset>
         </div>
 
-        <SheetFooter className="mt-2 grid grid-cols-2 gap-2 rounded-xl border border-[#e8d9cf] bg-[#f7f3ef] p-3">
-          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="min-h-12 min-w-0 w-full whitespace-nowrap border-[#d8c3b6] bg-white px-2 text-sm text-[#75442d] hover:bg-[#f7eee8]">
+        <SheetFooter className="mt-2 grid grid-cols-2 gap-2 spv-radius-control border border-[var(--spv-project-border)] bg-[var(--spv-muted)] p-3">
+          <Button type="button" variant="outline" onClick={() => onOpenChange(false)} className="spv-touch min-w-0 w-full whitespace-nowrap border-[var(--spv-project-border)] bg-white px-2 spv-text-label text-[var(--spv-project-action)] hover:bg-[var(--spv-primary-soft)]">
             Batal
           </Button>
-          <Button type="button" onClick={applyDraft} className="min-h-12 min-w-0 w-full whitespace-nowrap bg-[#9c471d] px-2 text-sm text-white hover:bg-[#823b19]">
+          <Button type="button" onClick={applyDraft} className="spv-touch min-w-0 w-full whitespace-nowrap bg-[var(--spv-project-nav-active-end)] px-2 spv-text-label text-white hover:bg-[var(--spv-project-action-hover)]">
             Terapkan
           </Button>
         </SheetFooter>

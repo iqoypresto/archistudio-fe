@@ -1,126 +1,39 @@
 "use client";
-
 import { useState } from "react";
-import { Image as ImageIcon } from "lucide-react";
+import { Image as ImageIcon, ZoomIn } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { StoredFileImage } from "@/shared/components/files/StoredFileImage";
-import { formatShortTimezone } from "@/shared/lib/formatters";
-import type { DailyReportPhotoDto } from "@/workspaces/fields/supervisor/features/reports/types/report.types";
-import { ReportDetailSectionCard } from "./ReportDetailSectionCard";
+import { formatTimeInTimezone } from "@/shared/lib/formatters";
+import type { DailyReportPhotoDto } from "../../types/report.types";
 import { ReportPhotoPreviewDialog } from "./ReportPhotoPreviewDialog";
 
-function formatPhotoTime(value: string | null, timeZone: string): string {
-  if (!value) return "Tidak tercatat";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Tidak tercatat";
-
-  try {
-    const formatted = new Intl.DateTimeFormat("id-ID", {
-      timeZone,
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-    }).format(date).replace(".", ":");
-    return `${formatted} ${formatShortTimezone(timeZone)}`;
-  } catch {
-    return "Tidak tercatat";
-  }
-}
-
-function PhotoTile({
-  photo,
-  index,
-  timeZone,
-  onOpen,
-}: {
-  photo: DailyReportPhotoDto;
-  index: number;
-  timeZone: string;
-  onOpen: () => void;
-}) {
-  const caption = photo.caption?.trim();
-  const label = caption || `Foto ${index + 1}`;
-
-  return (
-    <Button type="button" variant="ghost" onClick={onOpen} aria-label={`Buka pratinjau foto ${index + 1}`} className="group flex h-auto min-w-0 flex-col items-stretch gap-0 overflow-hidden rounded-xl p-0 text-left whitespace-normal">
-      <div className="aspect-[4/3] w-full overflow-hidden rounded-lg bg-[#f7eee8]">
-        <StoredFileImage
-          contentPath={photo.contentPath}
-          alt={label}
-          variant="thumb"
-          className="size-full object-cover transition-transform duration-200 group-hover:scale-[1.02]"
-          fallbackClassName="size-full"
-        />
-      </div>
-      <div className="min-w-0 flex-1 space-y-1 px-1.5 pb-1 pt-1">
-        <p className="break-words whitespace-pre-wrap text-xs font-medium leading-4 text-[#1d1c1b]">
-          {caption || `Foto ${index + 1}`}
-        </p>
-        {(photo.takenAt || photo.uploadedAt) && (
-          <dl className="space-y-0.5 text-[10px] leading-3.5 text-[#71665f]">
-            {photo.takenAt && (
-              <div>
-                <dt className="inline">Diambil: </dt>
-                <dd className="inline break-words">{formatPhotoTime(photo.takenAt, timeZone)}</dd>
-              </div>
-            )}
-            {photo.uploadedAt && (
-              <div>
-                <dt className="inline">Diunggah: </dt>
-                <dd className="inline break-words">{formatPhotoTime(photo.uploadedAt, timeZone)}</dd>
-              </div>
-            )}
-          </dl>
-        )}
-      </div>
+function PhotoTile({ photo, index, timeZone, onOpen }: { photo: DailyReportPhotoDto; index: number; timeZone: string; onOpen: () => void }) {
+  const time = photo.uploadedAt ? formatTimeInTimezone(photo.uploadedAt, timeZone) : null;
+  return <div className="spv-detail-photo-tile">
+    <Button type="button" variant="ghost" onClick={onOpen} aria-label={`Buka pratinjau foto ${index + 1}`} className="spv-detail-photo-button">
+      <StoredFileImage contentPath={photo.contentPath} alt={photo.caption?.trim() || `Foto ${index + 1}`} variant="thumb" className="spv-detail-photo-image" fallbackClassName="spv-detail-photo-image" />
+      <span className="spv-detail-photo-zoom" aria-hidden="true"><ZoomIn /></span>
+      <span className="spv-detail-photo-label">Foto {index + 1}{time ? ` · ${time}` : ""}</span>
     </Button>
-  );
+    {photo.caption?.trim() && <p className="spv-detail-photo-caption">{photo.caption}</p>}
+  </div>;
 }
-
-export function SupervisorReportPhotoGallery({
-  photos,
-  timeZone,
-}: {
-  photos: DailyReportPhotoDto[];
-  timeZone: string;
-}) {
+export function SupervisorReportPhotoGallery({ photos, timeZone }: { photos: DailyReportPhotoDto[]; timeZone: string }) {
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-
-  return (
-    <>
-      <ReportDetailSectionCard
-        title="Foto"
-        trailing={<span className="shrink-0 text-xs font-medium text-[#6b605c]">{photos.length} foto</span>}
-        contentClassName="p-2.5"
-      >
-        {photos.length === 0 ? (
-          <div className="flex items-center gap-2 rounded-lg bg-[#fff9f4] px-3 py-3 text-sm text-[#6b605c]">
-            <ImageIcon className="size-5 shrink-0 text-[#9c471d]" aria-hidden="true" />
-            <p>Belum ada foto dokumentasi untuk laporan ini.</p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-2.5 gap-y-2">
-            {photos.map((photo, index) => (
-              <PhotoTile
-                key={photo.id}
-                photo={photo}
-                index={index}
-                timeZone={timeZone}
-                onOpen={() => setActiveIndex(index)}
-              />
-            ))}
-          </div>
-        )}
-      </ReportDetailSectionCard>
-
-      <ReportPhotoPreviewDialog
-        photos={photos}
-        activeIndex={activeIndex}
-        setActiveIndex={setActiveIndex}
-      />
-    </>
-  );
+  const compact = photos.length > 3;
+  const preview = compact ? photos.slice(0, 2) : photos;
+  return <section className="spv-detail-gallery" aria-label="Dokumentasi foto laporan">
+    <div className="spv-detail-gallery-heading"><h2>Dokumentasi Foto</h2>
+      {compact ? <Button type="button" variant="ghost" onClick={() => setActiveIndex(0)} aria-label={`Lihat semua ${photos.length} foto`}>Lihat Semua ({photos.length})</Button>
+        : <span>{photos.length} Foto</span>}
+    </div>
+    {photos.length ? <div className="spv-detail-photo-grid" data-compact={compact}>
+      {preview.map((photo, index) => <PhotoTile key={photo.id} photo={photo} index={index} timeZone={timeZone} onOpen={() => setActiveIndex(index)} />)}
+      {compact && <Button type="button" variant="ghost" className="spv-detail-photo-more" onClick={() => setActiveIndex(2)} aria-label={`Lihat ${photos.length - 2} foto lainnya`}>
+        <StoredFileImage contentPath={photos[2]!.contentPath} alt="" variant="thumb" className="spv-detail-photo-image" fallbackClassName="spv-detail-photo-image" />
+        <span><strong>+{photos.length - 2} Foto</strong><span>Lihat Semua ({photos.length})</span></span>
+      </Button>}
+    </div> : <p className="spv-detail-no-photos"><ImageIcon aria-hidden="true" />Belum ada foto dokumentasi untuk laporan ini.</p>}
+    <ReportPhotoPreviewDialog photos={photos} activeIndex={activeIndex} setActiveIndex={setActiveIndex} />
+  </section>;
 }

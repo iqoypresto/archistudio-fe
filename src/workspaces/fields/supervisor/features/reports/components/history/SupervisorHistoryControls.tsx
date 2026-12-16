@@ -55,7 +55,7 @@ export function SupervisorHistoryControls({
               onChange={(event) => onSearchChange(event.target.value)}
               placeholder="Cari proyek atau area"
               aria-label="Cari proyek atau area"
-              className="min-h-12 rounded-[1rem] border-[var(--project-border)] bg-[var(--project-surface)] pl-11 text-base text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)]"
+              className="spv-touch spv-radius-card border-[var(--project-border)] bg-[var(--project-surface)] pl-11 spv-text-body text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)]"
             />
           </div>
           <Button
@@ -64,7 +64,7 @@ export function SupervisorHistoryControls({
             aria-haspopup="dialog"
             aria-expanded={isOpen}
             onClick={openFilters}
-            className="min-h-12 shrink-0 gap-2 rounded-[1rem] border-[var(--project-action)] px-3 text-sm font-semibold text-[var(--project-action)] hover:bg-[var(--project-illustration-paper)] hover:text-[var(--project-action-hover)] min-[360px]:px-4"
+            className="spv-touch shrink-0 gap-2 spv-radius-card border-[var(--project-action)] px-3 spv-text-label font-semibold text-[var(--project-action)] hover:bg-[var(--project-illustration-paper)] hover:text-[var(--project-action-hover)] min-[360px]:px-4"
           >
             <Filter className="size-4 shrink-0" aria-hidden="true" />
             <span>{activeFilterCount ? `Filter (${activeFilterCount})` : "Filter"}</span>
@@ -95,7 +95,7 @@ export function SupervisorHistoryControls({
               <Button variant="ghost"
                 type="button"
                 onClick={() => onApplyFilters({})}
-                className="min-h-12 shrink-0 px-1 text-sm font-semibold text-[var(--project-action)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--project-action)]"
+                className="spv-touch shrink-0 px-1 spv-text-label font-semibold text-[var(--project-action)] underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--project-action)]"
               >
                 Hapus semua
               </Button>
@@ -126,7 +126,7 @@ function FilterChip({ prefix, value, removeLabel, onRemove }: {
       type="button"
       aria-label={removeLabel}
       onClick={onRemove}
-      className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-full bg-[var(--project-illustration-paper)] px-3 py-1.5 text-left text-sm leading-5 text-[var(--project-text-heading)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--project-action)]"
+      className="inline-flex spv-touch max-w-full items-center gap-2 spv-radius-pill bg-[var(--project-illustration-paper)] px-3 py-2 text-left spv-text-label text-[var(--project-text-heading)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--project-action)]"
     >
       <span className="min-w-0 break-words"><span className="font-semibold text-[var(--project-action)]">{prefix}</span> {value}</span>
       <X className="size-4 shrink-0 text-[var(--project-text-heading)]" aria-hidden="true" />

@@ -16,12 +16,14 @@ export function SupervisorHistoryContent() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
+    const next = searchInput.trim();
+    if (next === search) return;
     const timeout = window.setTimeout(() => {
-      setSearch(searchInput.trim());
+      setSearch(next);
       setPage(1);
     }, 300);
     return () => window.clearTimeout(timeout);
-  }, [searchInput]);
+  }, [searchInput, search]);
 
   const historyQuery = useMyReportHistoryQuery({
     scope: "own",

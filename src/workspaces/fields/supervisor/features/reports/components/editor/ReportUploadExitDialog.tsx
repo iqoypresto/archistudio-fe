@@ -37,7 +37,7 @@ export function ReportUploadExitDialog({
             : "Permintaan penyimpanan sudah dimulai. Tetap di halaman sampai server memastikan hasil pengiriman."}
         </DialogDescription>
       </DialogHeader>
-      {error && <p role="alert" className="rounded-lg bg-status-danger-bg p-3 text-sm text-status-danger-fg">{error}</p>}
+      {error && <p role="alert" className="spv-radius-control bg-status-danger-bg p-3 spv-text-label text-status-danger-fg">{error}</p>}
       <DialogFooter className="grid grid-cols-2 gap-2">
         <Button type="button" variant="outline" disabled={cancelling} onClick={onStay} className="min-w-0">
           Tetap di sini
