@@ -1,6 +1,7 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import { spvDesignPlugin } from "./scripts/eslint-spv-design.mjs";
 
 const relativeImportPatterns = (target) =>
   Array.from({ length: 8 }, (_, index) => `${"../".repeat(index + 1)}${target}/**`);
@@ -8,6 +9,11 @@ const relativeImportPatterns = (target) =>
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    files: ["src/workspaces/fields/supervisor/**/*.tsx"],
+    plugins: { "spv-design": spvDesignPlugin },
+    rules: { "spv-design/tokens": "error" },
+  },
   {
     files: ["src/core/**/*"],
     rules: {
