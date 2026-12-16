@@ -8,6 +8,16 @@ const photo = (): ManagerPhoto => ({ id: "photo", name: "photo.jpg", file: new F
 const target = { areaId: "area", reportId: "report" };
 afterEach(() => mock.restoreAll());
 describe("SM upload receipts, retries and readiness", () => {
+  it("sends the photo position for backend naming, including replacement files", async () => {
+    let sent: Parameters<typeof uploadApi.uploadFile>[0] | undefined;
+    mock.method(uploadApi, "uploadFile", async (...args: Parameters<typeof uploadApi.uploadFile>) => {
+      sent = args[0];
+      assert.equal(args[4], "replacement.png");
+      return { storedFileId: "ready", uploadSessionId: "new-session" } as Awaited<ReturnType<typeof uploadApi.uploadFile>>;
+    });
+    await uploadManagerPhoto({ ...photo(), name: "replacement.png" }, { ...target, photoOrder: 7 }, () => undefined, new AbortController().signal);
+    assert.deepEqual(sent, { purpose: "site-manager-report-photo", ...target, photoOrder: 7 });
+  });
   it("shows local readiness without claiming the file is uploaded", () => {
     assert.equal(managerPhotoState(photo()).label, "Siap dikirim");
     assert.equal(managerPhotoState({ ...photo(), file: undefined }).label, "Perlu dipilih ulang");

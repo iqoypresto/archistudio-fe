@@ -1,5 +1,36 @@
 # 07 — Status pekerjaan, gate dan tindak lanjut
 
+## Hasil perbaikan pop-up laporan harian SPV - 14 Desember 2026
+
+Branch FE: `fix/supervisor-report-navigation-loop`. Implementasi dan tes selesai. Pengiriman paket diminta 15 Desember 2026; status integrasi branch ke develop mengikuti riwayat Git repo ini. Backend dan sumber SM/keuangan tidak diubah. Tidak ada dependency, schema atau migrasi baru.
+
+- Reproduksi sebelum perbaikan: foto lokal melewati fase unggah; penutupan konfirmasi kirim membuka dialog keluar dan Tetap di sini memunculkannya kembali.
+- Perbaikan: satu pemilik history khusus form laporan SPV, pemisahan dari observer modal umum, state callback terkini, pelepasan sentinel sebelum replace dan proteksi pembatalan saat saving.
+- 169 tes FE lulus (empat tes history: Back berulang, dua Back cepat, release idempotent, setup/cleanup Strict Mode; enam tes progres: lokal, byte berbobot, receipt, pemulihan, bobot saat ukuran hilang, gagal/kosong); typecheck dan lint seluruh file yang berubah lulus.
+- Browser komponen asli dengan API fixture: WORK dan NO_WORK, caption, batal/Back konfirmasi, unggah foto lokal, Tetap di sini tiga kali, saving terkunci, sukses/replace/Back, pembatalan nyata, hasil unknown lalu pemulihan tanpa submit kedua.
+- Keuangan: date picker dan viewer bukti, review batal/Back berulang, form kotor Back/Lanjut mengisi tiga kali, upload/saving dilindungi dan sukses ke riwayat; Back setelah sukses tidak menghidupkan form.
+- Regresi SM: sukses/Back, dua laporan berurutan dan delapan skenario unggah/pembatalan/kegagalan/unknown/mendesak/fallback/validasi/retry tetap lulus. Tidak ada error JavaScript yang tercatat pada uji fixture.
+
+- Informasi unggah SPV selesai: ilustrasi folder laporan lampiran pengguna mengganti spinner, pesan tidak meninggalkan halaman, jumlah foto/progres aktual dan best-effort wake lock selama upload/saving. Asset JSON lokal baru; tidak ada package baru.
+- Delapan skenario presentation fixture lulus: held, denied, unsupported, late, fallback animasi, reduced motion, failed, cancelled. Lock kembali diperoleh pada visibilitychange yang sesuai, tidak diminta ulang saat transisi saving, dan dilepas sesudah selesai/gagal/batal. Viewport 360/390/1440 tidak overflow horizontal. Wake lock diuji memakai API stub; layar fisik Android/izin/perilaku hemat baterai belum diuji langsung.
+
+Jalankan dari repo FE dengan server development port 3000 dan Chrome/puppeteer-core yang tersedia: `node tests/browser/spv-report-navigation-check.mjs` dan `node tests/browser/spv-finance-navigation-check.mjs`; informasi unggah/penjagaan layar: `node tests/browser/spv-upload-presentation-check.mjs`. Screenshot dan hasil berada di workspace `../output/spv-report-navigation/`. Tidak ada laporan/biaya dibuat pada backend, Drive atau database nyata; uji Android/tunnel nyata dan build production paket ini belum dijalankan.
+
+## Status paket pengiriman/finalisasi SM-SPV - 14 Desember 2026
+
+| Pekerjaan | Status dan bukti |
+| --- | --- |
+| SM: ringkasan -> transfer -> sukses | Selesai; komponen sukses khusus SM, tema terang, Lottie lokal, reduced motion/fallback, batal aman dan replace/history cleanup. |
+| Nama foto SM | Selesai; field photoOrder 1-20 opsional, tanggal/kode dari server, pola RPT shared, pengganti unik dan kompatibilitas klien lama. |
+| Finalisasi SM/SPV | Selesai; aturan eligibility shared, batch ID SM, query sesi SPV lebih ramping, detail respons sesudah commit, lock/idempotensi/batas foto dipertahankan. Tidak ada migrasi atau perubahan timeout global. |
+| Pesan validasi/pemulihan | Selesai; error lokal pulih setelah pilihan valid; error server dipertahankan; retry OPEN tidak mengunggah ulang foto READY. |
+| Tes otomatis | 281 BE dengan maxWorkers=4, 159 FE; typecheck aplikasi/scripts dan lint terkait lulus. Uji awal BE tanpa batas worker mendapat satu timeout render PDF; rerun seluruh suite dengan worker terbatas lulus tanpa melonggarkan tes. |
+| Browser fixture | Delapan skenario: upload, cancel/Back, gagal upload, hasil unknown, urgent, fallback Lottie, validasi pulih, retry OPEN. Uji sukses/Back/dua laporan Rutin berurutan juga lulus; viewport 360/390/1440. Tidak membuat laporan nyata. |
+| Database nyata | Probe SELECT/lock tanpa perubahan data: 1 foto 1079->544 ms; 15 foto 5726->555 ms untuk fase validasi. Pemilik/target/area salah, status bukan READY dan referensi domain tidak eligible. |
+| Batas verifikasi | Sampel DB nyata 15 foto; 20 foto diuji fixture. Write/commit lengkap diuji transaksi mock. Smoke final 15-20 foto dengan pasangan FE/BE terbaru serta build production paket ini belum dijalankan. |
+
+Checklist tim: ambil develop BE/FE sebagai pasangan; tidak perlu migrasi/seed/package baru untuk paket ini. Ulangi smoke pada [panduan unggah existing](UJI-MANUAL-UPLOAD-LAPORAN-2026-12-09.md). Jangan melakukan seed/reset untuk memulihkan draft atau mengulang unggah yang sudah READY. Catatan verifikasi paket lama di bawah merupakan snapshot, bukan hitungan tes terbaru.
+
 ## Implementasi SM — 10 Desember 2026
 
 Paket SM telah diimplementasikan pada branch lokal `feat/site-manager-e2e` BE/FE. [IMPLEMENTASI-SM-E2E-2026-12-10.md](IMPLEMENTASI-SM-E2E-2026-12-10.md) adalah sumber status terbaru: kode fitur, DTO/schema, tampilan berbasis prototipe dan bukti tes. Migrasi diuji pada PostgreSQL dummy lokal; belum diterapkan ke database aplikasi. Belum commit/push/deploy. Server FE/BE audit dihentikan atas permintaan pengguna.

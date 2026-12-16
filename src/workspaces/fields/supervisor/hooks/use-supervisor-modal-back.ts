@@ -4,8 +4,8 @@ import { useEffect } from "react";
 /** Give open SPV overlays a history entry, so device Back dismisses the top layer. */
 export function useSupervisorModalBack(pathname: string) {
   useEffect(() => {
-    // This form has its own guard for unsaved data and in-flight submissions.
-    if (pathname === "/fields/supervisor/finance/new") return;
+    // These forms own their history guards; the modal observer must not also traverse it.
+    if (pathname === "/fields/supervisor/finance/new" || pathname === "/fields/supervisor/reports/new") return;
     const url = window.location.href;
     let owned = false;
     let frame = 0;
