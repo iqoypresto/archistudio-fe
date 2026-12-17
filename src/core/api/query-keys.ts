@@ -80,10 +80,7 @@ export const QUERY_KEYS = {
   },
   projects: {
     all: ["projects"] as const,
-    archived: ["projects", "archive"] as const,
     list: (surface: QuerySurface, params: unknown) => ["projects", surface, params] as const,
-    archivedList: (surface: QuerySurface, params: unknown = {}) =>
-      ["projects", "archive", surface, params] as const,
     detail: (surface: QuerySurface, projectId: string) =>
       ["projects", surface, "detail", projectId] as const,
   },

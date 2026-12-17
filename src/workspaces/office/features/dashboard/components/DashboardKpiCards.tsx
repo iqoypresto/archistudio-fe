@@ -23,9 +23,6 @@ export function DashboardKpiCards({
   const progressPct = metrics.progressPct ?? 0;
   const clampedProgress = Math.min(Math.max(progressPct, 0), 100);
   const hasLate = metrics.lateReports > 0;
-  const archivedTotal = systemOverview
-    ? systemOverview.projects.completed + systemOverview.projects.archivedManual
-    : 0;
 
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-3.5 tabular-nums">
@@ -37,7 +34,7 @@ export function DashboardKpiCards({
         <p className="mt-2 text-[11px] leading-relaxed text-text-muted sm:text-xs">
           {metrics.activeAreas} area terpantau
           {systemOverview
-            ? ` · ${systemOverview.projects.preparing} persiapan · ${archivedTotal} arsip`
+            ? ` · ${systemOverview.projects.preparing} persiapan · ${systemOverview.projects.completed} selesai`
             : ""}
         </p>
       </div>
@@ -62,7 +59,7 @@ export function DashboardKpiCards({
           className="mt-2.5 h-1 w-full overflow-hidden rounded-full bg-white/10"
         >
           <div
-            className="h-full rounded-full bg-text-primary/55 transition-all"
+            className="h-full rounded-full bg-text-primary/55 transition-[width]"
             style={{ width: `${clampedProgress}%` }}
           />
         </div>

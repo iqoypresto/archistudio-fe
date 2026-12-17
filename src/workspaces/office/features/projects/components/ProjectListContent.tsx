@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FolderPlus } from "lucide-react";
 import { getOfficeProjectDetailHref } from "@/workspaces/office/shell/floating-add-project.helpers";
@@ -11,7 +10,6 @@ import { PageHeader } from "@/shared/components/ui/PageHeader";
 import { PageInfoDialog } from "@/shared/components/ui/PageInfoDialog";
 import { UnderlineTabsBar } from "@/shared/components/ui/UnderlineTabsNav";
 import {
-  useArchiveProjectMutation,
   useCreateProjectMutation,
   useProjectsQuery,
   useUpdateProjectMutation,
@@ -19,21 +17,21 @@ import {
 import { useAuthStore } from "@/core/auth/auth.store";
 import { officeCapabilities } from "@/workspaces/office/policies/office-access.policy";
 import type {
-  ActiveProjectStatus,
   ProjectFilterParams,
   ProjectListItem,
+  ProjectStatus,
 } from "@/workspaces/office/features/projects/types/project.types";
-import { ConfirmArchiveProjectDialog } from "./ConfirmArchiveProjectDialog";
 import { ProjectFilters } from "./ProjectFilters";
 import { ProjectFormModal } from "./ProjectFormModal";
 import { ProjectTable } from "./ProjectTable";
 
-type ProjectStatusTab = "ALL" | ActiveProjectStatus;
+type ProjectStatusTab = "ALL" | ProjectStatus;
 
 const STATUS_TABS: readonly { value: ProjectStatusTab; label: string }[] = [
   { value: "ALL", label: "Semua" },
   { value: "BERJALAN", label: "Berjalan" },
   { value: "PERSIAPAN", label: "Persiapan" },
+  { value: "SELESAI", label: "Selesai" },
 ];
 
 export function ProjectListContent() {
@@ -41,7 +39,6 @@ export function ProjectListContent() {
   const role = useAuthStore((state) => state.user?.role);
   const capabilities = officeCapabilities(role);
   const canManage = capabilities.canManageProjects;
-  const canArchive = capabilities.canArchiveProjects;
   const [filters, setFilters] = useState<ProjectFilterParams>({
     page: 1,
     pageSize: 10,
@@ -50,7 +47,6 @@ export function ProjectListContent() {
   });
   const [isFormModalOpen, setIsFormModalOpen] = useState(false);
   const [projectToEdit, setProjectToEdit] = useState<ProjectListItem | null>(null);
-  const [projectToArchive, setProjectToArchive] = useState<ProjectListItem | null>(null);
 
   const projectsQuery = useProjectsQuery(filters, { keepPreviousData: true });
   const createMutation = useCreateProjectMutation((createdProject) => {
@@ -61,7 +57,6 @@ export function ProjectListContent() {
     setIsFormModalOpen(false);
     setProjectToEdit(null);
   });
-  const archiveMutation = useArchiveProjectMutation(() => setProjectToArchive(null));
 
   const handleFilterChange = (updates: Partial<ProjectFilterParams>) => {
     setFilters((prev) => ({ ...prev, ...updates }));
@@ -77,7 +72,7 @@ export function ProjectListContent() {
         titleSuffix={
           <PageInfoDialog
             title="Tentang Semua Project"
-            description="Kelola proyek aktif, tim penanggung jawab, jadwal pelaksanaan, zona waktu, dan area lapangan."
+            description="Kelola seluruh proyek (Persiapan, Berjalan, dan Selesai), jadwal pelaksanaan, zona waktu, serta area lapangan."
           />
         }
         action={
@@ -88,9 +83,9 @@ export function ProjectListContent() {
                 setProjectToEdit(null);
                 setIsFormModalOpen(true);
               }}
-              className="h-9 gap-1.5 text-xs"
+              className="h-11 gap-1.5 text-xs sm:h-9"
             >
-              <FolderPlus className="size-3.5" />
+              <FolderPlus className="size-3.5" aria-hidden="true" />
               Tambah Project
             </Button>
           ) : undefined
@@ -99,7 +94,7 @@ export function ProjectListContent() {
 
       <section className="overflow-hidden rounded-xl border border-border bg-surface">
         <UnderlineTabsBar
-          ariaLabel="Filter status proyek aktif"
+          ariaLabel="Filter status proyek"
           activeValue={activeTab}
           onChange={(tab) =>
             handleFilterChange({
@@ -117,14 +112,6 @@ export function ProjectListContent() {
                 ? projectsQuery.data?.meta.totalItems
                 : undefined,
           }))}
-          rightSlot={
-            <span>
-              Proyek selesai &amp; arsip tersedia di{" "}
-              <Link href="/office/archive" className="text-text-secondary underline-offset-4 hover:underline">
-                Archive Project
-              </Link>
-            </span>
-          }
         />
 
         <div className="p-4 sm:px-5">
@@ -145,14 +132,13 @@ export function ProjectListContent() {
           isEmpty={(res) => res.data.length === 0}
           onRetry={() => projectsQuery.refetch()}
           emptyTitle="Belum ada proyek"
-          emptyDescription="Tidak ada data proyek aktif yang sesuai dengan kriteria pencarian."
+          emptyDescription="Tidak ada data proyek yang sesuai dengan kriteria pencarian atau status terpilih."
         >
           {(result) => (
             <ProjectTable
               projects={result.data}
               meta={result.meta}
-              canManage={canManage}
-              canArchive={canArchive}
+              userRole={role}
               onPageChange={(page) => handleFilterChange({ page })}
               onPageSizeChange={(pageSize) => handleFilterChange({ pageSize, page: 1 })}
               isUpdating={projectsQuery.isPlaceholderData}
@@ -160,7 +146,6 @@ export function ProjectListContent() {
                 setProjectToEdit(project);
                 setIsFormModalOpen(true);
               }}
-              onArchive={(project) => setProjectToArchive(project)}
             />
           )}
         </AsyncStateView>
@@ -177,16 +162,6 @@ export function ProjectListContent() {
           onSubmitCreate={(data) => createMutation.mutate(data)}
           onSubmitUpdate={(id, data) => updateMutation.mutate({ id, payload: data })}
           isSubmitting={createMutation.isPending || updateMutation.isPending}
-        />
-      )}
-
-      {canArchive && (
-        <ConfirmArchiveProjectDialog
-          isOpen={Boolean(projectToArchive)}
-          onClose={() => setProjectToArchive(null)}
-          targetProject={projectToArchive}
-          onConfirm={(projectId) => archiveMutation.mutate(projectId)}
-          isSubmitting={archiveMutation.isPending}
         />
       )}
     </div>

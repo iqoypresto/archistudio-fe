@@ -30,11 +30,12 @@ describe("TASK-22 frontend route surfaces (AC-23.1, AC-23.2, BR-03, BR-40)", () 
     ]);
   });
 
-  it("keeps global and project navigation inside each role surface", () => {
+  it("keeps global and project navigation inside each role surface without /office/archive", () => {
     const fieldHrefs = getGlobalNavGroups("SUPERVISOR").flatMap((group) => group.items.map((item) => item.href));
     const officeHrefs = getGlobalNavGroups("OWNER").flatMap((group) => group.items.map((item) => item.href));
     assert.ok(fieldHrefs.every((href) => href.startsWith("/fields/supervisor/")));
     assert.ok(officeHrefs.every((href) => href.startsWith("/office/")));
+    assert.equal(officeHrefs.includes("/office/archive"), false);
     assert.ok(getProjectNavGroups("p-1", "SUPERVISOR")[0].items.every((item) => item.href.startsWith("/fields/supervisor/")));
     assert.ok(getProjectNavGroups("p-1", "OWNER")[0].items.every((item) => item.href.startsWith("/office/")));
   });

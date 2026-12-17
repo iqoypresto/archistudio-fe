@@ -26,9 +26,9 @@ import type {
 import type { ProjectFilePreviewItem } from "@/shared/components/files/project-file.types";
 import { AgentInstallmentRow } from "./AgentInstallmentRow";
 
-const VOID_FILTER_OPTIONS = [
+const PAYMENT_STATUS_FILTER_OPTIONS = [
   { value: "ACTIVE_ONLY", label: "Transaksi Aktif" },
-  { value: "ALL", label: "Semua (+ Void)" },
+  { value: "ALL", label: "Semua (+ Dibatalkan)" },
 ] as const;
 
 interface AgentInstallmentListProps {
@@ -36,8 +36,8 @@ interface AgentInstallmentListProps {
   agent: AgentListItem | null;
   payments?: AgentPaymentItem[];
   meta?: PaginationMeta;
-  includeVoided: boolean;
-  onToggleIncludeVoided: (value: boolean) => void;
+  includeCancelled: boolean;
+  onToggleIncludeCancelled: (value: boolean) => void;
   isLoading: boolean;
   isError: boolean;
   error: unknown;
@@ -46,7 +46,7 @@ interface AgentInstallmentListProps {
   onBackToList: () => void;
   onEditAgent: () => void;
   onAddPayment: () => void;
-  onVoidPayment: (payment: AgentPaymentItem) => void;
+  onCancelPayment: (payment: AgentPaymentItem) => void;
 }
 
 export function AgentInstallmentList({
@@ -54,8 +54,8 @@ export function AgentInstallmentList({
   agent,
   payments,
   meta,
-  includeVoided,
-  onToggleIncludeVoided,
+  includeCancelled,
+  onToggleIncludeCancelled,
   isLoading,
   isError,
   error,
@@ -64,7 +64,7 @@ export function AgentInstallmentList({
   onBackToList,
   onEditAgent,
   onAddPayment,
-  onVoidPayment,
+  onCancelPayment,
 }: AgentInstallmentListProps) {
   const [previewFile, setPreviewFile] = useState<ProjectFilePreviewItem | null>(null);
   const { entityLabel } = getContractSubjectConfig(payeeType);
@@ -144,10 +144,10 @@ export function AgentInstallmentList({
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <span className="text-xs font-medium text-text-secondary">Riwayat Transaksi</span>
           <SegmentedControl
-            ariaLabel="Tampilkan yang dibatalkan"
-            options={VOID_FILTER_OPTIONS}
-            value={includeVoided ? "ALL" : "ACTIVE_ONLY"}
-            onChange={(val) => onToggleIncludeVoided(val === "ALL")}
+            ariaLabel="Filter status transaksi pembayaran"
+            options={PAYMENT_STATUS_FILTER_OPTIONS}
+            value={includeCancelled ? "ALL" : "ACTIVE_ONLY"}
+            onChange={(val) => onToggleIncludeCancelled(val === "ALL")}
           />
         </div>
       </div>
@@ -170,7 +170,7 @@ export function AgentInstallmentList({
                   key={payment.id}
                   payment={payment}
                   onPreviewFile={setPreviewFile}
-                  onVoidPayment={onVoidPayment}
+                  onCancelPayment={onCancelPayment}
                 />
               ))}
             </ul>

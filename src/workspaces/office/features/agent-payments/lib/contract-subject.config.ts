@@ -21,7 +21,7 @@ export const CONTRACT_SUBJECT_CONFIG: Record<ContractPayeeType, ContractSubjectC
     apiBasePath: "/hr/agents",
     phoneRequired: true,
     infoDescription:
-      "Kelola kontrak Agent, cicilan pembayaran bertahap beserta bukti transfer wajib, pembatalan beralasan (void), dan catatan pribadi khusus Owner.",
+      "Kelola kontrak Agent, cicilan pembayaran bertahap beserta bukti transfer wajib, pembatalan beralasan, dan catatan pribadi khusus Owner.",
     namePlaceholder: "Contoh: PT Material Jaya / Budi Agen",
     phonePlaceholder: "Contoh: 081234567890",
   },
@@ -33,7 +33,7 @@ export const CONTRACT_SUBJECT_CONFIG: Record<ContractPayeeType, ContractSubjectC
     apiBasePath: "/hr/freelancers",
     phoneRequired: false,
     infoDescription:
-      "Kelola kontrak Freelance, cicilan pembayaran bertahap beserta bukti transfer wajib, pembatalan beralasan (void), dan catatan pribadi khusus Owner.",
+      "Kelola kontrak Freelance, cicilan pembayaran bertahap beserta bukti transfer wajib, pembatalan beralasan, dan catatan pribadi khusus Owner.",
     namePlaceholder: "Contoh: Andi Arsitek / Sinta Drafter",
     phonePlaceholder: "Opsional, mis. 081234567890",
   },

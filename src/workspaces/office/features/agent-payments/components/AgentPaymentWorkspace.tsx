@@ -8,22 +8,22 @@ import { PageInfoDialog } from "@/shared/components/ui/PageInfoDialog";
 import {
   useAgentListQuery,
   useAgentPaymentsQuery,
+  useCancelAgentPaymentMutation,
   useCreateAgentMutation,
   useCreateAgentPaymentMutation,
   useUpdateAgentMutation,
-  useVoidAgentPaymentMutation,
 } from "@/workspaces/office/features/agent-payments/hooks/agent-payment.hooks";
 import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
 import { useDebouncedValue } from "@/shared/hooks/use-debounced-value";
 import { cn } from "@/shared/lib/cn";
 import type { AgentContractStatus, AgentListItem, AgentPaymentItem, ContractPayeeType } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+import { AgentCancelPaymentDialog } from "./AgentCancelPaymentDialog";
 import { AgentContractFormModal } from "./AgentContractFormModal";
 import { AgentInstallmentFormModal } from "./AgentInstallmentFormModal";
 import { AgentInstallmentList } from "./AgentInstallmentList";
 import { AgentListPanel } from "./AgentListPanel";
 import { AgentOwnerNotesPanel } from "./AgentOwnerNotesPanel";
 import { AgentSummaryCards } from "./AgentSummaryCards";
-import { AgentVoidPaymentDialog } from "./AgentVoidPaymentDialog";
 
 interface AgentPaymentWorkspaceProps {
   payeeType?: ContractPayeeType;
@@ -36,13 +36,13 @@ export function AgentPaymentWorkspace({ payeeType = "AGENT" }: AgentPaymentWorks
   const [statusFilter, setStatusFilter] = useState<AgentContractStatus | "ALL">("ALL");
   const [agentPage, setAgentPage] = useState(1);
   const [paymentPage, setPaymentPage] = useState(1);
-  const [includeVoided, setIncludeVoided] = useState(false);
+  const [includeCancelled, setIncludeCancelled] = useState(false);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
   const [mobileView, setMobileView] = useState<"list" | "detail">("list");
   const [agentModalOpen, setAgentModalOpen] = useState(false);
   const [agentToEdit, setAgentToEdit] = useState<AgentListItem | null>(null);
   const [installmentModalOpen, setInstallmentModalOpen] = useState(false);
-  const [paymentToVoid, setPaymentToVoid] = useState<AgentPaymentItem | null>(null);
+  const [paymentToCancel, setPaymentToCancel] = useState<AgentPaymentItem | null>(null);
 
   const agentsQuery = useAgentListQuery(
     {
@@ -63,7 +63,7 @@ export function AgentPaymentWorkspace({ payeeType = "AGENT" }: AgentPaymentWorks
 
   const paymentsQuery = useAgentPaymentsQuery(
     activeAgentId,
-    { page: paymentPage, pageSize: 20, includeVoided },
+    { page: paymentPage, pageSize: 20, includeCancelled },
     Boolean(activeAgentId),
     payeeType,
   );
@@ -82,7 +82,7 @@ export function AgentPaymentWorkspace({ payeeType = "AGENT" }: AgentPaymentWorks
     setAgentToEdit(null);
   }, payeeType);
   const createPayment = useCreateAgentPaymentMutation(activeAgentId, () => setInstallmentModalOpen(false), payeeType);
-  const voidPayment = useVoidAgentPaymentMutation(activeAgentId, () => setPaymentToVoid(null), payeeType);
+  const cancelPayment = useCancelAgentPaymentMutation(activeAgentId, () => setPaymentToCancel(null), payeeType);
   const showMobileDetail = mobileView === "detail" && Boolean(selectedAgent);
 
   return (
@@ -141,8 +141,8 @@ export function AgentPaymentWorkspace({ payeeType = "AGENT" }: AgentPaymentWorks
             agent={selectedAgent}
             payments={paymentsQuery.data?.data}
             meta={paymentsQuery.data?.meta}
-            includeVoided={includeVoided}
-            onToggleIncludeVoided={(val) => { setIncludeVoided(val); setPaymentPage(1); }}
+            includeCancelled={includeCancelled}
+            onToggleIncludeCancelled={(val) => { setIncludeCancelled(val); setPaymentPage(1); }}
             isLoading={paymentsQuery.isLoading}
             isError={paymentsQuery.isError}
             error={paymentsQuery.error}
@@ -151,7 +151,7 @@ export function AgentPaymentWorkspace({ payeeType = "AGENT" }: AgentPaymentWorks
             onBackToList={() => setMobileView("list")}
             onEditAgent={() => { if (!selectedAgent) return; setAgentToEdit(selectedAgent); setAgentModalOpen(true); }}
             onAddPayment={() => setInstallmentModalOpen(true)}
-            onVoidPayment={setPaymentToVoid}
+            onCancelPayment={setPaymentToCancel}
           />
           {selectedAgent && <AgentOwnerNotesPanel key={`${payeeType}-${selectedAgent.id}`} payeeType={payeeType} agentId={selectedAgent.id} />}
         </section>
@@ -182,13 +182,13 @@ export function AgentPaymentWorkspace({ payeeType = "AGENT" }: AgentPaymentWorks
         />
       )}
 
-      <AgentVoidPaymentDialog
-        key={paymentToVoid?.id ?? "void-none"}
+      <AgentCancelPaymentDialog
+        key={paymentToCancel?.id ?? "cancel-none"}
         payeeType={payeeType}
-        payment={paymentToVoid}
-        onClose={() => setPaymentToVoid(null)}
-        onConfirm={(paymentId, reason) => voidPayment.mutate({ paymentId, payload: { reason } })}
-        isSubmitting={voidPayment.isPending}
+        payment={paymentToCancel}
+        onClose={() => setPaymentToCancel(null)}
+        onConfirm={(paymentId, reason) => cancelPayment.mutate({ paymentId, payload: { reason } })}
+        isSubmitting={cancelPayment.isPending}
       />
     </div>
   );

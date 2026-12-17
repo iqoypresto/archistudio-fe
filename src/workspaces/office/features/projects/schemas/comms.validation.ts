@@ -66,13 +66,13 @@ export interface CommsPermissions {
   isProjectReadOnly: boolean;
 }
 
-/** Kebijakan akses Comms In/Out untuk 4 role sesuai scope project & status Archive (BR-12, BR-35, BR-39, K-02). */
+/** Kebijakan akses Comms In/Out untuk 4 role sesuai scope project & status SELESAI (BR-12, BR-35). */
 export function resolveCommsPermissions(
   role?: UserRole | null,
-  project?: { status?: ProjectStatus; archivedAt?: string | null } | null,
+  project?: { status?: ProjectStatus } | null,
 ): CommsPermissions {
   const canView = isCommsAllowedRole(role);
-  const isProjectReadOnly = project?.status === "SELESAI" || Boolean(project?.archivedAt);
+  const isProjectReadOnly = project?.status === "SELESAI";
   return {
     canView,
     canMutate: isCommsMutationAllowedRole(role) && !isProjectReadOnly,

@@ -42,12 +42,12 @@ export interface DrawingPermissions {
   isProjectReadOnly: boolean;
 }
 
-/** Menentukan izin lihat/kelola Drawing berdasarkan role dan status project (BR-12, BR-32, BR-39). */
+/** Menentukan izin lihat/kelola Drawing berdasarkan role dan status project (BR-12, BR-32). */
 export function resolveDrawingPermissions(
   role?: UserRole | null,
-  project?: { status?: ProjectStatus; archivedAt?: string | null } | null,
+  project?: { status?: ProjectStatus } | null,
 ): DrawingPermissions {
-  const isProjectReadOnly = project?.status === "SELESAI" || Boolean(project?.archivedAt);
+  const isProjectReadOnly = project?.status === "SELESAI";
   const canView =
     role === "OWNER" || role === "ADMIN" || role === "SITE_MANAGER" || role === "SUPERVISOR";
   return {

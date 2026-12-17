@@ -10,9 +10,9 @@ const SHARED_OFFICE_ROUTES = [
   "/office/dashboard",
   "/office/finance",
   "/office/members",
+  "/office/projects",
   "/office/reports",
   "/office/site-manager-reports",
-  "/office/archive",
   "/office/projects/p1/comms/in",
 ] as const;
 
@@ -70,13 +70,19 @@ describe("Office route access policy (canAccessOfficeRoute)", () => {
     }
   });
 
+  it("menolak route /office/archive yang telah dihapus pada CR-06.9 untuk semua role", () => {
+    assert.equal(canAccessOfficeRoute("OWNER", "/office/archive"), false);
+    assert.equal(canAccessOfficeRoute("ADMIN", "/office/archive"), false);
+  });
+
   it("memetakan officeCapabilities sesuai matriks peran OWNER, ADMIN, dan non-Office", () => {
-    assert.equal(officeCapabilities("OWNER").canArchiveProjects, true);
+    assert.equal(officeCapabilities("OWNER").canManageDrawings, true);
+    assert.equal(officeCapabilities("OWNER").canViewArchivedDrawings, true);
     assert.equal(officeCapabilities("OWNER").canManagePrivilegedMembers, true);
 
     assert.equal(officeCapabilities("ADMIN").canManageProjects, true);
-    assert.equal(officeCapabilities("ADMIN").canViewArchive, true);
-    assert.equal(officeCapabilities("ADMIN").canArchiveProjects, false);
+    assert.equal(officeCapabilities("ADMIN").canManageDrawings, false);
+    assert.equal(officeCapabilities("ADMIN").canViewArchivedDrawings, false);
     assert.equal(officeCapabilities("ADMIN").canManagePrivilegedMembers, false);
 
     for (const role of NON_OFFICE_ROLES) {

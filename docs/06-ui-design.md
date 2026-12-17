@@ -236,3 +236,112 @@ Scope root dan guest menggunakan `SessionCheckView` shared: logo asli, wordmark 
 ## Revisi SPV - Keuangan, pagination dan loading (15 Desember 2026)
 
 Acuan terbaru: [laporan revisi Keuangan, pagination dan loading](REVISI-KEUANGAN-PAGINATION-LOADING-SPV-2026-12-15.md). Empat daftar utama SPV serta daftar periode memakai pagination hanya saat total melebihi take, rata tengah, tanpa ringkasan jumlah. Refresh cache tidak menambah baris dalam layout; skeleton mengikuti susunan data, sementara kontrol statis tetap tersedia. Keuangan memakai donut, drawer pilih minggu, baris transaksi menuju detail pengeluaran dan viewer bukti gelap. Detail pengeluaran adalah halaman anak tanpa profil/navigasi bawah. Tidak mengubah tampilan SM/Office.
+
+---
+
+## Addendum `CR-06` — Penyempurnaan E2E Office Surface & Penghapusan Archive Project (17 Desember 2026)
+
+> **Cakupan Ketat:** Hanya berlaku pada surface Internal Office (`/office/*`, role `OWNER` & `ADMIN`). **0 perubahan** pada route group `(fields)` (`SUPERVISOR` / `SITE_MANAGER`).
+> **Sistem Visual & Aksesibilitas:** Mematuhi token `:root` Obsidian Monochrome (`src/app/globals.css`), Hallmark *The Floor* (`--scope app`: seluruh warna/font lewat token CSS, tanpa `transition-all`, tanpa label/heading `uppercase tracking-wider` pada elemen yang disentuh, `:focus-visible` ring aktif, angka memakai `tabular-nums`), dan WCAG 2.1 AA (kontras teks/ikon ≥ 4.5:1, touch target ≥ 44×44px / `min-h-11` atau `size-11` di mobile dan ≥ 32–36px / `h-8`–`h-9` di desktop, `aria-label` + `title` wajib pada setiap tombol ikon).
+
+### 1. `[CR-06.1]` Penamaan & Alur Batal Pembayaran HR (Agent & Freelance)
+- **Route & Komponen Terdampak:** `/office/hr/agent/payment`, `/office/hr/freelance/payment` (`AgentPaymentWorkspace`, `AgentInstallmentList`, `AgentInstallmentRow`, `AgentCancelPaymentDialog` [rename dari `AgentVoidPaymentDialog`], `agent-payment.types.ts`, `agent-payment.validation.ts`).
+- **Kontrak API & Status:** Enum `AgentPaymentEntryStatus` menjadi `"ACTIVE" | "CANCELLED"`. Query daftar cicilan memakai `includeCancelled?: boolean`. Mutasi pembatalan memakai `POST /api/v1/office/hr/{agents|freelancers}/:agentId/payments/:paymentId/cancel` (tangani error `AGENT_PAYMENT_ALREADY_CANCELLED` via toast `sonner` + refetch).
+- **Standar Copy & Elemen UI (0 istilah "Void"):**
+  - Segmented filter di `AgentInstallmentList`: `ariaLabel="Filter status transaksi pembayaran"`, opsi `"Transaksi Aktif"` (`ACTIVE_ONLY`, default) | `"Semua (+ Dibatalkan)"` (`ALL`).
+  - Status baris di `AgentInstallmentRow`: `status === "CANCELLED"` → `StatusIndicator tone="muted"` berlabel **`"Dibatalkan"`** + nominal `line-through text-text-muted`; `status === "ACTIVE"` → `StatusIndicator tone="success"` berlabel **`"Tercatat"`**.
+  - Alasan pembatalan di `AgentInstallmentRow`: tampilkan `Alasan pembatalan: {reason}` (`text-xs text-status-danger-fg`, menyesuaikan field DTO BE).
+  - Tombol aksi baris aktif: `variant="outline"`, ikon `Ban`, teks **`"Batal Pembayaran"`**, `h-11 sm:h-9`, `border-status-danger-fg/30 text-status-danger-fg hover:bg-status-danger-bg`.
+  - Dialog konfirmasi (`AgentCancelPaymentDialog`):
+    - Judul: **`"Batal Pembayaran {Agent|Freelance}"`**.
+    - Deskripsi: menampilkan nominal terformat (`formatRupiahBigInt`) dan tanggal bayar (`formatIdDate`), menjelaskan transaksi ditandai dibatalkan (tidak dihapus permanen) dan sisa kontrak dihitung ulang otomatis.
+    - Field alasan wajib (Zod: `trim().min(3).max(500)`): label `"Alasan Pembatalan *"`, textarea `id="cancel-reason"`, error inline `text-xs text-status-danger-fg`.
+    - Footer: tombol sekunder `"Kembali"` + tombol destruktif **`"Konfirmasi Batal Pembayaran"`** (`"Memproses..."` saat submitting, `h-11 sm:h-9`).
+- **4 Async States:** Tetap dibungkus `AsyncStateView` pada daftar cicilan (`Loading` skeleton, `Empty` `"Belum ada riwayat pembayaran"`, `Error` + retry, `Success` + toast `sonner` `"Pembayaran berhasil dibatalkan."`).
+
+### 2. `[CR-06.2]` Pemformatan Nominal Langsung di Dalam `<Input>` (HR Kontrak & Cicilan)
+- **Komponen Terdampak:** `AgentContractFormModal.tsx` (`Nilai Kontrak (Rp) *`) dan `AgentInstallmentFormModal.tsx` (`Nominal Dibayarkan (Rp) *`).
+- **Perilaku Input & Validasi:**
+  - Nilai yang ditampilkan di dalam `<Input type="text" inputMode="numeric">` diformat otomatis dengan pemisah ribuan titik lokal Indonesia (`"25.000.000"`, `"5.000.000"`), dengan kelas `h-11 tabular-nums sm:h-9 sm:text-xs`.
+  - Placeholder disesuaikan berformat titik: `"Contoh: 25.000.000"` (kontrak) dan `"Contoh: 5.000.000"` (cicilan).
+  - **Hapus total** baris ekstra `<p>Pratinjau: Rp ...</p>` di bawah input pada kedua modal.
+  - Nilai internal di React Hook Form, validasi Zod (`normalizeRupiahDigits`), dan payload API tetap berupa **string digit integer murni** tanpa titik/prefix (contoh `"25000000"`).
+  - Tombol `"Lunasi sisa"` pada `AgentInstallmentFormModal` mengisi state digit integer `agent.remaining` yang otomatis dirender terformat ribuan di dalam `<Input>` dan tetap me-reset `idempotencyKey`.
+  - Saat `isContractLocked === true` pada edit kontrak, input tetap `disabled` dengan tampilan angka terformat ribuan + catatan kunci permanen.
+
+### 3. `[CR-06.4]` Konfirmasi Filter Periode pada Laporan Harian Office
+- **Route & Komponen Terdampak:** `/office/reports` (`OfficeReportFilters.tsx`, `ReportFilterControls.tsx` → `ReportSecondaryFilterRow`).
+- **Pola Interaksi Draft State + Konfirmasi:**
+  - Input tanggal `Dari tanggal` (`aria-label="Dari tanggal"`) dan `Sampai tanggal` (`aria-label="Sampai tanggal"`) dikelola dalam **draft state lokal** (`draftDateFrom`, `draftDateTo`) yang disinkronkan saat filter aktif berubah atau di-reset; mengetik/memilih tanggal tidak langsung memicu fetch API.
+  - Bungkus rentang tanggal + tombol **`"Terapkan"`** (`type="submit"`, `h-11 lg:h-9`, `variant="default"`, `px-3 text-xs`) di dalam `<form onSubmit={...}>` sehingga menekan **`Enter`** pada input tanggal juga menerapkan filter.
+  - **Validasi Inline:** Bila `draftDateFrom && draftDateTo && draftDateFrom > draftDateTo`, blokir submit dan tampilkan pesan error inline (`role="alert"`, `text-xs text-status-danger-fg`): `"Tanggal mulai tidak boleh melebihi tanggal selesai."` (tidak memicu request).
+  - Tombol **`"Terapkan"`** disabled bila rentang invalid atau nilai draft sama dengan filter aktif (`draftDateFrom === (dateFrom ?? "") && draftDateTo === (dateTo ?? "")`).
+  - Tombol **`"Reset Filter"`** membersihkan draft tanggal, pesan error inline, input pencarian, serta seluruh filter aktif (`onReset()` + reset halaman ke 1).
+  - Badge jumlah filter aktif mobile (`countActiveExtraFilters`) hanya menghitung filter yang sudah diterapkan (aktif), bukan draft.
+- **4 Async States:** Daftar tetap menggunakan `AsyncStateView`/`ServerDataTable` dengan `keepPreviousData` (`Loading`, `Empty` + tombol `Reset Filter`, `Error` + retry, `Success`).
+
+### 4. `[CR-06.5]` Tombol Back Seragam pada 6 Halaman Child Project Detail
+- **Komponen Baru Reusable (≤ 30 baris):** `src/workspaces/office/features/projects/components/ProjectChildBackLink.tsx`.
+  - Target URL: `/office/projects/${projectId}`.
+  - Gaya identik dengan back link `ProjectDetailHeader`: `buttonVariants({ variant: "outline", size: "sm" })`, `"h-10 w-fit gap-1.5 border-border bg-surface px-3 text-xs text-text-secondary hover:bg-surface-active hover:text-text-primary sm:h-9"`, ikon `<ArrowLeft className="size-3.5" aria-hidden="true" />`, teks **`"Kembali ke Overview & Area"`**.
+- **Pemasangan Seragam (tepat di atas `<PageHeader>` dengan wrapper `space-y-4`/`space-y-5`):**
+  1. `/office/projects/[projectId]/drawings` (`DrawingGalleryContent.tsx`)
+  2. `/office/projects/[projectId]/comms/in` (`CommsContent.tsx` — `INBOUND`)
+  3. `/office/projects/[projectId]/comms/out` (`CommsContent.tsx` — `OUTBOUND`)
+  4. `/office/projects/[projectId]/document-out` (`DocumentOutContent.tsx`)
+  5. `/office/projects/[projectId]/document-in/reports/daily` (`PeriodPdfExportContent.tsx` — `mode="daily"`)
+  6. `/office/projects/[projectId]/document-in/reports/monthly` (`PeriodPdfExportContent.tsx` — `mode="monthly"`)
+- **Sinkronisasi Copy Read-Only:** Pada `PageInfoDialog` milik `DrawingGalleryContent`, `CommsContent`, dan `DocumentOutContent`, ganti teks *"Proyek berada di Archive..."* menjadi *"Proyek berstatus Selesai sehingga ... bersifat baca saja."*
+
+### 5. `[CR-06.6]` Filter Rentang Tanggal Laporan Site Manager Office
+- **Route & Komponen Terdampak:** `/office/site-manager-reports` (`OfficeSiteManagerReportHistory.tsx`, `OfficeSiteManagerReportFilters.tsx`).
+- **Kontrak API & Acuan Tanggal:** Meneruskan query `dateFrom` & `dateTo` (`YYYY-MM-DD`) ke `GET /api/v1/office/site-manager/reports` yang menyaring berbasis tanggal laporan/periode (`eventDate` untuk `URGENT`, `routineWeekStart` untuk `WEEKLY`).
+- **Pola Filter Seragam dengan `[CR-06.4]`:**
+  - Tambah kontrol `Dari tanggal` & `Sampai tanggal` (`Input type="date"`, `h-11 sm:h-9 tabular-nums sm:text-xs`, `aria-label` eksplisit) dalam `<form onSubmit>` dengan draft state lokal + tombol **`"Terapkan"`** (`type="submit"`, `h-11 sm:h-9`) + dukungan `Enter` + validasi inline `role="alert"` bila `draftDateFrom > draftDateTo`.
+  - Menerapkan filter tanggal mereset `page` ke 1.
+  - Tombol **`"Reset Filter"`** aktif bila ada filter aktif (proyek, tipe, atau rentang tanggal) **atau** draft tanggal terisi, lalu membersihkan semuanya sekaligus mereset `page` ke 1.
+  - Dropdown Proyek hanya memakai `useProjectsQuery` (seluruh 3 status `PERSIAPAN`/`BERJALAN`/`SELESAI`); **hapus** `useArchivedProjectsQuery` dan suffix `"(Arsip)"` (`CR-06.9`).
+- **4 Async States:** Tetap dibungkus `CachedAsyncStateView`; state `Empty` saat `hasFilters` menampilkan deskripsi penyesuaian proyek/tipe/tanggal + tombol `Reset Filter`.
+
+### 6. `[CR-06.7]` Penamaan Tombol Detail Project & Perapian Layout `AreaCard`
+- **Header Detail Project (`ProjectDetailHeader.tsx` & error state `ProjectDetailContent.tsx`):**
+  - Tombol kembali selalu menuju `/office/projects` dengan teks **`"Kembali ke Semua Project"`**.
+  - Tombol aksi edit tunggal berlabel **`"Edit Project"`** (`variant="outline"`, `h-10 sm:h-9`).
+  - **Hapus** tombol `"Tandai Selesai"`, `"Arsipkan"`, dan `"Pulihkan Project"` beserta props terkait.
+- **Layout `AreaCard.tsx`:**
+  - **Header Kanan Atas:** `<div className="flex shrink-0 items-center gap-1">` berisi:
+    1. `<StatusIndicator>` (`"Belum ditugaskan"` warning / `"Pengawas nonaktif"` danger / `"Aktif"` success).
+    2. Jika `canViewHistory`: tombol ikon `History` (`variant="ghost"`, `size="icon"`, `className="size-11 text-text-secondary hover:text-text-primary md:size-8"`, `title="Riwayat Penugasan"`, `aria-label={`Riwayat penugasan area ${area.name}`}`).
+    3. Jika `canEditArea`: tombol ikon `Pencil` (`variant="ghost"`, `size="icon"`, `className="size-11 text-text-secondary hover:text-text-primary md:size-8"`, `title="Edit Area"`, `aria-label={`Edit area ${area.name}`}`).
+  - **Label Seksi Kartu:** Gunakan sentence-case tanpa `uppercase tracking-wider` (`text-xs font-medium text-text-muted`: `"Pengawas aktif"`, `"Site Manager area"`).
+  - **Footer Kartu (hanya dirender jika `canEditArea`):** Grid 2 kolom sejajar (`mt-4 grid grid-cols-2 gap-2 border-t border-border/70 pt-3`):
+    - Tombol 1 (`variant="outline"`, `size="sm"`, `className="h-10 w-full whitespace-nowrap px-2.5 text-xs text-text-primary md:h-8"`, `aria-label={active ? \`Ganti Supervisor area ${area.name}\` : \`Tugaskan Supervisor area ${area.name}\`}`): **`"Ganti SPV"`** / **`"Tugaskan SPV"`**.
+    - Tombol 2 (`variant="outline"`, `size="sm"`, `className="h-10 w-full whitespace-nowrap px-2.5 text-xs text-text-primary md:h-8"`, `aria-label={area.activeSiteManagerAssignment ? \`Ganti Site Manager area ${area.name}\` : \`Tugaskan Site Manager area ${area.name}\`}`): **`"Ganti SM"`** / **`"Tugaskan SM"`**.
+
+### 7. `[CR-06.8]` Pemisahan Tanggal Laporan vs Waktu Kirim pada Detail Laporan Harian
+- **Route & Komponen Terdampak:** `/office/reports/[reportId]` (`ReportDetailView.tsx`).
+- **Header di Bawah `<h1>`:** Tampilkan **hanya** tanggal bisnis laporan `{formatIdDate(report.reportDate)}` dengan ikon `<Calendar className="size-3.5 text-text-muted" aria-hidden="true" />` — **tanpa** jam kirim (`sentTime` dihapus dari baris ini).
+- **Kartu `Paraf Pengirim`:** Tampilkan tanggal **dan** jam aktual pengiriman dari `report.submittedAt` pada zona waktu proyek (`report.project.timezone`), bukan dari `report.reportDate` (mis. `Terkirim {formatDateInTimezone(report.submittedAt, report.project.timezone)} · {formatTimeInTimezone(report.submittedAt, report.project.timezone)}`, fallback `formatShortTimezone(report.project.timezone)` bila waktu kosong).
+- **Hallmark Floor Hygiene:** Heading kartu `"Kondisi Lapangan"` & `"Paraf Pengirim"` memakai `text-xs font-semibold text-text-muted` (tanpa `uppercase tracking-wider`).
+
+### 8. `[CR-06.9]` Penghapusan Fitur Archive Project & 3 Status Terpadu di `/office/projects`
+- **Navigasi & Route yang Dihapus:**
+  - Hapus grup `"Arsip"` & item **`Archive Project`** (`/office/archive`) dari `office-nav.config.ts`.
+  - Hapus halaman `src/app/(office)/office/archive/page.tsx` serta komponen/dialog arsip proyek (`ProjectArchiveContent`, `ArchiveYearTable`, `ConfirmArchiveProjectDialog`, `ConfirmCompleteProjectDialog`, `RestoreProjectDialog`, `ProjectLifecycleDialogs`).
+  - Hapus prop `isArchivedProject` & cabang `/office/archive` di `WorkspaceBreadcrumbs.tsx` (seluruh halaman proyek selalu berakar pada `Semua Project` → `/office/projects`).
+  - Hapus capability arsip proyek (`canViewArchive`, `canArchiveProjects`) di `office-access.policy.ts`; **pertahankan** `canManageDrawings` dan `canViewArchivedDrawings`.
+- **Daftar Project (`/office/projects` — `ProjectListContent`, `ProjectTable`, `ProjectMobileCard`):**
+  - `UnderlineTabsBar` menampilkan **4 tab**: **`Semua`** *(default)* | **`Berjalan`** | **`Persiapan`** | **`Selesai`** dengan counter `statusCounts` dari BE (`all`, `BERJALAN`, `PERSIAPAN`, `SELESAI`), **tanpa** `rightSlot` tautan Archive Project.
+  - Warna status (`StatusIndicator`): `BERJALAN` (`tone="success"` · `"Berjalan"`), `PERSIAPAN` (`tone="muted"` · `"Persiapan"`), `SELESAI` (`tone="info"` · `"Selesai"`).
+  - Hapus tombol `"Arsipkan"` & props `onArchive`/`canArchive` pada `ProjectTable` dan `ProjectMobileCard`. Untuk proyek `SELESAI`, tombol `Edit`/`Ubah` hanya tampil untuk **`OWNER`** (tersembunyi untuk `ADMIN`), sedangkan tombol `Detail` tampil untuk keduanya.
+- **Form Project (`ProjectFormModal.tsx` & `ProjectScheduleSection.tsx`):**
+  - Ganti kontrol `Status Proyek` dari `SegmentedControl` (2 opsi) menjadi shadcn/ui `<Select>` standar Office (`SelectTrigger h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs`, `<SelectContent alignItemWithTrigger={false}>`) dengan **3 opsi**: `Persiapan` (`PERSIAPAN`), `Berjalan` (`BERJALAN`), `Selesai` (`SELESAI`).
+  - Validasi Zod (`projectFormSchema`): `status: z.enum(["PERSIAPAN", "BERJALAN", "SELESAI"])`. Saat edit proyek `SELESAI`, form mempertahankan `status: "SELESAI"` (tidak dipaksa menjadi `"PERSIAPAN"`).
+- **Detail Project Baca-Saja (`ProjectDetailContent.tsx` & `ProjectDetailHeader.tsx`):**
+  - `isProjectReadOnly` hanya bergantung pada `project?.status === "SELESAI"` (tanpa `archivedAt`).
+  - Ketika `project.status === "SELESAI"`:
+    - Area, Drawing, Comms, dan Document Out bersifat baca-saja (`canEditArea = false`).
+    - Tombol **`"Edit Project"`** tetap tampil dan aktif **khusus untuk `OWNER`** agar Owner dapat mengubah status proyek kembali ke `BERJALAN`/`PERSIAPAN` (`canEditProject = Boolean(project) && (role === "OWNER" || !isProjectReadOnly) && capabilities.canManageProjects`).
+    - Tampilkan banner info baca-saja (`role="status"`, `border-border bg-surface`, ikon `Info`):
+      > `"Proyek ini berstatus Selesai sehingga area, dokumen, dan laporan bersifat baca saja. Owner dapat mengubah statusnya kembali melalui Edit Project."`
+- **Pengecualian Eksplisit:** Fitur **Arsip Drawing** (`drawings.archived_at`, tab `Aktif` | `Diarsipkan`, dan dialog `ConfirmArchiveDrawingDialog` pada `/office/projects/[projectId]/drawings`) **tetap dipertahankan penuh**.

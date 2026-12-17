@@ -11,6 +11,7 @@ import { PageHeader } from "@/shared/components/ui/PageHeader";
 import { PageInfoDialog } from "@/shared/components/ui/PageInfoDialog";
 import { useFetchDailyReportRangePdfMutation, useFetchMonthlyReportPdfMutation } from "@/workspaces/office/features/dashboard/hooks/dashboard.hooks";
 import { useProjectDetailQuery } from "@/workspaces/office/features/projects/hooks/project.hooks";
+import { ProjectChildBackLink } from "@/workspaces/office/features/projects/components/ProjectChildBackLink";
 import type { GeneratedPdfFile } from "@/workspaces/office/features/daily-reports/api/pdf-export.api";
 import type { ProjectFilePreviewItem } from "@/shared/components/files/project-file.types";
 import { MonthYearSelect } from "./MonthYearSelect";
@@ -94,6 +95,7 @@ export function PeriodPdfExportContent({ projectId, mode }: { projectId: string;
 
   return (
     <div className="space-y-5 tabular-nums">
+      <ProjectChildBackLink projectId={projectId} />
       <PageHeader
         kicker={project ? `${project.code} · ${project.name}` : undefined}
         title={isMonthly ? "Laporan Bulanan" : "Laporan Harian Rentang Tanggal"}

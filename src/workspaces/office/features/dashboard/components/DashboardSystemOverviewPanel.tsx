@@ -13,7 +13,6 @@ const headerLinkClass =
 
 export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOverviewPanelProps) {
   const { projects, team, recentActivity, payments } = overview;
-  const totalArchived = projects.completed + projects.archivedManual;
   const hasAttention =
     projects.areasWithoutSiteManager > 0 ||
     team.unassignedAreasCount > 0 ||
@@ -25,7 +24,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <section className="rounded-xl border border-border bg-canvas/40 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Portofolio Proyek</h3>
+            <h3 className="text-xs font-semibold text-text-muted">Portofolio Proyek</h3>
             <Link href="/office/projects" className={headerLinkClass}>
               Kelola Proyek <ArrowRight className="size-3" />
             </Link>
@@ -40,10 +39,10 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
               <dd className="shrink-0 font-semibold text-text-primary">{projects.preparing} proyek</dd>
             </div>
             <div className={rowClass}>
-              <dt className="text-text-secondary">Selesai &amp; Arsip Manual</dt>
+              <dt className="text-text-secondary">Selesai</dt>
               <dd className="text-right font-semibold text-text-primary">
-                <Link href="/office/archive" className="underline-offset-4 hover:underline">
-                  {totalArchived} proyek ({projects.completed} selesai · {projects.archivedManual} manual)
+                <Link href="/office/projects" className="underline-offset-4 hover:underline">
+                  {projects.completed} proyek
                 </Link>
               </dd>
             </div>
@@ -58,7 +57,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
 
         <section className="rounded-xl border border-border bg-canvas/40 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Tim Internal &amp; Kesehatan Penugasan</h3>
+            <h3 className="text-xs font-semibold text-text-muted">Tim Internal &amp; Kesehatan Penugasan</h3>
             <Link href="/office/members" className={headerLinkClass}>
               Anggota Tim <ArrowRight className="size-3" />
             </Link>
@@ -91,7 +90,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
 
         <section className="rounded-xl border border-border bg-canvas/40 p-4">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
+            <h3 className="text-xs font-semibold text-text-muted">
               Aktivitas Proyek ({recentActivity.days} Hari Terakhir)
             </h3>
             <span className="shrink-0 text-[11px] text-text-muted">Seluruh proyek</span>
@@ -121,7 +120,7 @@ export function DashboardSystemOverviewPanel({ overview }: DashboardSystemOvervi
         {payments && (
           <section className="rounded-xl border border-border bg-canvas/40 p-4">
             <div className="flex items-center justify-between gap-2">
-              <h3 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Pembayaran HR Belum Dibayar</h3>
+              <h3 className="text-xs font-semibold text-text-muted">Pembayaran HR Belum Dibayar</h3>
               <div className="flex items-center gap-3">
                 <Link href="/office/hr/freelance/payment" className={headerLinkClass}>Freelance</Link>
                 <Link href="/office/hr/agent/payment" className={headerLinkClass}>Agent</Link>

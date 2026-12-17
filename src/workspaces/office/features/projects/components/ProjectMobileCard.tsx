@@ -9,26 +9,22 @@ import type { ProjectListItem, ProjectStatus } from "@/workspaces/office/feature
 
 const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-function resolveStatusInfo(status: ProjectStatus): { tone: "success" | "muted"; label: string } {
+function resolveStatusInfo(status: ProjectStatus): { tone: "success" | "info" | "muted"; label: string } {
   if (status === "BERJALAN") return { tone: "success", label: "Berjalan" };
-  if (status === "SELESAI") return { tone: "success", label: "Selesai" };
+  if (status === "SELESAI") return { tone: "info", label: "Selesai" };
   return { tone: "muted", label: "Persiapan" };
 }
 
 interface ProjectMobileCardProps {
   row: ProjectListItem;
-  canManage: boolean;
-  canArchive: boolean;
+  canEdit: boolean;
   onEdit: (project: ProjectListItem) => void;
-  onArchive: (project: ProjectListItem) => void;
 }
 
 export function ProjectMobileCard({
   row,
-  canManage,
-  canArchive,
+  canEdit,
   onEdit,
-  onArchive,
 }: ProjectMobileCardProps) {
   const info = resolveStatusInfo(row.status);
   const holidays = row.routineHolidays?.map((d) => DAY_NAMES[d] ?? d).join(", ") || "-";
@@ -62,31 +58,20 @@ export function ProjectMobileCard({
       <div className="grid grid-cols-2 gap-2">
         <Link
           href={`/office/projects/${row.id}`}
-          className="col-span-2 inline-flex h-10 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
+          className="col-span-2 inline-flex h-11 items-center justify-center gap-1.5 rounded-lg border border-border bg-surface-input px-3 text-xs font-medium text-text-primary transition-colors hover:bg-surface-active"
         >
           Buka Detail Project
-          <ArrowRight className="size-3.5" />
+          <ArrowRight className="size-3.5" aria-hidden="true" />
         </Link>
-        {canManage && (
+        {canEdit && (
           <Button
             type="button"
             variant="outline"
             size="sm"
-            className={canArchive ? "h-10 text-xs" : "col-span-2 h-10 text-xs"}
+            className="col-span-2 h-11 text-xs"
             onClick={() => onEdit(row)}
           >
             Ubah Proyek
-          </Button>
-        )}
-        {canArchive && (
-          <Button
-            type="button"
-            variant="destructive"
-            size="sm"
-            className={canManage ? "h-10 text-xs" : "col-span-2 h-10 text-xs"}
-            onClick={() => onArchive(row)}
-          >
-            Arsipkan
           </Button>
         )}
       </div>

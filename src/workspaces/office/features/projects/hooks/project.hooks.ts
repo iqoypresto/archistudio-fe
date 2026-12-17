@@ -4,14 +4,11 @@ import { toast } from "sonner";
 import { projectApi } from "@/workspaces/office/features/projects/api/project.api";
 import type { ApiSurface } from "@/core/api/api-surface";
 import type {
-  ArchiveFilterParams,
   CreateProjectPayload,
   ProjectFilterParams,
   ProjectListItem,
-  RestoreProjectPayload,
   UpdateProjectPayload,
 } from "@/workspaces/office/features/projects/types/project.types";
-
 
 export function useProjectsQuery(params: ProjectFilterParams, options?: {
   enabled?: boolean;
@@ -26,17 +23,6 @@ export function useProjectsQuery(params: ProjectFilterParams, options?: {
     enabled: options?.enabled ?? true,
     staleTime: options?.staleTime,
     placeholderData: options?.keepPreviousData ? keepPreviousData : undefined,
-  });
-}
-
-export function useArchivedProjectsQuery(
-  params?: ArchiveFilterParams,
-  options?: { enabled?: boolean },
-) {
-  return useQuery({
-    queryKey: QUERY_KEYS.projects.archivedList("office", params ?? {}),
-    queryFn: ({ signal }) => projectApi.getArchiveView(params, signal),
-    enabled: options?.enabled ?? true,
   });
 }
 
@@ -77,52 +63,6 @@ export function useUpdateProjectMutation(onSuccessCallback?: () => void) {
     },
     onError: (error: Error) => {
       toast.error(error.message || "Gagal memperbarui data project.");
-    },
-  });
-}
-
-export function useCompleteProjectMutation(onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => projectApi.completeProject(id),
-    onSuccess: () => {
-      toast.success("Project ditandai selesai dan dimasukkan ke Archive.");
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.all });
-      onSuccessCallback?.();
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || "Gagal menandai project selesai.");
-    },
-  });
-}
-
-export function useArchiveProjectMutation(onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: (id: string) => projectApi.archiveProject(id),
-    onSuccess: () => {
-      toast.success("Project berhasil diarsipkan ke halaman Archive.");
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.all });
-      onSuccessCallback?.();
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || "Gagal mengarsipkan project.");
-    },
-  });
-}
-
-export function useRestoreProjectMutation(onSuccessCallback?: () => void) {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: RestoreProjectPayload }) =>
-      projectApi.restoreProject(id, payload),
-    onSuccess: () => {
-      toast.success("Project berhasil dipulihkan ke daftar aktif.");
-      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.all });
-      onSuccessCallback?.();
-    },
-    onError: (error: Error) => {
-      toast.error(error.message || "Gagal memulihkan project.");
     },
   });
 }

@@ -1,14 +1,15 @@
+import { ApiError } from "@/core/api/api-error";
 import { QUERY_KEYS } from "@/core/api/query-keys";
 import { agentPaymentApi } from "@/workspaces/office/features/agent-payments/api/agent-payment.api";
 import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
 import type {
+  CancelAgentPaymentPayload,
   ContractPayeeType,
   CreateAgentPayload,
   CreateAgentPaymentPayload,
   ListAgentPaymentsQueryParams,
   ListAgentsQueryParams,
   UpdateAgentPayload,
-  VoidAgentPaymentPayload,
 } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 import type { PaymentProofMime } from "@/workspaces/office/features/freelance-payments/types/payment.types";
 import { keepPreviousData, useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
@@ -133,21 +134,26 @@ export function useCreateAgentPaymentMutation(
   });
 }
 
-export function useVoidAgentPaymentMutation(
+export function useCancelAgentPaymentMutation(
   agentId: string | null,
   onSuccess?: () => void,
   payeeType: ContractPayeeType = "AGENT",
 ) {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (params: { paymentId: string; payload: VoidAgentPaymentPayload }) =>
-      agentPaymentApi.voidPayment(agentId ?? "", params.paymentId, params.payload, payeeType),
+    mutationFn: (params: { paymentId: string; payload: CancelAgentPaymentPayload }) =>
+      agentPaymentApi.cancelPayment(agentId ?? "", params.paymentId, params.payload, payeeType),
     onSuccess: async () => {
       await invalidateContractAndDashboard(qc, payeeType);
-      toast.success("Transaksi pembayaran dibatalkan dan saldo kontrak diperbarui.");
+      toast.success("Pembayaran berhasil dibatalkan.");
       onSuccess?.();
     },
-    onError: (err) => toast.error(err instanceof Error ? err.message : "Gagal membatalkan pembayaran."),
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : "Gagal membatalkan pembayaran.");
+      if (err instanceof ApiError && err.code === "AGENT_PAYMENT_ALREADY_CANCELLED") {
+        void invalidateContractAndDashboard(qc, payeeType);
+      }
+    },
   });
 }
 

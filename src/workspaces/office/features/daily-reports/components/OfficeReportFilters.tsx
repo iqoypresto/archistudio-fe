@@ -148,8 +148,7 @@ export function OfficeReportFilters({
           sortOrder={sortOrder}
           typeAriaLabel="Filter tipe laporan"
           sortAriaLabel="Urutan laporan"
-          onDateFromChange={(dateFrom) => onChange({ dateFrom })}
-          onDateToChange={(dateTo) => onChange({ dateTo })}
+          onApplyDateRange={({ dateFrom, dateTo }) => onChange({ dateFrom, dateTo })}
           onReportTypeChange={(reportType) => onChange({ reportType })}
           onSortOrderChange={(nextOrder) => onChange({ sortOrder: nextOrder })}
           onReset={() => {

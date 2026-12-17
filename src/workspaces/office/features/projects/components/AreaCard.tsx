@@ -1,5 +1,6 @@
 "use client";
 
+import { History, Pencil } from "lucide-react";
 import { Button } from "@/shared/components/ui/button";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { formatIdDate } from "@/shared/lib/formatters";
@@ -27,7 +28,6 @@ export function AreaCard({
 }: AreaCardProps) {
   const active = area.activeAssignment;
   const isSupervisorInactive = active?.supervisor.isActive === false;
-  const showFooter = canEditArea || canViewHistory;
 
   return (
     <div className="flex flex-col justify-between rounded-xl border border-border bg-surface-input/40 p-4 tabular-nums transition-colors hover:border-white/15">
@@ -39,18 +39,44 @@ export function AreaCard({
               {area.name}
             </h3>
           </div>
-          <StatusIndicator
-            tone={!active ? "warning" : isSupervisorInactive ? "danger" : "success"}
-            className="shrink-0 text-xs"
-          >
-            {!active ? "Belum ditugaskan" : isSupervisorInactive ? "Pengawas nonaktif" : "Aktif"}
-          </StatusIndicator>
+          <div className="flex shrink-0 items-center gap-1">
+            <StatusIndicator
+              tone={!active ? "warning" : isSupervisorInactive ? "danger" : "success"}
+              className="shrink-0 text-xs"
+            >
+              {!active ? "Belum ditugaskan" : isSupervisorInactive ? "Pengawas nonaktif" : "Aktif"}
+            </StatusIndicator>
+            {canViewHistory && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11 text-text-secondary hover:text-text-primary md:size-8"
+                title="Riwayat Penugasan"
+                aria-label={`Riwayat penugasan area ${area.name}`}
+                onClick={() => onViewHistory(area)}
+              >
+                <History className="size-4" aria-hidden="true" />
+              </Button>
+            )}
+            {canEditArea && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="size-11 text-text-secondary hover:text-text-primary md:size-8"
+                title="Edit Area"
+                aria-label={`Edit area ${area.name}`}
+                onClick={() => onEdit(area)}
+              >
+                <Pencil className="size-4" aria-hidden="true" />
+              </Button>
+            )}
+          </div>
         </div>
 
         <div className="border-t border-border/70 pt-3">
-          <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">
-            Pengawas Aktif
-          </p>
+          <p className="text-xs font-medium text-text-muted">Pengawas aktif</p>
           {active ? (
             <div className="mt-1 space-y-0.5">
               <p className="truncate text-[13px] font-medium text-text-primary">
@@ -75,57 +101,45 @@ export function AreaCard({
             </p>
           )}
         </div>
+
         <div className="border-t border-border/70 pt-3">
-          <p className="text-[11px] font-medium tracking-wider text-text-muted uppercase">Site Manager Area</p>
-          {area.activeSiteManagerAssignment ? <p className="mt-1 truncate text-[13px] font-medium text-text-primary">{area.activeSiteManagerAssignment.siteManager.name}</p> : <p className="mt-1 text-xs text-status-warning-fg">Belum ditugaskan</p>}
+          <p className="text-xs font-medium text-text-muted">Site Manager area</p>
+          {area.activeSiteManagerAssignment ? (
+            <p className="mt-1 truncate text-[13px] font-medium text-text-primary">
+              {area.activeSiteManagerAssignment.siteManager.name}
+            </p>
+          ) : (
+            <p className="mt-1 text-xs text-status-warning-fg">Belum ditugaskan</p>
+          )}
         </div>
       </div>
 
-      {showFooter && (
-        <div className="mt-4 flex items-center justify-between gap-2 border-t border-border/70 pt-3">
-          {canEditArea ? (
-            <div className="flex flex-1 flex-col gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="h-10 flex-1 text-xs text-text-primary md:h-8"
-              onClick={() => onAssignSupervisor(area)}
-            >
-              {active ? "Ganti Pengawas" : "Tugaskan Pengawas"}
-            </Button>
-            <Button type="button" size="sm" variant="outline" className="h-10 flex-1 text-xs text-text-primary md:h-8" onClick={() => onAssignSiteManager(area)}>
-              {area.activeSiteManagerAssignment ? "Ganti Site Manager" : "Tugaskan Site Manager"}
-            </Button>
-            </div>
-          ) : (
-            <span />
-          )}
-
-          <div className="flex items-center gap-1">
-            {canViewHistory && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-10 px-3 text-xs text-text-secondary hover:text-text-primary md:h-8 md:px-2"
-                onClick={() => onViewHistory(area)}
-              >
-                Riwayat
-              </Button>
-            )}
-            {canEditArea && (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="h-10 px-3 text-xs text-text-secondary hover:text-text-primary md:h-8 md:px-2"
-                onClick={() => onEdit(area)}
-              >
-                Ubah
-              </Button>
-            )}
-          </div>
+      {canEditArea && (
+        <div className="mt-4 grid grid-cols-2 gap-2 border-t border-border/70 pt-3">
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-11 w-full whitespace-nowrap px-2.5 text-xs text-text-primary md:h-8"
+            aria-label={active ? `Ganti Supervisor area ${area.name}` : `Tugaskan Supervisor area ${area.name}`}
+            onClick={() => onAssignSupervisor(area)}
+          >
+            {active ? "Ganti SPV" : "Tugaskan SPV"}
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-11 w-full whitespace-nowrap px-2.5 text-xs text-text-primary md:h-8"
+            aria-label={
+              area.activeSiteManagerAssignment
+                ? `Ganti Site Manager area ${area.name}`
+                : `Tugaskan Site Manager area ${area.name}`
+            }
+            onClick={() => onAssignSiteManager(area)}
+          >
+            {area.activeSiteManagerAssignment ? "Ganti SM" : "Tugaskan SM"}
+          </Button>
         </div>
       )}
     </div>

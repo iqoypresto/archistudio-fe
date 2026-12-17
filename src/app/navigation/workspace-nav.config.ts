@@ -2,7 +2,6 @@ import { isFieldRole } from "@/core/auth/role";
 import type { UserRole } from "@/core/types/auth.types";
 import { isCommsAllowedRole } from "@/shared/lib/comms-role";
 import {
-  Archive,
   BriefcaseBusiness,
   ClipboardList,
   FileText,
@@ -87,12 +86,6 @@ export function getGlobalNavGroups(role: UserRole, includeProjects = true): Work
       ],
     });
   }
-  groups.push({
-    label: "Arsip",
-    collapsible: false,
-    showLabel: false,
-    items: [{ href: "/office/archive", label: "Archive Project", icon: Archive }],
-  });
   return groups;
 }
 

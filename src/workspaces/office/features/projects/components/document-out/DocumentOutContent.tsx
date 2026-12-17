@@ -12,6 +12,7 @@ import { useProjectDetailQuery } from "@/workspaces/office/features/projects/hoo
 import { getDocumentTypeLabel, PROJECT_DOCUMENT_ACCEPT, resolveProjectDocumentPermissions } from "@/workspaces/office/features/projects/schemas/project-document.validation";
 import { useAuthStore } from "@/core/auth/auth.store";
 import type { ProjectDocumentItem, ProjectDocumentType } from "@/workspaces/office/features/projects/types/project-document.types";
+import { ProjectChildBackLink } from "@/workspaces/office/features/projects/components/ProjectChildBackLink";
 import { ConfirmDeleteDocumentDialog } from "./ConfirmDeleteDocumentDialog";
 import { DocumentOutList } from "./DocumentOutList";
 
@@ -60,6 +61,7 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-5">
+      <ProjectChildBackLink projectId={projectId} />
       <PageHeader
         kicker={project ? `${project.code} · ${project.name}` : undefined}
         title="Document Out"
@@ -68,7 +70,7 @@ export function DocumentOutContent({ projectId }: { projectId: string }) {
             title="Tentang Document Out"
             description={
               isProjectReadOnly
-                ? "Proyek berada di Archive sehingga dokumen keluar bersifat baca saja."
+                ? "Proyek berstatus Selesai sehingga dokumen keluar bersifat baca saja."
                 : "Kelola dokumen Quotation, BAST, dan Invoice dalam format PDF, Word, atau Excel (maks. 5 MB/file)."
             }
           />

@@ -88,7 +88,6 @@ export function OfficeAppShell({ children, projectId: propProjectId }: { childre
                   groups={breadcrumbGroups}
                   projectTitle={activeProjectId ? projectTitle : undefined}
                   projectHref={activeProjectId ? `/office/projects/${activeProjectId}` : undefined}
-                  isArchivedProject={Boolean(project?.archivedAt)}
                   className="mb-3"
                 />
               )}

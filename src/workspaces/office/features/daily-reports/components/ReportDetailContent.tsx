@@ -20,9 +20,7 @@ export function ReportDetailContent({
   const userRole = useAuthStore((state) => state.user?.role);
   const detailQuery = useReportDetailQuery(reportId, "office");
   const report = detailQuery.data;
-  const isProjectArchived = Boolean(
-    report && (report.project.status === "SELESAI" || Boolean(report.project.archivedAt)),
-  );
+  const isProjectCompleted = report?.project.status === "SELESAI";
 
   function handleBack() {
     if (typeof window !== "undefined" && window.history.length > 1) {
@@ -53,11 +51,11 @@ export function ReportDetailContent({
         </div>
       </div>
 
-      {isProjectArchived && (
+      {isProjectCompleted && (
         <div className="flex items-start gap-2.5 rounded-xl border border-border bg-surface px-4 py-3 text-xs text-text-secondary">
           <Info className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden="true" />
           <span>
-            Proyek ini sudah berstatus arsip/selesai. Laporan harian tetap dapat dibaca dan diunduh sebagai PDF.
+            Proyek ini berstatus selesai. Laporan harian tetap dapat dibaca dan diunduh sebagai PDF.
           </span>
         </div>
       )}

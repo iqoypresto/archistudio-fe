@@ -4,7 +4,6 @@ import type { ProjectStatus } from "@/workspaces/office/features/projects/types/
 
 export interface ProjectReadOnlyState {
   status?: ProjectStatus;
-  archivedAt?: string | null;
 }
 
 export interface AreaPermissions {
@@ -14,15 +13,14 @@ export interface AreaPermissions {
   canEditArea: boolean;
 }
 
-/** Menghitung izin aksi UI pada halaman detail project & area (BR-03, BR-09, BR-12, BR-39). */
+/** Menghitung izin aksi UI pada halaman detail project & area (BR-03, BR-09, BR-12). */
 export function resolveAreaPermissions(
   role?: UserRole | null,
   project?: ProjectReadOnlyState | null,
 ): AreaPermissions {
   const isOfficeManager = role === "OWNER" || role === "ADMIN";
   const isSupervisorReadOnly = isFieldRole(role);
-  const isProjectReadOnly =
-    project?.status === "SELESAI" || Boolean(project?.archivedAt);
+  const isProjectReadOnly = project?.status === "SELESAI";
 
   return {
     isSupervisorReadOnly,

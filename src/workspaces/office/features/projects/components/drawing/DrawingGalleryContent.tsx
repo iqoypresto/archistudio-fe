@@ -17,6 +17,7 @@ import { formatIdDate } from "@/shared/lib/formatters";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { officeCapabilities } from "@/workspaces/office/policies/office-access.policy";
 import type { DrawingItem } from "@/workspaces/office/features/projects/types/drawing.types";
+import { ProjectChildBackLink } from "@/workspaces/office/features/projects/components/ProjectChildBackLink";
 import { ConfirmArchiveDrawingDialog } from "./ConfirmArchiveDrawingDialog";
 import { DrawingPreviewModal } from "./DrawingPreviewModal";
 
@@ -38,7 +39,7 @@ export function DrawingGalleryContent({ projectId }: { projectId: string }) {
   const [archiveTarget, setArchiveTarget] = useState<DrawingItem | null>(null);
 
   const project = useProjectDetailQuery(projectId, "office").data;
-  const isProjectReadOnly = project?.status === "SELESAI" || Boolean(project?.archivedAt);
+  const isProjectReadOnly = project?.status === "SELESAI";
   const canManage = capabilities.canManageDrawings && !isProjectReadOnly;
 
   const drawingsQuery = useProjectDrawingsQuery(
@@ -63,6 +64,7 @@ export function DrawingGalleryContent({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-5">
+      <ProjectChildBackLink projectId={projectId} />
       <PageHeader
         kicker={project ? `${project.code} · ${project.name}` : undefined}
         title="Drawing"
@@ -73,7 +75,7 @@ export function DrawingGalleryContent({ projectId }: { projectId: string }) {
               canManage
                 ? "Galeri gambar desain arsitektur proyek. Unggah file JPG, PNG, atau WebP (maks. 4 MB)."
                 : isProjectReadOnly
-                  ? "Proyek berada di Archive sehingga galeri Drawing bersifat baca saja."
+                  ? "Proyek berstatus Selesai sehingga galeri Drawing bersifat baca saja."
                 : "Galeri gambar desain arsitektur proyek dalam mode lihat saja."
             }
           />

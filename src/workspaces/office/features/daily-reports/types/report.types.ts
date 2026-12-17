@@ -36,7 +36,6 @@ export interface DailyReportListItem {
     name: string;
     timezone: string;
     status?: ProjectStatus;
-    archivedAt?: string | null;
   };
   supervisor: { id: string; name: string; jobTitle: string; role?: UserRole };
 }

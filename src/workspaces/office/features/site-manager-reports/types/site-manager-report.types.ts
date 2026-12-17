@@ -3,6 +3,8 @@ export type SiteManagerReportType = "WEEKLY" | "URGENT";
 export interface OfficeSiteManagerReportFilters {
   projectId?: string;
   type?: SiteManagerReportType;
+  dateFrom?: string;
+  dateTo?: string;
   page?: number;
   pageSize?: number;
 }

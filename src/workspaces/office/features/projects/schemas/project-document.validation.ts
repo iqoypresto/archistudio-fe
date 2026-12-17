@@ -47,13 +47,13 @@ export interface ProjectDocumentPermissions {
   isProjectReadOnly: boolean;
 }
 
-/** Dokumen keluar hanya dapat dilihat & dikelola oleh OWNER (BR-12, BR-34, BR-39). */
+/** Dokumen keluar hanya dapat dilihat & dikelola oleh OWNER (BR-12, BR-34). */
 export function resolveProjectDocumentPermissions(
   role?: UserRole | null,
-  project?: { status?: ProjectStatus; archivedAt?: string | null } | null,
+  project?: { status?: ProjectStatus } | null,
 ): ProjectDocumentPermissions {
   const isOwner = role === "OWNER";
-  const isProjectReadOnly = project?.status === "SELESAI" || Boolean(project?.archivedAt);
+  const isProjectReadOnly = project?.status === "SELESAI";
   return {
     canView: isOwner,
     canMutate: isOwner && !isProjectReadOnly,

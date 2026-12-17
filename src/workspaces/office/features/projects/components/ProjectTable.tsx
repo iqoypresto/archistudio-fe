@@ -7,6 +7,8 @@ import { ServerDataTable, type DataColumn } from "@/shared/components/ui/ServerD
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import { formatIdDate, formatShortTimezone } from "@/shared/lib/formatters";
 import type { PaginationMeta } from "@/core/types/api.types";
+import type { UserRole } from "@/core/types/auth.types";
+import { canEditProjectByRole } from "@/workspaces/office/features/projects/schemas/project.validation";
 import type { ProjectListItem, ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
 import { ProjectMobileCard } from "./ProjectMobileCard";
 
@@ -17,16 +19,14 @@ interface ProjectTableProps {
   onPageSizeChange?: (pageSize: number) => void;
   isUpdating?: boolean;
   onEdit: (project: ProjectListItem) => void;
-  onArchive: (project: ProjectListItem) => void;
-  canManage: boolean;
-  canArchive: boolean;
+  userRole?: UserRole | null;
 }
 
 const DAY_NAMES = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-function resolveStatusInfo(status: ProjectStatus): { tone: "success" | "muted"; label: string } {
+function resolveStatusInfo(status: ProjectStatus): { tone: "success" | "info" | "muted"; label: string } {
   if (status === "BERJALAN") return { tone: "success", label: "Berjalan" };
-  if (status === "SELESAI") return { tone: "success", label: "Selesai" };
+  if (status === "SELESAI") return { tone: "info", label: "Selesai" };
   return { tone: "muted", label: "Persiapan" };
 }
 
@@ -37,9 +37,7 @@ export function ProjectTable({
   onPageSizeChange,
   isUpdating = false,
   onEdit,
-  onArchive,
-  canManage,
-  canArchive,
+  userRole,
 }: ProjectTableProps) {
   const columns: DataColumn<ProjectListItem>[] = [
     {
@@ -98,39 +96,31 @@ export function ProjectTable({
       header: "Aksi",
       headerClassName: "text-right",
       cellClassName: "text-right",
-      cell: (row) => (
-        <div className="flex items-center justify-end gap-1.5">
-          {canManage && (
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
-              onClick={() => onEdit(row)}
+      cell: (row) => {
+        const canEditRow = canEditProjectByRole(userRole, row);
+        return (
+          <div className="flex items-center justify-end gap-1.5">
+            {canEditRow && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 px-2.5 text-xs text-text-secondary hover:text-text-primary"
+                onClick={() => onEdit(row)}
+              >
+                Ubah
+              </Button>
+            )}
+            <Link
+              href={`/office/projects/${row.id}`}
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface-input px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-active hover:text-text-primary"
             >
-              Ubah
-            </Button>
-          )}
-          {canArchive && (
-            <Button
-              type="button"
-              variant="destructive"
-              size="sm"
-              className="h-8 px-2.5 text-xs"
-              onClick={() => onArchive(row)}
-            >
-              Arsipkan
-            </Button>
-          )}
-          <Link
-            href={`/office/projects/${row.id}`}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-surface-input px-2.5 text-xs font-medium text-text-secondary transition-colors hover:bg-surface-active hover:text-text-primary"
-          >
-            Detail
-            <ArrowRight className="size-3" />
-          </Link>
-        </div>
-      ),
+              Detail
+              <ArrowRight className="size-3" aria-hidden="true" />
+            </Link>
+          </div>
+        );
+      },
     },
   ];
 
@@ -142,10 +132,8 @@ export function ProjectTable({
       renderMobileCard={(row) => (
         <ProjectMobileCard
           row={row}
-          canManage={canManage}
-          canArchive={canArchive}
+          canEdit={canEditProjectByRole(userRole, row)}
           onEdit={onEdit}
-          onArchive={onArchive}
         />
       )}
       meta={meta}

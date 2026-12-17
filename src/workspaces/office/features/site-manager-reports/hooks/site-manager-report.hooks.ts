@@ -12,6 +12,8 @@ export function useOfficeSiteManagerReportHistoryQuery(
     pageSize: filters.pageSize ?? 20,
     ...(filters.projectId ? { projectId: filters.projectId } : {}),
     ...(filters.type ? { type: filters.type } : {}),
+    ...(filters.dateFrom ? { dateFrom: filters.dateFrom } : {}),
+    ...(filters.dateTo ? { dateTo: filters.dateTo } : {}),
   };
   const queryKey = QUERY_KEYS.siteManagerReports.officeHistory(normalized);
 

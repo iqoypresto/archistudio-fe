@@ -12,31 +12,31 @@ import type { ProjectFilePreviewItem } from "@/shared/components/files/project-f
 interface AgentInstallmentRowProps {
   payment: AgentPaymentItem;
   onPreviewFile: (file: ProjectFilePreviewItem) => void;
-  onVoidPayment: (payment: AgentPaymentItem) => void;
+  onCancelPayment: (payment: AgentPaymentItem) => void;
 }
 
 export function AgentInstallmentRow({
   payment,
   onPreviewFile,
-  onVoidPayment,
+  onCancelPayment,
 }: AgentInstallmentRowProps) {
-  const isVoided = payment.status === "VOIDED";
+  const isCancelled = payment.status === "CANCELLED";
 
   return (
     <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:px-5">
       <div className="min-w-0 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <p className={`text-sm font-semibold ${isVoided ? "text-text-muted line-through" : "text-text-primary"}`}>
+          <p className={`text-sm font-semibold ${isCancelled ? "text-text-muted line-through" : "text-text-primary"}`}>
             {formatRupiahBigInt(payment.amount)}
           </p>
-          <StatusIndicator tone={isVoided ? "muted" : "success"}>
-            {isVoided ? "Dibatalkan (Void)" : "Tercatat"}
+          <StatusIndicator tone={isCancelled ? "muted" : "success"}>
+            {isCancelled ? "Dibatalkan" : "Tercatat"}
           </StatusIndicator>
         </div>
         <p className="text-xs text-text-muted">Tanggal bayar: {formatIdDate(payment.paidAt)}</p>
         {payment.note && <p className="text-xs text-text-secondary">{payment.note}</p>}
-        {isVoided && payment.voidReason && (
-          <p className="text-xs text-status-danger-fg">Alasan void: {payment.voidReason}</p>
+        {isCancelled && payment.cancelReason && (
+          <p className="text-xs text-status-danger-fg">Alasan pembatalan: {payment.cancelReason}</p>
         )}
       </div>
 
@@ -60,18 +60,18 @@ export function AgentInstallmentRow({
             )
           }
         >
-          <Eye className="size-3.5" /> Lihat Bukti
+          <Eye className="size-3.5" aria-hidden="true" /> Lihat Bukti
         </Button>
 
-        {!isVoided && (
+        {!isCancelled && (
           <Button
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => onVoidPayment(payment)}
+            onClick={() => onCancelPayment(payment)}
             className="h-11 gap-1.5 border-status-danger-fg/30 text-xs text-status-danger-fg hover:bg-status-danger-bg sm:h-9"
           >
-            <Ban className="size-3.5" /> Void
+            <Ban className="size-3.5" aria-hidden="true" /> Batal Pembayaran
           </Button>
         )}
       </div>

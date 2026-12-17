@@ -15,6 +15,7 @@ import { getContractSubjectConfig } from "@/workspaces/office/features/agent-pay
 import { formatRupiahBigInt, getTodayInJakarta } from "@/shared/lib/formatters";
 import {
   agentInstallmentFormSchema,
+  formatRupiahInput,
   normalizeRupiahDigits,
   type AgentInstallmentFormValues,
 } from "@/workspaces/office/features/agent-payments/schemas/agent-payment.validation";
@@ -57,7 +58,6 @@ export function AgentInstallmentFormModal({
   });
 
   const amount = useWatch({ control, name: "amount" });
-  const normalizedAmount = normalizeRupiahDigits(amount ?? "");
   const resetKey = () => { setIdempotencyKey(globalThis.crypto.randomUUID()); };
 
   const handleSelectFile = async (file: File) => {
@@ -121,12 +121,11 @@ export function AgentInstallmentFormModal({
                   id="agent-pay-amount"
                   type="text"
                   inputMode="numeric"
-                  value={amount ?? ""}
+                  value={formatRupiahInput(amount ?? "")}
                   onChange={(e) => { setValue("amount", normalizeRupiahDigits(e.target.value), { shouldValidate: true }); resetKey(); }}
-                  placeholder="Contoh: 5000000"
+                  placeholder="Contoh: 5.000.000"
                   className="h-11 tabular-nums sm:h-9 sm:text-xs"
                 />
-                {normalizedAmount && <p className="text-xs text-text-muted">Pratinjau: {formatRupiahBigInt(normalizedAmount)}</p>}
                 {errors.amount && <p className="text-xs text-status-danger-fg">{errors.amount.message}</p>}
               </div>
 

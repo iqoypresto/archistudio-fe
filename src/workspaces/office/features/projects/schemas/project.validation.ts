@@ -1,5 +1,10 @@
 import type { UserRole } from "@/core/types/auth.types";
-import type { ProjectStatus } from "@/workspaces/office/features/projects/types/project.types";
+import type {
+  ActiveProjectStatus,
+  CreateProjectPayload,
+  ProjectStatus,
+  UpdateProjectPayload,
+} from "@/workspaces/office/features/projects/types/project.types";
 import { z } from "zod";
 
 const projectCodeRegex = /^[a-zA-Z0-9_-]+$/;
@@ -21,6 +26,12 @@ export const DAY_OF_WEEK_OPTIONS = [
   { value: 6, label: "Sabtu" },
 ] as const;
 
+export const PROJECT_STATUS_OPTIONS: readonly { value: ProjectStatus; label: string }[] = [
+  { value: "PERSIAPAN", label: "Persiapan" },
+  { value: "BERJALAN", label: "Berjalan" },
+  { value: "SELESAI", label: "Selesai" },
+] as const;
+
 export const projectFormSchema = z
   .object({
     code: z
@@ -38,7 +49,7 @@ export const projectFormSchema = z
       .string()
       .optional()
       .refine((val) => !val || dateRegex.test(val), "Format tanggal selesai harus YYYY-MM-DD."),
-    status: z.enum(["PERSIAPAN", "BERJALAN"]),
+    status: z.enum(["PERSIAPAN", "BERJALAN", "SELESAI"]),
     timezone: z.string().min(1, "Pilih zona waktu project."),
     routineHolidays: z.array(z.number().int().min(0).max(6)),
   })
@@ -52,31 +63,44 @@ export const projectFormSchema = z
 
 export type ProjectFormValues = z.infer<typeof projectFormSchema>;
 
-export const restoreProjectSchema = z.object({
-  status: z.enum(["PERSIAPAN", "BERJALAN"]),
-});
-
-export type RestoreProjectFormValues = z.infer<typeof restoreProjectSchema>;
-
-export interface ProjectArchiveActions {
-  canViewArchive: boolean;
-  canComplete: boolean;
-  canArchive: boolean;
-  canRestore: boolean;
+export function isProjectCompleted(project?: { status?: ProjectStatus } | null): boolean {
+  return project?.status === "SELESAI";
 }
 
-/** Menentukan izin aksi Archive Project per role & status project (BR-12, BR-39). */
-export function resolveProjectArchiveActions(
-  role?: UserRole | null,
-  project?: { status: ProjectStatus; archivedAt?: string | null } | null,
-): ProjectArchiveActions {
-  const isOwner = role === "OWNER";
-  const isArchived = project?.status === "SELESAI" || Boolean(project?.archivedAt);
+export function canSelectCompletedStatus(role?: UserRole | null): boolean {
+  return role === "OWNER";
+}
 
+export function canEditProjectByRole(
+  role?: UserRole | null,
+  project?: { status?: ProjectStatus } | null,
+): boolean {
+  if (!project) return false;
+  if (role === "OWNER") return true;
+  if (role === "ADMIN") return !isProjectCompleted(project);
+  return false;
+}
+
+export function buildCreateProjectPayload(
+  data: ProjectFormValues,
+): CreateProjectPayload {
+  const status: ActiveProjectStatus = data.status === "BERJALAN" ? "BERJALAN" : "PERSIAPAN";
   return {
-    canViewArchive: role === "OWNER" || role === "ADMIN",
-    canComplete: isOwner && Boolean(project) && !isArchived,
-    canArchive: isOwner && Boolean(project) && !isArchived,
-    canRestore: isOwner && Boolean(project) && isArchived,
+    ...data,
+    status,
+    endDate: data.endDate?.trim() ? data.endDate : null,
+  };
+}
+
+export function buildUpdateProjectPayload(
+  projectToEdit: { status: ProjectStatus },
+  data: ProjectFormValues,
+): UpdateProjectPayload {
+  if (projectToEdit.status === "SELESAI" && data.status !== "SELESAI") {
+    return { status: data.status };
+  }
+  return {
+    ...data,
+    endDate: data.endDate?.trim() ? data.endDate : null,
   };
 }

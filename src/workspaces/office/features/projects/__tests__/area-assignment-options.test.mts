@@ -34,7 +34,6 @@ describe("Frontend Pilihan Penugasan & Role Read-Only (US-24, BR-43)", () => {
   it("[AC-24.2 / BR-03, BR-09] resolveAreaPermissions membatasi SUPERVISOR menjadi baca saja", () => {
     const supervisorPerms = resolveAreaPermissions("SUPERVISOR", {
       status: "BERJALAN",
-      archivedAt: null,
     });
     assert.deepEqual(supervisorPerms, {
       isSupervisorReadOnly: true,
@@ -45,7 +44,6 @@ describe("Frontend Pilihan Penugasan & Role Read-Only (US-24, BR-43)", () => {
 
     const adminPerms = resolveAreaPermissions("ADMIN", {
       status: "BERJALAN",
-      archivedAt: null,
     });
     assert.deepEqual(adminPerms, {
       isSupervisorReadOnly: false,
@@ -55,22 +53,20 @@ describe("Frontend Pilihan Penugasan & Role Read-Only (US-24, BR-43)", () => {
     });
   });
 
-  it("[BR-12 / BR-39] resolveAreaPermissions menonaktifkan edit namun mempertahankan riwayat pada project SELESAI/arsip", () => {
-    const completedPerms = resolveAreaPermissions("OWNER", {
+  it("[CR-06.9 / BR-12] resolveAreaPermissions menonaktifkan edit namun mempertahankan riwayat pada project SELESAI", () => {
+    const ownerCompletedPerms = resolveAreaPermissions("OWNER", {
       status: "SELESAI",
-      archivedAt: null,
     });
-    assert.equal(completedPerms.isProjectReadOnly, true);
-    assert.equal(completedPerms.canEditArea, false);
-    assert.equal(completedPerms.canViewHistory, true);
+    assert.equal(ownerCompletedPerms.isProjectReadOnly, true);
+    assert.equal(ownerCompletedPerms.canEditArea, false);
+    assert.equal(ownerCompletedPerms.canViewHistory, true);
 
-    const archivedPerms = resolveAreaPermissions("ADMIN", {
-      status: "BERJALAN",
-      archivedAt: "2026-11-19T00:00:00.000Z",
+    const adminCompletedPerms = resolveAreaPermissions("ADMIN", {
+      status: "SELESAI",
     });
-    assert.equal(archivedPerms.isProjectReadOnly, true);
-    assert.equal(archivedPerms.canEditArea, false);
-    assert.equal(archivedPerms.canViewHistory, true);
+    assert.equal(adminCompletedPerms.isProjectReadOnly, true);
+    assert.equal(adminCompletedPerms.canEditArea, false);
+    assert.equal(adminCompletedPerms.canViewHistory, true);
   });
 
   it("[API Client / US-24] areaApi menugaskan supervisor yang sama ke dua area berbeda dan membaca riwayat", async () => {

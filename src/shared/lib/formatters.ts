@@ -32,6 +32,25 @@ export function formatIdDate(value?: string | null): string {
   }).format(date);
 }
 
+export function formatDateInTimezone(
+  isoValue?: string | null,
+  timezone = "Asia/Jakarta",
+): string | null {
+  if (!isoValue) return null;
+  const date = new Date(isoValue);
+  if (Number.isNaN(date.getTime())) return null;
+  try {
+    return new Intl.DateTimeFormat("id-ID", {
+      timeZone: timezone,
+      day: "2-digit",
+      month: "short",
+      year: "numeric",
+    }).format(date);
+  } catch {
+    return null;
+  }
+}
+
 export function formatTimeInTimezone(
   isoValue?: string | null,
   timezone = "Asia/Jakarta",
@@ -44,12 +63,18 @@ export function formatTimeInTimezone(
       timeZone: timezone,
       hour: "2-digit",
       minute: "2-digit",
-      hour12: false,
+      hourCycle: "h23",
     }).format(date);
     return `${time.replace(".", ":")} ${formatShortTimezone(timezone)}`;
   } catch {
     return null;
   }
+}
+
+export function formatRupiahInput(raw: string): string {
+  const cleaned = raw.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+  if (!cleaned) return "";
+  return cleaned.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
 export function formatCurrencyIdr(amount: number): string {

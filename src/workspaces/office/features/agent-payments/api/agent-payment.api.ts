@@ -4,6 +4,7 @@ import type {
   AgentOwnerNoteItem,
   AgentPaymentItem,
   AgentPaymentMutationResult,
+  CancelAgentPaymentPayload,
   ContractPayeeType,
   CreateAgentPayload,
   CreateAgentPaymentPayload,
@@ -11,7 +12,6 @@ import type {
   ListAgentsQueryParams,
   PaginatedAgentsResponse,
   UpdateAgentPayload,
-  VoidAgentPaymentPayload,
 } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 import type { PaymentProofMime } from "@/workspaces/office/features/freelance-payments/types/payment.types";
 import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
@@ -91,8 +91,8 @@ export const agentPaymentApi = {
       {
         params: {
           ...params,
-          ...(params?.includeVoided !== undefined && {
-            includeVoided: String(params.includeVoided),
+          ...(params?.includeCancelled !== undefined && {
+            includeCancelled: String(params.includeCancelled),
           }),
         },
         signal,
@@ -115,14 +115,14 @@ export const agentPaymentApi = {
     return res.data.data;
   },
 
-  async voidPayment(
+  async cancelPayment(
     agentId: string,
     paymentId: string,
-    payload: VoidAgentPaymentPayload,
+    payload: CancelAgentPaymentPayload,
     payeeType: ContractPayeeType = "AGENT",
   ): Promise<AgentPaymentMutationResult> {
     const res = await api.post<ApiResponse<AgentPaymentMutationResult>>(
-      `${getBasePath(payeeType)}/${agentId}/payments/${paymentId}/void`,
+      `${getBasePath(payeeType)}/${agentId}/payments/${paymentId}/cancel`,
       payload,
     );
     return res.data.data;

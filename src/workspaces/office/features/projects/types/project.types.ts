@@ -2,12 +2,12 @@ import type { PaginatedResponse } from "@/core/types/api.types";
 
 export type ActiveProjectStatus = "PERSIAPAN" | "BERJALAN";
 export type ProjectStatus = ActiveProjectStatus | "SELESAI";
-export type ArchiveType = "COMPLETED" | "MANUAL";
 
-interface ProjectStatusCounts {
+export interface ProjectStatusCounts {
   all: number;
-  BERJALAN: number;
   PERSIAPAN: number;
+  BERJALAN: number;
+  SELESAI: number;
 }
 
 export interface ProjectListItem {
@@ -22,7 +22,6 @@ export interface ProjectListItem {
   timezone: string;
   routineHolidays: number[];
   completedAt?: string | null;
-  archivedAt?: string | null;
   createdAt: string;
   updatedAt: string;
   _count?: {
@@ -47,12 +46,6 @@ export interface ProjectDetail extends ProjectListItem {
   areas: ProjectAreaSummary[];
 }
 
-export interface ArchivedProjectItem extends ProjectListItem {
-  archiveType: ArchiveType;
-  archiveYear: number;
-  archivedActionAt: string;
-}
-
 export interface CreateProjectPayload {
   code: string;
   name: string;
@@ -72,32 +65,16 @@ export interface UpdateProjectPayload {
   clientName?: string;
   startDate?: string;
   endDate?: string | null;
-  status?: ActiveProjectStatus;
+  status?: ProjectStatus;
   timezone?: string;
   routineHolidays?: number[];
-}
-
-export interface RestoreProjectPayload {
-  status: ActiveProjectStatus;
 }
 
 export interface ProjectFilterParams {
   page?: number;
   pageSize?: number;
   search?: string;
-  status?: ActiveProjectStatus;
+  status?: ProjectStatus;
   sortBy?: "name" | "code" | "startDate" | "createdAt";
   sortOrder?: "asc" | "desc";
-}
-
-export interface ArchiveFilterParams {
-  archiveType?: "ALL" | "COMPLETED" | "MANUAL";
-  year?: number;
-  search?: string;
-}
-
-export interface ArchiveProjectView {
-  groups: Array<{ year: number; projects: ArchivedProjectItem[] }>;
-  years: Array<{ year: number; count: number }>;
-  total: number; completed: number; manual: number;
 }

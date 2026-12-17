@@ -5,6 +5,7 @@ import { Calendar, ShieldCheck } from "lucide-react";
 import { StatusIndicator } from "@/shared/components/ui/StatusIndicator";
 import type { ApiSurface } from "@/core/api/api-surface";
 import {
+  formatDateInTimezone,
   formatIdDate,
   formatShortTimezone,
   formatTimeInTimezone,
@@ -24,7 +25,7 @@ function FieldConditionCard({
   return (
     <section className={`rounded-xl border border-border bg-surface ${className ?? ""}`}>
       <div className="border-b border-border px-4 py-3">
-        <h2 className="text-xs font-semibold tracking-wider text-text-muted uppercase">Kondisi Lapangan</h2>
+        <h2 className="text-xs font-semibold text-text-muted">Kondisi Lapangan</h2>
       </div>
       <div className="grid grid-cols-2 divide-x divide-border">
         <div className="px-4 py-3.5">
@@ -47,8 +48,16 @@ export function ReportDetailView({
   report: DailyReportDetail;
   surface?: ApiSurface;
 }) {
+  const submittedDate = formatDateInTimezone(report.submittedAt, report.project.timezone);
   const sentTime = formatTimeInTimezone(report.submittedAt, report.project.timezone);
   const weatherText = report.weather ? WEATHER_LABEL[report.weather] : "-";
+  const submittedLabel = submittedDate && sentTime
+    ? `Terkirim ${submittedDate} · ${sentTime}`
+    : submittedDate
+      ? `Terkirim ${submittedDate} (${formatShortTimezone(report.project.timezone)})`
+      : sentTime
+        ? `Terkirim ${sentTime}`
+        : `Terkirim (${formatShortTimezone(report.project.timezone)})`;
 
   return (
     <div className="space-y-5 tabular-nums">
@@ -85,9 +94,8 @@ export function ReportDetailView({
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-text-secondary">
           <span className="inline-flex items-center gap-1.5">
-            <Calendar className="size-3.5 text-text-muted" />
+            <Calendar className="size-3.5 text-text-muted" aria-hidden="true" />
             {formatIdDate(report.reportDate)}
-            {sentTime ? ` · Dikirim ${sentTime}` : ""}
           </span>
         </div>
       </header>
@@ -152,7 +160,7 @@ export function ReportDetailView({
 
           <section className="rounded-xl border border-border bg-surface">
             <div className="flex items-center justify-between border-b border-border px-4 py-3">
-              <h2 className="text-xs font-semibold tracking-wider text-text-muted uppercase">
+              <h2 className="text-xs font-semibold text-text-muted">
                 Paraf Pengirim
               </h2>
               <ShieldCheck className="size-4 text-status-success-fg" aria-hidden="true" />
@@ -164,10 +172,7 @@ export function ReportDetailView({
               <p className="text-text-secondary">
                 {report.signedByTitle ?? report.supervisor.jobTitle}
               </p>
-              <p className="pt-1 text-text-muted">
-                Terkirim {formatIdDate(report.reportDate)}
-                {sentTime ? ` · ${sentTime}` : ` (${formatShortTimezone(report.project.timezone)})`}
-              </p>
+              <p className="pt-1 text-text-muted">{submittedLabel}</p>
             </div>
           </section>
         </aside>

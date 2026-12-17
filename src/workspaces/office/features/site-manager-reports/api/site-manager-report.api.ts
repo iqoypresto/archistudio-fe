@@ -11,10 +11,12 @@ export const officeSiteManagerReportApi = {
     filters: OfficeSiteManagerReportFilters = {},
     signal?: AbortSignal,
   ): Promise<PaginatedResponse<SiteManagerReportListItem>> {
-    const { projectId, type, page = 1, pageSize = 20 } = filters;
+    const { projectId, type, dateFrom, dateTo, page = 1, pageSize = 20 } = filters;
     const params: Record<string, string | number> = { page, pageSize };
     if (projectId) params.projectId = projectId;
     if (type) params.type = type;
+    if (dateFrom) params.dateFrom = dateFrom;
+    if (dateTo) params.dateTo = dateTo;
     const response = await api.get<PaginatedResponse<SiteManagerReportListItem>>(
       apiSurfacePath("office", "/site-manager/reports"),
       { params, signal },

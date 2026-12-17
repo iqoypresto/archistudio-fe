@@ -14,15 +14,26 @@ import { OfficeSiteManagerReportFilters } from "./OfficeSiteManagerReportFilters
 export function OfficeSiteManagerReportHistory() {
   const [projectId, setProjectId] = useState<string | undefined>(undefined);
   const [type, setType] = useState<SiteManagerReportType | undefined>(undefined);
+  const [dateFrom, setDateFrom] = useState<string | undefined>(undefined);
+  const [dateTo, setDateTo] = useState<string | undefined>(undefined);
   const [page, setPage] = useState(1);
 
-  const query = useOfficeSiteManagerReportHistoryQuery({ projectId, type, page, pageSize: 20 });
+  const query = useOfficeSiteManagerReportHistoryQuery({
+    projectId,
+    type,
+    dateFrom,
+    dateTo,
+    page,
+    pageSize: 20,
+  });
   const detailBaseHref = "/office/site-manager-reports";
-  const hasFilters = Boolean(projectId || type);
+  const hasFilters = Boolean(projectId || type || dateFrom || dateTo);
 
   function handleReset() {
     setProjectId(undefined);
     setType(undefined);
+    setDateFrom(undefined);
+    setDateTo(undefined);
     setPage(1);
   }
 
@@ -31,8 +42,15 @@ export function OfficeSiteManagerReportHistory() {
       <OfficeSiteManagerReportFilters
         projectId={projectId}
         type={type}
+        dateFrom={dateFrom}
+        dateTo={dateTo}
         onProjectChange={(next) => { setProjectId(next); setPage(1); }}
         onTypeChange={(next) => { setType(next); setPage(1); }}
+        onApplyDateRange={({ dateFrom: nextFrom, dateTo: nextTo }) => {
+          setDateFrom(nextFrom);
+          setDateTo(nextTo);
+          setPage(1);
+        }}
         onReset={handleReset}
       />
 
@@ -49,7 +67,7 @@ export function OfficeSiteManagerReportHistory() {
         emptyTitle={hasFilters ? "Tidak ada laporan yang cocok" : "Belum ada laporan terkirim"}
         emptyDescription={
           hasFilters
-            ? "Coba ubah proyek atau tipe laporan untuk melihat data lainnya."
+            ? "Coba ubah proyek, tipe laporan, atau rentang tanggal untuk melihat data lainnya."
             : "Laporan rutin dan mendesak yang sudah dikirim akan muncul di sini."
         }
         emptyAction={
@@ -138,27 +156,11 @@ export function OfficeSiteManagerReportHistory() {
 
             {query.data && query.data.meta.totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-border px-4 py-3 text-xs sm:px-5">
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={page <= 1}
-                  onClick={() => setPage((value) => value - 1)}
-                  className="h-11 sm:h-9"
-                >
+                <Button type="button" variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((value) => value - 1)} className="h-11 sm:h-9">
                   Sebelumnya
                 </Button>
-                <span className="text-text-muted">
-                  Hal {page} / {query.data.meta.totalPages}
-                </span>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  disabled={!query.data.meta.hasNextPage}
-                  onClick={() => setPage((value) => value + 1)}
-                  className="h-11 sm:h-9"
-                >
+                <span className="text-text-muted">Hal {page} / {query.data.meta.totalPages}</span>
+                <Button type="button" variant="outline" size="sm" disabled={!query.data.meta.hasNextPage} onClick={() => setPage((value) => value + 1)} className="h-11 sm:h-9">
                   Berikutnya
                 </Button>
               </div>

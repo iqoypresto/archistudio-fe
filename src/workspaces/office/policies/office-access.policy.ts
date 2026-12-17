@@ -3,8 +3,6 @@ import type { UserRole } from "@/core/auth/role";
 
 export interface OfficeCapabilities {
   canManageProjects: boolean;
-  canViewArchive: boolean;
-  canArchiveProjects: boolean;
   canManageDrawings: boolean;
   canViewArchivedDrawings: boolean;
   canManageMembers: boolean;
@@ -13,8 +11,6 @@ export interface OfficeCapabilities {
 
 const NO_OFFICE_CAPABILITIES: OfficeCapabilities = {
   canManageProjects: false,
-  canViewArchive: false,
-  canArchiveProjects: false,
   canManageDrawings: false,
   canViewArchivedDrawings: false,
   canManageMembers: false,
@@ -23,8 +19,6 @@ const NO_OFFICE_CAPABILITIES: OfficeCapabilities = {
 
 const OWNER_CAPABILITIES: OfficeCapabilities = {
   canManageProjects: true,
-  canViewArchive: true,
-  canArchiveProjects: true,
   canManageDrawings: true,
   canViewArchivedDrawings: true,
   canManageMembers: true,
@@ -33,8 +27,6 @@ const OWNER_CAPABILITIES: OfficeCapabilities = {
 
 const ADMIN_CAPABILITIES: OfficeCapabilities = {
   canManageProjects: true,
-  canViewArchive: true,
-  canArchiveProjects: false,
   canManageDrawings: false,
   canViewArchivedDrawings: false,
   canManageMembers: true,
@@ -51,6 +43,7 @@ export function canAccessOfficeRoute(role: UserRole | null | undefined, pathname
   if (!isOfficeRole(role)) return false;
 
   const path = pathname.split(/[?#]/, 1)[0]?.replace(/\/+$/, "") || "/";
+  if (path === "/office/archive" || path.startsWith("/office/archive/")) return false;
   if (role === "OWNER") return true;
 
   const ownerOnlyRoute =

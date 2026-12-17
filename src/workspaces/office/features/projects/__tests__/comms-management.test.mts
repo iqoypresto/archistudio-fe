@@ -47,14 +47,14 @@ describe("TASK-20 Frontend Comms Project — Validation, RBAC & API (US-20, BR-3
     );
   });
 
-  it("[AC-20.1 / BR-35] semua role dapat membaca; hanya Owner/Admin memutasi Comms (baca-saja di arsip)", () => {
+  it("[AC-20.1 / BR-35] semua role dapat membaca; hanya Owner/Admin memutasi Comms (baca-saja saat proyek SELESAI)", () => {
     for (const role of ["OWNER", "ADMIN", "SITE_MANAGER", "SUPERVISOR"] as const) {
-      assert.deepEqual(resolveCommsPermissions(role, { status: "BERJALAN", archivedAt: null }), {
+      assert.deepEqual(resolveCommsPermissions(role, { status: "BERJALAN" }), {
         canView: true,
         canMutate: role === "OWNER" || role === "ADMIN",
         isProjectReadOnly: false,
       });
-      assert.deepEqual(resolveCommsPermissions(role, { status: "SELESAI", archivedAt: null }), {
+      assert.deepEqual(resolveCommsPermissions(role, { status: "SELESAI" }), {
         canView: true,
         canMutate: false,
         isProjectReadOnly: true,

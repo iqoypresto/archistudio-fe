@@ -1,5 +1,4 @@
 import {
-  Archive,
   BriefcaseBusiness,
   ClipboardList,
   FileText,
@@ -61,14 +60,6 @@ export function getOfficeGlobalNavGroups(role: UserRole, includeProjects = true)
       items: humanResourcesItems,
     });
   }
-
-  groups.push({
-    label: "Arsip",
-    collapsible: false,
-    showLabel: false,
-    items: [{ href: "/office/archive", label: "Archive Project", icon: Archive }]
-      .filter((item) => canAccessOfficeRoute(role, item.href)),
-  });
 
   return groups.filter((group) => group.items.length > 0);
 }

@@ -12,6 +12,7 @@ import { useProjectDetailQuery } from "@/workspaces/office/features/projects/hoo
 import { canEditCommsEntry, resolveCommsPermissions } from "@/workspaces/office/features/projects/schemas/comms.validation";
 import { useAuthStore } from "@/core/auth/auth.store";
 import type { CommsDirection, CommsEntryItem } from "@/workspaces/office/features/projects/types/comms.types";
+import { ProjectChildBackLink } from "@/workspaces/office/features/projects/components/ProjectChildBackLink";
 import { CommsEntryRow } from "./CommsEntryRow";
 import { CommsFiltersBar } from "./CommsFiltersBar";
 import { CommsFormModal } from "./CommsFormModal";
@@ -57,7 +58,7 @@ export function CommsContent({ projectId, fixedDirection }: { projectId: string;
 
   const pageTitle = fixedDirection === "INBOUND" ? "Comms In" : fixedDirection === "OUTBOUND" ? "Comms Out" : "Comms Project";
   const pageDescription = isProjectReadOnly
-    ? "Proyek berada di Archive sehingga catatan komunikasi bersifat baca saja."
+    ? "Proyek berstatus Selesai sehingga catatan komunikasi bersifat baca saja."
     : fixedDirection === "INBOUND"
       ? "Catatan komunikasi masuk proyek beserta lampiran file pendukung."
       : fixedDirection === "OUTBOUND"
@@ -71,6 +72,7 @@ export function CommsContent({ projectId, fixedDirection }: { projectId: string;
 
   return (
     <div className="space-y-5">
+      <ProjectChildBackLink projectId={projectId} />
       <PageHeader
         kicker={project ? `${project.code} · ${project.name}` : undefined}
         title={pageTitle}
@@ -85,9 +87,9 @@ export function CommsContent({ projectId, fixedDirection }: { projectId: string;
             <Button
               type="button"
               onClick={openCreateModal}
-              className="h-9 gap-1.5 text-xs"
+              className="h-11 gap-1.5 text-xs sm:h-9"
             >
-              <Plus className="size-3.5" />
+              <Plus className="size-3.5" aria-hidden="true" />
               Tambah Catatan
             </Button>
           ) : undefined
@@ -126,8 +128,8 @@ export function CommsContent({ projectId, fixedDirection }: { projectId: string;
           emptyDescription="Catat komunikasi proyek agar riwayat tersimpan rapi."
           emptyAction={
             canMutate ? (
-              <Button type="button" onClick={openCreateModal} className="h-9 gap-1.5 text-xs">
-                <Plus className="size-3.5" />
+              <Button type="button" onClick={openCreateModal} className="h-11 gap-1.5 text-xs sm:h-9">
+                <Plus className="size-3.5" aria-hidden="true" />
                 Tambah Catatan
               </Button>
             ) : undefined

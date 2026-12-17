@@ -14,7 +14,6 @@ interface WorkspaceBreadcrumbsProps {
   groups: OfficeNavGroup[];
   projectTitle?: string;
   projectHref?: string;
-  isArchivedProject?: boolean;
   className?: string;
 }
 
@@ -22,13 +21,12 @@ export function WorkspaceBreadcrumbs({
   groups,
   projectTitle,
   projectHref,
-  isArchivedProject = false,
   className,
 }: WorkspaceBreadcrumbsProps) {
   const pathname = usePathname();
   const active = findActiveItem(groups, pathname);
   const ActiveIcon = active?.item.icon;
-  const items = getBreadcrumbItems(pathname, active, projectTitle, projectHref, isArchivedProject);
+  const items = getBreadcrumbItems(pathname, active, projectTitle, projectHref);
 
   return (
     <nav aria-label="Breadcrumb" className={className}>
@@ -76,14 +74,10 @@ function getBreadcrumbItems(
   active: ReturnType<typeof findActiveItem>,
   projectTitle?: string,
   projectHref?: string,
-  isArchivedProject = false,
 ): BreadcrumbItem[] {
   if (projectHref) {
-    const rootItem: BreadcrumbItem = isArchivedProject
-      ? { label: "Archive Project", href: "/office/archive" }
-      : { label: "Semua Project", href: "/office/projects" };
     return [
-      rootItem,
+      { label: "Semua Project", href: "/office/projects" },
       { label: projectTitle ?? "Project", href: projectHref },
       { label: active?.item.label ?? "Overview & Area" },
     ];

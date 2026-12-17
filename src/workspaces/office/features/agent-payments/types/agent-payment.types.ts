@@ -2,7 +2,7 @@ import type { PaginatedResponse } from "@/core/types/api.types";
 
 export type ContractPayeeType = "AGENT" | "FREELANCE";
 export type AgentContractStatus = "UNPAID" | "PARTIALLY_PAID" | "PAID";
-type AgentPaymentEntryStatus = "ACTIVE" | "VOIDED";
+export type AgentPaymentEntryStatus = "ACTIVE" | "CANCELLED";
 
 interface AgentContractSummaryFields {
   contractId: string;
@@ -46,9 +46,9 @@ export interface AgentPaymentItem {
   paidAt: string;
   note: string | null;
   status: AgentPaymentEntryStatus;
-  voidReason: string | null;
-  voidedAt: string | null;
-  voidedById: string | null;
+  cancelReason: string | null;
+  cancelledAt: string | null;
+  cancelledById: string | null;
   proofStoredFileId: string;
   proofFileName: string | null;
   proofMimeType: string | null;
@@ -85,7 +85,7 @@ export interface ListAgentsQueryParams {
 export interface ListAgentPaymentsQueryParams {
   page?: number;
   pageSize?: number;
-  includeVoided?: boolean;
+  includeCancelled?: boolean;
 }
 
 export interface CreateAgentPayload {
@@ -107,6 +107,6 @@ export interface CreateAgentPaymentPayload {
   proof: { storedFileId: string };
 }
 
-export interface VoidAgentPaymentPayload {
+export interface CancelAgentPaymentPayload {
   reason: string;
 }

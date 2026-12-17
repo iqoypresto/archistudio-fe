@@ -32,7 +32,7 @@ export function FloatingAddProjectButton({ canManageProjects }: { canManageProje
         onClick={() => setIsModalOpen(true)}
         aria-label="Tambah Project Baru"
         title="Tambah Project Baru"
-        className="group fixed right-5 bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))] z-40 inline-flex h-12 min-w-12 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-white/30 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-0 motion-reduce:transition-none sm:right-6 sm:bottom-6 sm:hover:px-4 sm:focus-visible:px-4"
+        className="group fixed right-5 bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))] z-40 inline-flex h-12 min-w-12 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-primary px-3.5 text-xs font-semibold text-primary-foreground shadow-[0_10px_28px_rgba(0,0,0,0.55)] transition-[transform,padding,background-color,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-white/30 hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-canvas active:translate-y-0 motion-reduce:transition-none sm:right-6 sm:bottom-6 sm:hover:px-4 sm:focus-visible:px-4"
       >
         <FolderPlus className="size-5 shrink-0" aria-hidden="true" />
         <span

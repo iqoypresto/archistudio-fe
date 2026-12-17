@@ -21,7 +21,7 @@ const MOCK_PROJECT: ProjectListItem = {
   _count: { areas: 2 },
 };
 
-describe("TASK-04 Frontend Project Management — Unit Tests", () => {
+describe("TASK-04 & CR-06.9 Frontend Project Management — Unit Tests", () => {
   const originalAdapter = api.defaults.adapter;
 
   afterEach(() => {
@@ -54,19 +54,21 @@ describe("TASK-04 Frontend Project Management — Unit Tests", () => {
     assert.equal(invalidDate.success, false);
   });
 
-  it("[Validation / BR-07] projectFormSchema mengizinkan endDate kosong dan menolak endDate < startDate", () => {
-    const validFlexibleEndDate = projectFormSchema.safeParse({
-      code: "VLA01",
-      name: "Villa Bali",
-      location: "Ubud",
-      clientName: "PT Graha",
-      startDate: "2026-11-01",
-      endDate: "",
-      status: "PERSIAPAN",
-      timezone: "Asia/Jakarta",
-      routineHolidays: [0],
-    });
-    assert.equal(validFlexibleEndDate.success, true);
+  it("[Validation / BR-07 / CR-06.9] projectFormSchema menerima 3 status (PERSIAPAN/BERJALAN/SELESAI) & memvalidasi rentang tanggal", () => {
+    for (const status of ["PERSIAPAN", "BERJALAN", "SELESAI"] as const) {
+      const parsed = projectFormSchema.safeParse({
+        code: "VLA01",
+        name: "Villa Bali",
+        location: "Ubud",
+        clientName: "PT Graha",
+        startDate: "2026-11-01",
+        endDate: "",
+        status,
+        timezone: "Asia/Jakarta",
+        routineHolidays: [0],
+      });
+      assert.equal(parsed.success, true);
+    }
 
     const invalidDateOrder = projectFormSchema.safeParse({
       code: "VLA01",
@@ -82,19 +84,20 @@ describe("TASK-04 Frontend Project Management — Unit Tests", () => {
     assert.equal(invalidDateOrder.success, false);
   });
 
-  it("[API Client] projectApi memanggil endpoint /projects dengan method dan payload yang tepat", async () => {
+  it("[API Client] projectApi memanggil endpoint /projects (GET/POST/PATCH) dengan statusCounts 3 status", async () => {
     api.defaults.adapter = async (config) => {
       if (config.url === "/auth/csrf") return { status: 200, statusText: "OK", headers: {}, config,
         data: { success: true, data: { csrfToken: "test-csrf" } } };
       const url = config.url ?? "";
       const method = (config.method ?? "get").toLowerCase();
 
-      if (url.includes("/projects/proj-10/archive") && method === "post") {
+      if (url.endsWith("/projects/proj-10") && method === "patch") {
+        const body = typeof config.data === "string" ? JSON.parse(config.data) : config.data;
         return {
           data: {
             success: true,
-            message: "Project berhasil diarsipkan secara manual ke Archive.",
-            data: { ...MOCK_PROJECT, archivedAt: new Date().toISOString() },
+            message: "Project berhasil diperbarui.",
+            data: { ...MOCK_PROJECT, status: body.status ?? MOCK_PROJECT.status },
           },
           status: 200,
           statusText: "OK",
@@ -123,6 +126,7 @@ describe("TASK-04 Frontend Project Management — Unit Tests", () => {
             success: true,
             message: "Daftar project berhasil diambil.",
             data: [MOCK_PROJECT],
+            statusCounts: { all: 3, PERSIAPAN: 1, BERJALAN: 1, SELESAI: 1 },
             meta: {
               page: 1,
               pageSize: 10,
@@ -145,7 +149,7 @@ describe("TASK-04 Frontend Project Management — Unit Tests", () => {
     const listRes = await projectApi.getProjects({ page: 1, pageSize: 10 });
     assert.equal(listRes.success, true);
     assert.equal(listRes.data.length, 1);
-    assert.equal(listRes.data[0]?.code, "VLA01");
+    assert.deepEqual(listRes.statusCounts, { all: 3, PERSIAPAN: 1, BERJALAN: 1, SELESAI: 1 });
 
     const createRes = await projectApi.createProject({
       code: "VLA01",
@@ -158,7 +162,10 @@ describe("TASK-04 Frontend Project Management — Unit Tests", () => {
     });
     assert.equal(createRes.id, "proj-10");
 
-    const archiveRes = await projectApi.archiveProject("proj-10");
-    assert.equal(archiveRes.id, "proj-10");
+    const completedRes = await projectApi.updateProject("proj-10", { status: "SELESAI" });
+    assert.equal(completedRes.status, "SELESAI");
+
+    const reopenedRes = await projectApi.updateProject("proj-10", { status: "BERJALAN" });
+    assert.equal(reopenedRes.status, "BERJALAN");
   });
 });

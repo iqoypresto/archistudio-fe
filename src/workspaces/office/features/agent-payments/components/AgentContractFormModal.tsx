@@ -14,9 +14,9 @@ import {
 } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
-import { formatRupiahBigInt } from "@/shared/lib/formatters";
 import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
 import {
+  formatRupiahInput,
   getContractFormSchema,
   normalizeRupiahDigits,
   type AgentContractFormValues,
@@ -67,7 +67,6 @@ export function AgentContractFormModal({
   });
 
   const contractAmount = useWatch({ control, name: "contractAmount" });
-  const normalizedPreview = normalizeRupiahDigits(contractAmount ?? "");
 
   const onValidSubmit = (values: AgentContractFormValues) => {
     const phone = subject.phoneRequired ? values.phone : values.phone.trim() || null;
@@ -137,16 +136,13 @@ export function AgentContractFormModal({
                 type="text"
                 inputMode="numeric"
                 disabled={isContractLocked}
-                value={contractAmount ?? ""}
+                value={formatRupiahInput(contractAmount ?? "")}
                 onChange={(e) =>
                   setValue("contractAmount", normalizeRupiahDigits(e.target.value), { shouldValidate: true })
                 }
-                placeholder="Contoh: 25000000"
+                placeholder="Contoh: 25.000.000"
                 className="h-11 tabular-nums sm:h-9 sm:text-xs"
               />
-              {normalizedPreview && (
-                <p className="text-xs text-text-muted">Pratinjau: {formatRupiahBigInt(normalizedPreview)}</p>
-              )}
               {errors.contractAmount && (
                 <p className="text-xs text-status-danger-fg">{errors.contractAmount.message}</p>
               )}

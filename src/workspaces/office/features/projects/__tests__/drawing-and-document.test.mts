@@ -29,22 +29,22 @@ describe("TASK-19 Frontend Drawing & Dokumen Keluar — Validation, RBAC & API (
     assert.equal(validateCompressedDrawingSize(MAX_DRAWING_BYTES).valid, true);
     assert.equal(validateCompressedDrawingSize(MAX_DRAWING_BYTES + 1).valid, false);
 
-    assert.deepEqual(resolveDrawingPermissions("OWNER", { status: "BERJALAN", archivedAt: null }), {
+    assert.deepEqual(resolveDrawingPermissions("OWNER", { status: "BERJALAN" }), {
       canView: true,
       canManage: true,
       isProjectReadOnly: false,
     });
-    assert.deepEqual(resolveDrawingPermissions("SITE_MANAGER", { status: "BERJALAN", archivedAt: null }), {
+    assert.deepEqual(resolveDrawingPermissions("SITE_MANAGER", { status: "BERJALAN" }), {
       canView: true,
       canManage: false,
       isProjectReadOnly: false,
     });
-    assert.deepEqual(resolveDrawingPermissions("SUPERVISOR", { status: "BERJALAN", archivedAt: null }), {
+    assert.deepEqual(resolveDrawingPermissions("SUPERVISOR", { status: "BERJALAN" }), {
       canView: true,
       canManage: false,
       isProjectReadOnly: false,
     });
-    assert.equal(resolveDrawingPermissions("OWNER", { status: "SELESAI", archivedAt: null }).canManage, false);
+    assert.equal(resolveDrawingPermissions("OWNER", { status: "SELESAI" }).canManage, false);
   });
 
   it("[AC-19.1 / BR-34] validasi file Dokumen Keluar (PDF/Word/Excel <= 5 MB) & guard OWNER-only", () => {

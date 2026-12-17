@@ -16,15 +16,15 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { formatIdDate, formatRupiahBigInt } from "@/shared/lib/formatters";
 import { getContractSubjectConfig } from "@/workspaces/office/features/agent-payments/lib/contract-subject.config";
 import {
-  agentVoidPaymentSchema,
-  type AgentVoidPaymentFormValues,
+  agentCancelPaymentSchema,
+  type AgentCancelPaymentFormValues,
 } from "@/workspaces/office/features/agent-payments/schemas/agent-payment.validation";
 import type {
   AgentPaymentItem,
   ContractPayeeType,
 } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
 
-interface AgentVoidPaymentDialogProps {
+interface AgentCancelPaymentDialogProps {
   payeeType?: ContractPayeeType;
   payment: AgentPaymentItem | null;
   onClose: () => void;
@@ -32,24 +32,24 @@ interface AgentVoidPaymentDialogProps {
   isSubmitting: boolean;
 }
 
-export function AgentVoidPaymentDialog({
+export function AgentCancelPaymentDialog({
   payeeType = "AGENT",
   payment,
   onClose,
   onConfirm,
   isSubmitting,
-}: AgentVoidPaymentDialogProps) {
+}: AgentCancelPaymentDialogProps) {
   const { entityLabel } = getContractSubjectConfig(payeeType);
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<AgentVoidPaymentFormValues>({
-    resolver: zodResolver(agentVoidPaymentSchema),
+  } = useForm<AgentCancelPaymentFormValues>({
+    resolver: zodResolver(agentCancelPaymentSchema),
     defaultValues: { reason: "" },
   });
 
-  const onValidSubmit = (values: AgentVoidPaymentFormValues) => {
+  const onValidSubmit = (values: AgentCancelPaymentFormValues) => {
     if (!payment) return;
     onConfirm(payment.id, values.reason);
   };
@@ -59,7 +59,7 @@ export function AgentVoidPaymentDialog({
       <DialogContent className="sm:max-w-md">
         <form onSubmit={handleSubmit(onValidSubmit)} className="space-y-4">
           <DialogHeader>
-            <DialogTitle>Batalkan (Void) Pembayaran {entityLabel}</DialogTitle>
+            <DialogTitle>Batal Pembayaran {entityLabel}</DialogTitle>
             <DialogDescription className="text-xs">
               Transaksi senilai{" "}
               <strong className="text-text-primary">
@@ -70,9 +70,9 @@ export function AgentVoidPaymentDialog({
           </DialogHeader>
 
           <div className="space-y-1.5">
-            <Label htmlFor="void-reason" className="text-xs font-medium">Alasan Pembatalan *</Label>
+            <Label htmlFor="cancel-reason" className="text-xs font-medium">Alasan Pembatalan *</Label>
             <Textarea
-              id="void-reason"
+              id="cancel-reason"
               rows={3}
               maxLength={500}
               placeholder="Contoh: Salah input nominal transfer, akan dicatat ulang dengan bukti terbaru"
@@ -87,7 +87,7 @@ export function AgentVoidPaymentDialog({
               Kembali
             </Button>
             <Button type="submit" variant="destructive" size="sm" disabled={isSubmitting} className="h-11 sm:h-9">
-              {isSubmitting ? "Memproses..." : "Konfirmasi Void"}
+              {isSubmitting ? "Memproses..." : "Konfirmasi Batal Pembayaran"}
             </Button>
           </DialogFooter>
         </form>

@@ -1,8 +1,11 @@
 import { z } from "zod";
+import { formatRupiahInput } from "@/shared/lib/formatters";
 import type {
   AgentContractStatus,
   ContractPayeeType,
 } from "@/workspaces/office/features/agent-payments/types/agent-payment.types";
+
+export { formatRupiahInput };
 
 const PHONE_REGEX = /^[0-9+\-\s()]{6,25}$/;
 const POSITIVE_INT_REGEX = /^[1-9]\d{0,17}$/;
@@ -66,7 +69,7 @@ export const agentInstallmentFormSchema = z.object({
   proofStoredFileId: z.string().uuid("Bukti transfer wajib diunggah terlebih dahulu."),
 });
 
-export const agentVoidPaymentSchema = z.object({
+export const agentCancelPaymentSchema = z.object({
   reason: z
     .string()
     .trim()
@@ -84,4 +87,4 @@ export const agentOwnerNoteSchema = z.object({
 
 export type AgentContractFormValues = z.infer<typeof agentContractFormSchema>;
 export type AgentInstallmentFormValues = z.infer<typeof agentInstallmentFormSchema>;
-export type AgentVoidPaymentFormValues = z.infer<typeof agentVoidPaymentSchema>;
+export type AgentCancelPaymentFormValues = z.infer<typeof agentCancelPaymentSchema>;

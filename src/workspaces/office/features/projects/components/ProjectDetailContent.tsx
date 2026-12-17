@@ -7,25 +7,28 @@ import { AsyncStateView } from "@/shared/components/ui/AsyncStateView";
 import { Button } from "@/shared/components/ui/button";
 import { ErrorState } from "@/shared/components/ui/ErrorState";
 import {
-  useAssignSupervisorMutation, useAssignSiteManagerMutation, useCreateAreaMutation, useProjectAreasQuery, useUpdateAreaMutation,
+  useAssignSiteManagerMutation,
+  useAssignSupervisorMutation,
+  useCreateAreaMutation,
+  useProjectAreasQuery,
+  useUpdateAreaMutation,
 } from "@/workspaces/office/features/projects/hooks/area.hooks";
 import {
-  useArchiveProjectMutation, useCompleteProjectMutation, useProjectDetailQuery,
-  useRestoreProjectMutation, useUpdateProjectMutation,
+  useProjectDetailQuery,
+  useUpdateProjectMutation,
 } from "@/workspaces/office/features/projects/hooks/project.hooks";
 import { resolveAreaPermissions } from "@/workspaces/office/features/projects/schemas/area-access";
-import { resolveProjectArchiveActions } from "@/workspaces/office/features/projects/schemas/project.validation";
+import { canEditProjectByRole } from "@/workspaces/office/features/projects/schemas/project.validation";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { officeCapabilities } from "@/workspaces/office/policies/office-access.policy";
 import type { AreaListItem } from "@/workspaces/office/features/projects/types/area.types";
 import { AreaCard } from "./AreaCard";
 import { AreaFormModal } from "./AreaFormModal";
-import { AssignSupervisorModal } from "./AssignSupervisorModal";
 import { AssignSiteManagerModal } from "./AssignSiteManagerModal";
+import { AssignSupervisorModal } from "./AssignSupervisorModal";
 import { AssignmentHistoryDrawer } from "./AssignmentHistoryDrawer";
 import { ProjectDetailHeader } from "./ProjectDetailHeader";
 import { ProjectFormModal } from "./ProjectFormModal";
-import { ProjectLifecycleDialogs } from "./ProjectLifecycleDialogs";
 
 export function ProjectDetailContent({ projectId }: { projectId: string }) {
   const role = useAuthStore((state) => state.user?.role);
@@ -36,20 +39,14 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
   const [areaToAssign, setAreaToAssign] = useState<AreaListItem | null>(null);
   const [areaToAssignManager, setAreaToAssignManager] = useState<AreaListItem | null>(null);
   const [areaForHistory, setAreaForHistory] = useState<AreaListItem | null>(null);
-  const [lifecycleModal, setLifecycleModal] = useState<"complete" | "archive" | "restore" | null>(null);
 
   const projectQuery = useProjectDetailQuery(projectId);
   const areasQuery = useProjectAreasQuery(projectId);
   const project = projectQuery.data;
   const { isSupervisorReadOnly, isProjectReadOnly, canViewHistory, canEditArea } =
     resolveAreaPermissions(role, project);
-  const projectArchiveActions = resolveProjectArchiveActions(role, project);
-  const archiveActions = {
-    ...projectArchiveActions,
-    canComplete: capabilities.canArchiveProjects && projectArchiveActions.canComplete,
-    canArchive: capabilities.canArchiveProjects && projectArchiveActions.canArchive,
-    canRestore: capabilities.canArchiveProjects && projectArchiveActions.canRestore,
-  };
+  const canEditProject =
+    Boolean(project) && capabilities.canManageProjects && canEditProjectByRole(role, project);
 
   const updateProject = useUpdateProjectMutation(() => setIsProjectModalOpen(false));
   const createArea = useCreateAreaMutation(projectId, () => setIsAreaModalOpen(false));
@@ -59,16 +56,13 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
   });
   const assignSupervisor = useAssignSupervisorMutation(projectId, () => setAreaToAssign(null));
   const assignSiteManager = useAssignSiteManagerMutation(() => setAreaToAssignManager(null));
-  const completeProject = useCompleteProjectMutation(() => setLifecycleModal(null));
-  const archiveProject = useArchiveProjectMutation(() => setLifecycleModal(null));
-  const restoreProject = useRestoreProjectMutation(() => setLifecycleModal(null));
 
   if (projectQuery.isError) {
     const message = projectQuery.error instanceof Error ? projectQuery.error.message : "Gagal memuat detail project.";
     return (
       <div className="space-y-4">
         <Link href="/office/projects" className="inline-flex items-center gap-1.5 text-xs text-text-secondary hover:text-text-primary">
-          <ArrowLeft className="size-3.5" /> Kembali ke Daftar Project
+          <ArrowLeft className="size-3.5" aria-hidden="true" /> Kembali ke Semua Project
         </Link>
         <ErrorState description={message} onRetry={() => projectQuery.refetch()} />
       </div>
@@ -79,17 +73,11 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
     <div className="space-y-5">
       <ProjectDetailHeader
         project={project}
-        canEditProject={canEditArea && Boolean(project)}
-        canCompleteProject={archiveActions.canComplete}
-        canArchiveProject={archiveActions.canArchive}
-        canRestoreProject={archiveActions.canRestore}
+        canEditProject={canEditProject}
         canViewDocuments={role === "OWNER"}
         isSupervisorReadOnly={isSupervisorReadOnly}
         isProjectReadOnly={isProjectReadOnly}
         onEditProject={() => setIsProjectModalOpen(true)}
-        onCompleteProject={() => setLifecycleModal("complete")}
-        onArchiveProject={() => setLifecycleModal("archive")}
-        onRestoreProject={() => setLifecycleModal("restore")}
       />
 
       <section className="rounded-xl border border-border bg-surface">
@@ -105,7 +93,7 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
               onClick={() => { setAreaToEdit(null); setIsAreaModalOpen(true); }}
               className="h-11 gap-1.5 px-3 text-xs sm:h-8"
             >
-              <Plus className="size-3.5" /> Tambah Area
+              <Plus className="size-3.5" aria-hidden="true" /> Tambah Area
             </Button>
           )}
         </div>
@@ -145,26 +133,41 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
         </div>
       </section>
 
+      {canEditProject && project && (
+        <ProjectFormModal
+          isOpen={isProjectModalOpen}
+          onClose={() => setIsProjectModalOpen(false)}
+          projectToEdit={project}
+          onSubmitCreate={() => undefined}
+          onSubmitUpdate={(id, data) => updateProject.mutate({ id, payload: data })}
+          isSubmitting={updateProject.isPending}
+        />
+      )}
+
       {canEditArea && project && (
         <>
-          <ProjectFormModal
-            isOpen={isProjectModalOpen} onClose={() => setIsProjectModalOpen(false)}
-            projectToEdit={project} onSubmitCreate={() => undefined}
-            onSubmitUpdate={(id, data) => updateProject.mutate({ id, payload: data })}
-            isSubmitting={updateProject.isPending}
-          />
           <AreaFormModal
-            isOpen={isAreaModalOpen} onClose={() => { setIsAreaModalOpen(false); setAreaToEdit(null); }}
-            areaToEdit={areaToEdit} onSubmitCreate={createArea.mutate}
+            isOpen={isAreaModalOpen}
+            onClose={() => { setIsAreaModalOpen(false); setAreaToEdit(null); }}
+            areaToEdit={areaToEdit}
+            onSubmitCreate={createArea.mutate}
             onSubmitUpdate={(id, data) => updateArea.mutate({ areaId: id, payload: data })}
             isSubmitting={createArea.isPending || updateArea.isPending}
           />
           <AssignSupervisorModal
-            isOpen={Boolean(areaToAssign)} onClose={() => setAreaToAssign(null)}
-            targetArea={areaToAssign} onSubmit={(id, data) => assignSupervisor.mutate({ areaId: id, payload: data })}
+            isOpen={Boolean(areaToAssign)}
+            onClose={() => setAreaToAssign(null)}
+            targetArea={areaToAssign}
+            onSubmit={(id, data) => assignSupervisor.mutate({ areaId: id, payload: data })}
             isSubmitting={assignSupervisor.isPending}
           />
-          <AssignSiteManagerModal isOpen={Boolean(areaToAssignManager)} onClose={() => setAreaToAssignManager(null)} area={areaToAssignManager} onSubmit={(id, payload) => assignSiteManager.mutate({ areaId: id, payload })} isSubmitting={assignSiteManager.isPending} />
+          <AssignSiteManagerModal
+            isOpen={Boolean(areaToAssignManager)}
+            onClose={() => setAreaToAssignManager(null)}
+            area={areaToAssignManager}
+            onSubmit={(id, payload) => assignSiteManager.mutate({ areaId: id, payload })}
+            isSubmitting={assignSiteManager.isPending}
+          />
         </>
       )}
 
@@ -175,25 +178,6 @@ export function ProjectDetailContent({ projectId }: { projectId: string }) {
           targetArea={areaForHistory}
         />
       )}
-
-      <ProjectLifecycleDialogs
-        project={project ?? null}
-        canComplete={archiveActions.canComplete}
-        canArchive={archiveActions.canArchive}
-        canRestore={archiveActions.canRestore}
-        isCompleteOpen={lifecycleModal === "complete"}
-        isArchiveOpen={lifecycleModal === "archive"}
-        isRestoreOpen={lifecycleModal === "restore"}
-        onCloseComplete={() => setLifecycleModal(null)}
-        onCloseArchive={() => setLifecycleModal(null)}
-        onCloseRestore={() => setLifecycleModal(null)}
-        onConfirmComplete={completeProject.mutate}
-        onConfirmArchive={archiveProject.mutate}
-        onConfirmRestore={(id, payload) => restoreProject.mutate({ id, payload })}
-        isCompleting={completeProject.isPending}
-        isArchiving={archiveProject.isPending}
-        isRestoring={restoreProject.isPending}
-      />
     </div>
   );
 }

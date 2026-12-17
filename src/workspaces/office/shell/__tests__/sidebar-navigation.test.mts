@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "node:test";
-import { getOfficeProjectNavGroups } from "@/workspaces/office/shell/office-nav.config";
+import {
+  getOfficeGlobalNavGroups,
+  getOfficeProjectNavGroups,
+} from "@/workspaces/office/shell/office-nav.config";
 import {
   isProjectRoutePath,
   resolveProjectSectionOpen,
@@ -92,6 +95,17 @@ describe("Sidebar Project Dropdown Interactivity", () => {
     }
     for (const group of ownerGroups) {
       for (const item of group.items) assert.equal(item.icon, undefined);
+    }
+  });
+
+  it("[CR-06.9] omits Archive Project from Office global navigation for both OWNER and ADMIN", () => {
+    for (const role of ["OWNER", "ADMIN"] as const) {
+      const globalGroups = getOfficeGlobalNavGroups(role, true);
+      const hrefs = globalGroups.flatMap((group) => group.items.map((item) => item.href));
+      const labels = globalGroups.flatMap((group) => [group.label, ...group.items.map((item) => item.label)]);
+      assert.equal(hrefs.includes("/office/archive"), false);
+      assert.equal(labels.includes("Archive Project"), false);
+      assert.equal(labels.includes("Arsip"), false);
     }
   });
 });

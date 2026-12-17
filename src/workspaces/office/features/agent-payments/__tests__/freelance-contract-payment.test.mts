@@ -78,6 +78,8 @@ describe("CR-05 Frontend — HR Freelance Contract Payment (Seragam dengan Agent
     assert.equal(formatContractPhone(" 0812345678 "), "0812345678");
     assert.equal(getContractSubjectConfig("FREELANCE").apiBasePath, "/hr/freelancers");
     assert.equal(getContractSubjectConfig("FREELANCE").phoneRequired, false);
+    assert.equal(/void/i.test(getContractSubjectConfig("AGENT").infoDescription), false);
+    assert.equal(/void/i.test(getContractSubjectConfig("FREELANCE").infoDescription), false);
   });
 
   it("agentPaymentApi dengan payeeType FREELANCE memanggil endpoint /api/v1/office/hr/freelancers* lengkap", async () => {
@@ -132,7 +134,7 @@ describe("CR-05 Frontend — HR Freelance Contract Payment (Seragam dengan Agent
         "77777777-7777-4777-8777-777777777777",
         "FREELANCE",
       );
-      await agentPaymentApi.voidPayment(
+      await agentPaymentApi.cancelPayment(
         "free-1",
         "pay-9",
         { reason: "Salah rekening tujuan" },
@@ -151,7 +153,7 @@ describe("CR-05 Frontend — HR Freelance Contract Payment (Seragam dengan Agent
     assert.equal(calls[1]?.body?.phone, null);
     assert.equal(calls[2]?.fullUrl, "/api/v1/office/hr/freelancers/free-1/payments");
     assert.equal(calls[2]?.idemp, "77777777-7777-4777-8777-777777777777");
-    assert.equal(calls[3]?.fullUrl, "/api/v1/office/hr/freelancers/free-1/payments/pay-9/void");
+    assert.equal(calls[3]?.fullUrl, "/api/v1/office/hr/freelancers/free-1/payments/pay-9/cancel");
     assert.equal(calls[4]?.fullUrl, "/api/v1/office/hr/freelancers/free-1/notes");
     assert.equal(calls[5]?.fullUrl, "/api/v1/office/hr/freelancers/free-1/notes");
     assert.equal(calls[6]?.fullUrl, "/api/v1/office/hr/freelancers/free-1/notes/note-1");
