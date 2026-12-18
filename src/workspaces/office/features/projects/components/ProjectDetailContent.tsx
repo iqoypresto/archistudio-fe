@@ -29,8 +29,13 @@ import { AssignSupervisorModal } from "./AssignSupervisorModal";
 import { AssignmentHistoryDrawer } from "./AssignmentHistoryDrawer";
 import { ProjectDetailHeader } from "./ProjectDetailHeader";
 import { ProjectFormModal } from "./ProjectFormModal";
+import { ProjectStorageGate } from "./ProjectStorageGate";
 
 export function ProjectDetailContent({ projectId }: { projectId: string }) {
+  return <ProjectStorageGate projectId={projectId}><ReadyProjectDetailContent projectId={projectId} /></ProjectStorageGate>;
+}
+
+function ReadyProjectDetailContent({ projectId }: { projectId: string }) {
   const role = useAuthStore((state) => state.user?.role);
   const capabilities = officeCapabilities(role);
   const [isProjectModalOpen, setIsProjectModalOpen] = useState(false);

@@ -1,6 +1,7 @@
 import { api } from "@/core/api/http-client";
 import { apiSurfacePath, type ApiSurface } from "@/core/api/api-surface";
 import type { ApiResponse } from "@/core/types/api.types";
+import type { ProjectStorageStatus } from "../types/project-storage.types";
 import type {
   CreateProjectPayload,
   PaginatedProjectsResponse,
@@ -11,6 +12,10 @@ import type {
 } from "@/workspaces/office/features/projects/types/project.types";
 
 export const projectApi = {
+  async getStorageStatus(id: string, signal?: AbortSignal): Promise<ProjectStorageStatus> {
+    const response = await api.get<ApiResponse<ProjectStorageStatus>>(`/office/projects/${encodeURIComponent(id)}/storage-status`, { signal });
+    return response.data.data;
+  },
   /** Mengambil daftar project berpaginasi lintas seluruh status (US-04, CR-06.9). */
   async getProjects(
     params?: ProjectFilterParams,
