@@ -41,7 +41,7 @@ export function useCreateProjectMutation(
   return useMutation({
     mutationFn: (payload: CreateProjectPayload) => projectApi.createProject(payload),
     onSuccess: (created) => {
-      toast.success("Project baru berhasil dibuat.");
+      toast.info("Project tersimpan. Menyiapkan seluruh folder project…");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.all });
       onSuccessCallback?.(created);
     },

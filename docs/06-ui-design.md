@@ -1,5 +1,13 @@
 # 06 — Spesifikasi UI yang terpasang
 
+## Tunggu seluruh folder project — 18 Desember 2026
+
+Source pada `feat/storage-drive-folders-naming`, belum deploy. Setelah create menyimpan project, FE membuka detail dengan `ProjectStorageGate`: judul "Menyiapkan folder project", nama project, progres `n/7 folder siap`, spinner, dan tautan kembali ke daftar. Halaman kerja terbuka setelah seluruh tujuh scope READY. OWNER/ADMIN mengikuti izin create existing; status/tanggal bisnis tidak berubah.
+
+Hook membaca GET `/office/projects/:id/storage-status`, interval 2 detik hanya saat PREPARING. READY membuka detail; ATTENTION meminta pemeriksaan pengelola. Koneksi gagal menampilkan Cek lagi (GET, tidak POST ulang). Setelah 60 detik tampil pesan proses lebih lama, tanpa membatalkan project. Refresh/membuka kembali URL melanjutkan pemeriksaan project yang sama. Pemantauan tidak menjalankan worker; worker hosting harus aktif terpisah. Pengukuran integrasi tiga project: 18,56–19,77 detik sampai siap, bukan SLA/pengukuran browser.
+
+Tidak ada backup/role Developer baru. Endpoint tidak mengirim ID Drive. Progress memiliki label, teks perubahan memakai `role=status`, spinner dekoratif, dan tombol/tautan dapat dioperasikan dengan keyboard. Verifikasi browser dengan akun Owner belum dijalankan.
+
 ## Revisi akun dan daftar SPV — 15 Desember 2026
 
 Acuan terbaru: [drawer profil, Laporan Harian dan Riwayat](REVISI-AKUN-LAPORAN-RIWAYAT-SPV-2026-12-15.md). Drawer akun bawah membuka Profil/Bantuan khusus SPV; navbar tetap existing. Laporan Tertunda memakai total respons server, kartu aktif Perlu Segera Dibuat dan antrean terkunci. DTO kewajiban menambah `requiredReportDate` dari server. Riwayat memakai kartu bertanggal/status/waktu kirim/Detail dengan pagination. Query detail SPV memaksa pemilik pada kondisi repository; daftar/penugasan tetap dari aktor sesi. Tidak ada endpoint atau schema baru.
