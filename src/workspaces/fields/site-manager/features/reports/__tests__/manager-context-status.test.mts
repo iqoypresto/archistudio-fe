@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { ApiError } from "@/core/api/api-error";
 import { managerContextFailure, retryManagerContext } from "../lib/manager-context-status";
 

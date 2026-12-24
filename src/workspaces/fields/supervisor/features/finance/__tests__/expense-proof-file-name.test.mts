@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { expenseProofFileName } from "../lib/expense-proof-file-name";
 test("expense proofs use the transaction date and ordered names with matching MIME extension", () => {
   assert.equal(expenseProofFileName("2026-12-15", 1, "image/jpeg"), "Bukti-Pengeluaran-2026-12-15-01.jpg");

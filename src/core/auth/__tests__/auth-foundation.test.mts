@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, beforeEach, describe, it } from "node:test";
+import { afterAll, afterEach, beforeEach, describe, it } from "vitest";
 import { ApiError } from "@/core/api/api-error";
 import { api, configureHttpAuthAdapter } from "@/core/api/http-client";
 import { loginSchema } from "@/core/auth/auth.validation";
@@ -10,7 +10,7 @@ import { createAxiosErrorResponse, createMemoryStorage } from "@test/helpers/htt
 const user: AuthUserProfile = { id: "user-1", name: "Andi", username: "andi", phone: "08123456789", role: "SUPERVISOR", jobTitle: "Supervisor" };
 const originalAdapter = api.defaults.adapter;
 configureHttpAuthAdapter({ clearSession: () => useAuthStore.getState().clearSession() });
-after(() => configureHttpAuthAdapter(null));
+afterAll(() => configureHttpAuthAdapter(null));
 
 describe("Cookie authentication — approved architecture revision", () => {
   beforeEach(() => {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { managerContextAreas, managerContextProjects } from "../lib/manager-context-options";
 const areas = [
   { id: "a", name: "Area A", project: { id: "one", name: "Project One" } },

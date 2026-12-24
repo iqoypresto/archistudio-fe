@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test } from "vitest";
 import { supervisorLoadingRoute } from "../supervisor-loading-route";
 
 test("SPV account and bottom navigation appear only on the five main routes", () => {

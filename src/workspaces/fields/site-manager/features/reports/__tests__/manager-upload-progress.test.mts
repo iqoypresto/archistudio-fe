@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { managerUploadProgress } from "../lib/manager-upload-progress";
 import type { ManagerPhoto } from "../schemas/manager-report.schema";
 const photo = (size: number, progress: number): ManagerPhoto => ({ id: String(size), name: "bukti.jpg", caption: "", progress,

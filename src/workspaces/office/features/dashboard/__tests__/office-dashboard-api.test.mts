@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, describe, it } from "node:test";
+import { afterEach, describe, it } from "vitest";
 import { api } from "@/core/api/http-client";
 import { QUERY_KEYS } from "@/core/api/query-keys";
 import { scopedPlaceholder } from "@/shared/lib/scoped-placeholder";
@@ -168,6 +168,31 @@ describe("Office Dashboard API Client", () => {
         dateTo: "2026-12-16",
       },
     });
+  });
+
+  it("getSupervisorLateness returns the item array and applies the empty filter defaults", async () => {
+    const calls: RecordedRequest[] = [];
+
+    api.defaults.adapter = async (config) => {
+      calls.push({ url: config.url ?? "", params: (config.params ?? {}) as Record<string, unknown> });
+      return {
+        status: 200,
+        statusText: "OK",
+        headers: {},
+        config,
+        data: {
+          success: true,
+          message: "OK",
+          data: [{ disciplineTier: "GOOD", supervisorId: "spv-2", supervisorName: "Sari", supervisorUsername: "sari", totalReports: 5, onTimeCount: 5, lateCount: 0, onTimePercentage: 100 }],
+        },
+      };
+    };
+
+    const result = await dashboardApi.getSupervisorLateness();
+
+    assert.equal(result.length, 1);
+    assert.equal(result[0]?.supervisorName, "Sari");
+    assert.deepEqual(calls[0], { url: "/office/dashboard/supervisor-lateness", params: {} });
   });
 
   it("scopedPlaceholder pada supervisorLateness mempertahankan data saat tier/tanggal berubah dalam project yang sama", () => {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { createReportHistoryGuard, type ReportHistoryHost } from "../lib/report-history-guard";
 function browser(previous = false) {
   const target = new EventTarget(); const url = "https://app.test/fields/supervisor/reports/new?date=2026-12-03";
@@ -40,6 +40,36 @@ describe("SPV report history ownership", () => {
     const guard = createReportHistoryGuard(page.host, "form", () => requests++);
     const first = guard.release(); assert.equal(guard.release(), first); await first;
     assert.equal(requests, 0); assert.equal(page.index(), 0); guard.dispose();
+  });
+  it("does not push a duplicate sentinel when the token is already current", () => {
+    const page = browser();
+    page.entries[0]!.state.supervisorReportGuard = "form";
+    const guard = createReportHistoryGuard(page.host, "form", () => {});
+
+    assert.equal(page.entries.length, 1);
+    guard.dispose();
+  });
+  it("resolves release immediately when the form no longer owns the current history entry", async () => {
+    const page = browser();
+    const guard = createReportHistoryGuard(page.host, "form", () => {});
+    const back = page.host.history.back;
+    page.entries[page.index()]!.state = { nextState: "navigated" };
+
+    await guard.release();
+
+    assert.equal(page.host.history.back, back);
+    assert.equal(page.index(), 1);
+    guard.dispose();
+  });
+  it("settles a pending release when the guard is disposed", async () => {
+    const page = browser();
+    const guard = createReportHistoryGuard(page.host, "form", () => {});
+    let settled = false;
+    const releasing = guard.release().then(() => { settled = true; });
+    guard.dispose();
+
+    await releasing;
+    assert.equal(settled, true);
   });
   it("Strict Mode teardown/setup does not traverse history or duplicate the sentinel", async () => {
     const page = browser(); let requests = 0;

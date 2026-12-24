@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, describe, it } from "node:test";
+import { afterAll, afterEach, describe, it } from "vitest";
 import { api } from "@/core/api/http-client";
 import { fileApi } from "@/core/api/file.api";
 import {
@@ -12,7 +12,7 @@ import {
 import { registerAuthSessionCleanup, useAuthStore } from "@/core/auth/auth.store";
 
 const unregisterAuthCleanup = registerAuthSessionCleanup(clearStoredFileCache);
-after(unregisterAuthCleanup);
+afterAll(unregisterAuthCleanup);
 
 describe("Stored File Cache & Preview Deduplication", () => {
   const originalAdapter = api.defaults.adapter;

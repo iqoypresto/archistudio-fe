@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { financeWeek, financeMoney, financeProofs, managerWeekRange } from "../manager-finance-display";
 import type { ExpenseItem } from "../types/expense.types";

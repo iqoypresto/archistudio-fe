@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { resolveAreaPermissions } from "@/workspaces/office/features/projects/schemas/area-access";
 import {
   buildCreateProjectPayload,

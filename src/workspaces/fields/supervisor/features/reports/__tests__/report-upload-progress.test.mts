@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { reportUploadProgress } from "../lib/report-upload-progress";
 import type { PhotoQueueItem } from "../types/photo-queue.types";
 const photo = (size: number, status: PhotoQueueItem["status"], progress: number): PhotoQueueItem => ({ id: String(size), fileName: "test.jpg",

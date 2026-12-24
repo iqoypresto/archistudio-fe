@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { SUPERVISOR_BOTTOM_TABS } from "@/workspaces/fields/supervisor/shell/supervisor-nav.config";
 import { getGlobalNavGroups, getProjectNavGroups } from "@/app/navigation/workspace-nav.config";
 import { api } from "@/core/api/http-client";

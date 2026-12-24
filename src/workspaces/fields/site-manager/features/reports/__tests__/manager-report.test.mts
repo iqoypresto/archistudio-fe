@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it, afterEach } from "node:test";
+import { describe, it, afterEach } from "vitest";
 import { managerReportSchema, validateManagerFile, validateManagerPhotos } from "@/workspaces/fields/site-manager/features/reports/schemas/manager-report.schema";
 import { managerDraftKey, readManagerDraft, saveManagerDraft } from "@/workspaces/fields/site-manager/features/reports/lib/manager-report-draft";
 import { clearPrivateClientState } from "@/core/auth/auth-lifecycle";

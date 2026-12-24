@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { agentPaymentApi } from "@/workspaces/office/features/agent-payments/api/agent-payment.api";
 import { api } from "@/core/api/http-client";
 import { pdfExportApi } from "@/workspaces/office/features/daily-reports/api/pdf-export.api";

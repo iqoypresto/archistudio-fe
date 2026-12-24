@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { managerLoadingRoute } from "../manager-loading-route";
 import { managerAsyncState } from "../manager-async-state";
 import { ApiError } from "@/core/api/api-error";

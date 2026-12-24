@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { managerIdentity, managerProjectSupervisors } from "../lib/manager-home-display";
 import type { SiteManagerBootstrap } from "../types/site-manager-bootstrap.types";
 

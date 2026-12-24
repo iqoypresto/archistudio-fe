@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, beforeEach, describe, it } from "node:test";
+import { afterEach, beforeEach, describe, it } from "vitest";
 import { api } from "@/core/api/http-client";
 import { userApi } from "@/workspaces/office/features/members/api/user.api";
 import {

@@ -1,7 +1,7 @@
 import { api } from "@/core/api/http-client";
 import { reportFormSchema } from "@/workspaces/fields/supervisor/features/reports/schemas/report.schema";
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { reportObligationApi } from "../api/report-obligation.api";
 
 describe("TASK-07 Frontend Form Validation & Backend Obligations", () => {

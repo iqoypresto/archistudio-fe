@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { assertPreparedExpenseProof, prepareExpenseProof } from "../lib/prepare-expense-proof";
 import { MAX_UPLOAD_IMAGE_BYTES, SUPERVISOR_IMAGE_OPTIONS } from "../../../lib/prepare-supervisor-image";
 import { readFileSync } from "node:fs";

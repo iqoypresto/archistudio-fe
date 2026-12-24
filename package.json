@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
-    "test": "node --import ./tests/register-alias.mjs --test \"src/**/__tests__/*.test.mts\"",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "audit:deps": "npm audit --omit=dev",
     "audit:deps:all": "npm audit",
     "audit:osv": "osv-scanner scan source -r . --format json",
@@ -46,15 +47,20 @@
   "devDependencies": {
     "@next/bundle-analyzer": "^16.4.6",
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.19.5",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
     "cross-env": "^10.1.0",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
+    "jsdom": "^31.3.0",
     "knip": "^6.49.0",
     "lighthouse": "^13.6.0",
     "tailwindcss": "4.3.3",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

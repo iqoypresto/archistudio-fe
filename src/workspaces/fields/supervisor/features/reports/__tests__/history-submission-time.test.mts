@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { formatSupervisorSubmittedAt } from "@/workspaces/fields/supervisor/features/reports/components/history/supervisor-history-date.utils";
 

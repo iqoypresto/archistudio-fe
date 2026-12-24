@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { it } from "node:test";
+import { it } from "vitest";
 import { getAuthGeneration, getAuthSignal, clearPrivateClientState } from "@/core/auth/auth-lifecycle";
 import { useAuthStore } from "@/core/auth/auth.store";
 import { supervisorReportDraftKey, writeSupervisorReportDraft, readSupervisorReportDraft } from "@/workspaces/fields/supervisor/features/reports/lib/supervisor-report-session";

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, describe, it } from "node:test";
+import { afterEach, describe, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { armFieldsEntry, finishFieldsEntry, fieldsEntryMatches, useFieldsEntryStore } from "../fields-entry.store";
 import { useAuthStore } from "../auth.store";

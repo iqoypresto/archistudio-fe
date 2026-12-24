@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { submitExpenseWithProof, type UploadedExpenseProof } from "../lib/expense-submission";
 import { expenseAmountCaret, formatExpenseAmount, normalizeExpenseAmount } from "../lib/expense-amount";
 import { expenseFormSchema } from "../schemas/expense.schema";

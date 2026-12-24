@@ -1,4 +1,4 @@
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { financeSelection, financeParams } from "../lib/manager-finance-state";
 describe("SM finance navigation", () => {

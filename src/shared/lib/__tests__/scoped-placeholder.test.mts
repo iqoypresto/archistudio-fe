@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { scopedPlaceholder } from "../scoped-placeholder";
 import { ApiError } from "@/core/api/api-error";

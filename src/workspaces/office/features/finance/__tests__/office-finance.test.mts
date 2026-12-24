@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { afterEach, describe, it } from "node:test";
+import { afterEach, describe, it } from "vitest";
 import { ApiError } from "@/core/api/api-error";
 import { api } from "@/core/api/http-client";
 import { createAxiosErrorResponse } from "@test/helpers/http-mock.helper.mjs";

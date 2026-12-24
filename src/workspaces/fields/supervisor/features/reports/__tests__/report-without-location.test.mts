@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { buildDefaultReportValues, buildSubmitReportPayload, reportFormSchema } from "../schemas/report.schema";
 
 describe("Laporan harian tanpa lokasi pekerjaan", () => {

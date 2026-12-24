@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import test from "node:test";
+import { test, vi } from "vitest";
 import { setImmediate } from "node:timers/promises";
 import { submitExpenseWithProof, type UploadedExpenseProof } from "../lib/expense-submission";
 import { api } from "@/core/api/http-client";
@@ -40,10 +40,10 @@ test("a failed batch waits for the in-flight worker, then retries only missing p
   }, save: async payload => { saves++; assert.deepEqual(payload.proofStoredFileIds, ["proof-0","proof-1"]); } });
   assert.deepEqual(calls, [0,1,0]); assert.equal(saves, 1);
 });
-test("expense save has a 45-second request deadline independent of the global 15-second default", async t => {
+test("expense save has a 45-second request deadline independent of the global 15-second default", async () => {
   const signal = new AbortController().signal;
-  t.mock.method(api, "post", async (_url: string, _payload: unknown, config: { signal: AbortSignal; timeout: number }) => {
-    assert.equal(config.timeout, 45_000); assert.equal(config.signal, signal); return { data: { data: { id: "saved" } } };
+  vi.spyOn(api, "post").mockImplementation(async (_url, _payload, config) => {
+    assert.equal(config?.timeout, 45_000); assert.equal(config?.signal, signal); return { data: { data: { id: "saved" } } } as never;
   });
   assert.equal((await expenseApi.create({ ...values, expenseId: "id", amount: 60000, proofStoredFileId: "file" }, signal)).id, "saved");
 });

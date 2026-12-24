@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { api } from "@/core/api/http-client";
 import { expenseApi } from "../api/expense.api";
 import { expenseFormSchema } from "../schemas/expense.schema";
