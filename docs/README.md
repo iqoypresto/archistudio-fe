@@ -1,5 +1,9 @@
 # Dokumentasi Frontend — ArchiStudio (`archistudio-frontend`)
 
+## Panduan lintas aplikasi terbaru — 21 Desember 2026
+
+[Dokumentasi aplikasi ArchiStudio E2E](../../be/docs/DOKUMENTASI-APLIKASI-ARCHISTUDIO-E2E-2026-12-21.md) menyatukan fitur empat role, flow FE–BE, stack, data/API, storage, keamanan, tes, dan operasional berdasarkan source existing. Dokumen utama dimiliki repo BE; dokumen UI/UX rinci tetap berada di FE. Tautan lintas repo ini ditujukan workspace lokal yang menempatkan folder `be` dan `fe` berdampingan.
+
 > **Kepemilikan Dokumen (Strict Split — Opsi A):** Repositori ini adalah **Single Source of Truth** untuk riset pengguna, spesifikasi UI/UX & aksesibilitas, design system, arsitektur App Router/Workspace, roadmap frontend, dan panduan serah terima UI.  
 > Kontrak aturan bisnis (`02-prd.md`), skema database (`04-database-erd.md`), dan kontrak endpoint HTTP (`05-api-contract.md`) berada di repositori backend (`archistudio-backend/docs/`).
 
