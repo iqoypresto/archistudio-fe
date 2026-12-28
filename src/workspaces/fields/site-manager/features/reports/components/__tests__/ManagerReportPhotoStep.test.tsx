@@ -72,6 +72,7 @@ describe("ManagerReportPhotoStep", () => {
 
     fireEvent.change(input, { target: { files: [photoFile("notes.txt", "text/plain")] } });
     expect(onError).toHaveBeenCalledWith("Foto harus JPG, PNG, WebP dan maksimal 5 MB.");
+    expect(screen.queryByText("Keterangan otomatis tampil di detail laporan & PDF.")).not.toBeInTheDocument();
     expect(onChange).not.toHaveBeenCalled();
 
     const validFile = photoFile("progress.png", "image/png");
@@ -89,18 +90,22 @@ describe("ManagerReportPhotoStep", () => {
     const photos = Array.from({ length: 20 }, (_, index) => photo({ id: `photo-${index}`, name: `photo-${index}.jpg` }));
     renderStep({ photos, onError });
 
-    expect(screen.getByRole("heading", { name: "Foto Dokumentasi (20 / 20)" })).toBeInTheDocument();
+    expect(screen.getByLabelText("20 dari 20 foto")).toHaveTextContent("20");
     expect(screen.queryByRole("button", { name: /Tambah Foto/ })).not.toBeInTheDocument();
     fireEvent.change(screen.getByLabelText("Pilih foto laporan"), { target: { files: [photoFile("extra.jpg")] } });
     expect(onError).toHaveBeenCalledWith("Maksimal 20 foto. Hapus foto yang tidak diperlukan.");
     expect(mocks.prepare).not.toHaveBeenCalled();
   });
 
-  it("updates a caption and cancels preparation before removing a photo", () => {
+  it("shows Dokumentasi label, updates caption, hides chips, and cancels preparation before removing a photo", () => {
     const onChange = vi.fn<Dispatch<SetStateAction<ManagerPhoto[]>>>();
     const onRemove = vi.fn<(item: ManagerPhoto) => void>();
     const currentPhoto = photo({ preparing: true });
-    renderStep({ photos: [currentPhoto], onChange, onRemove });
+    const { rerender } = renderStep({ photos: [currentPhoto], onChange, onRemove });
+
+    expect(screen.getByText("Dokumentasi 1")).toBeInTheDocument();
+    expect(screen.getByText("Keterangan otomatis tampil di detail laporan & PDF.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Proses" })).not.toBeInTheDocument();
 
     fireEvent.change(screen.getByRole("textbox", { name: "Keterangan foto 1 (opsional)" }), {
       target: { value: "Tampak depan bangunan" },
@@ -108,16 +113,40 @@ describe("ManagerReportPhotoStep", () => {
     const updateCaption = onChange.mock.calls[0]?.[0] as (current: ManagerPhoto[]) => ManagerPhoto[];
     expect(updateCaption([currentPhoto])[0]?.caption).toBe("Tampak depan bangunan");
 
-    fireEvent.click(screen.getByRole("button", { name: "Hapus foto 1: site.jpg" }));
+    rerender(
+      <ManagerReportPhotoStep
+        photos={[photo({ preparing: false })]}
+        uploading={false}
+        onChange={onChange}
+        onError={vi.fn()}
+        onRemove={onRemove}
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Siap")).toHaveClass("manager-photo-badge-ready");
+
+    rerender(
+      <ManagerReportPhotoStep
+        photos={[photo({ storedFileId: "stored-1" })]}
+        uploading={false}
+        onChange={onChange}
+        onError={vi.fn()}
+        onRemove={onRemove}
+        onRetry={vi.fn()}
+      />,
+    );
+    expect(screen.getByText("Terunggah")).toHaveClass("manager-photo-badge-uploaded");
+
+    fireEvent.click(screen.getByRole("button", { name: "Hapus Dokumentasi 1" }));
     expect(mocks.cancel).toHaveBeenCalledWith(currentPhoto.id);
-    expect(onRemove).toHaveBeenCalledWith(currentPhoto);
+    expect(onRemove).toHaveBeenCalledWith(expect.objectContaining({ id: currentPhoto.id }));
   });
 
   it("shows upload status and progress while uploading", () => {
     renderStep({ photos: [photo({ progress: 45 })], uploading: true });
 
     expect(screen.getByText("Mengunggah 45%")).toBeInTheDocument();
-    expect(screen.getByRole("progressbar", { name: "Unggah site.jpg: 45%" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Unggah Dokumentasi 1: 45%" })).toBeInTheDocument();
   });
 
   it("routes preparation retries, upload retries, and valid or invalid reselects", () => {

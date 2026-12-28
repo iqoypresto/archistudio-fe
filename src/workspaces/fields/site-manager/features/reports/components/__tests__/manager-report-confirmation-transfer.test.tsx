@@ -25,16 +25,16 @@ const values: ManagerReportValues = { areaId: "area-1", eventDate: "2026-12-23",
 const photo: ManagerPhoto = { id: "photo-1", name: "site.jpg", caption: "Area kerja", file: new File([new Uint8Array(1024)], "site.jpg", { type: "image/jpeg" }), progress: 50 };
 
 describe("ManagerReportConfirmation", () => {
-  it("shows a send summary and runs dismiss or confirm actions", () => {
+  it("shows a simple send confirmation and runs dismiss or confirm actions", () => {
     const onDismiss = vi.fn();
     const onConfirm = vi.fn();
-    render(<ManagerReportConfirmation mode="send" onDismiss={onDismiss} onConfirm={onConfirm} areaLabel="Area Barat" period="23 Des 2026" values={values} photos={[photo]} uncertain={false} pending={false} />);
-    expect(screen.getByRole("heading", { name: "Ringkasan Laporan" })).toBeInTheDocument();
-    expect(screen.getByText("Area Barat")).toBeInTheDocument();
-    expect(screen.getByText("• Cuaca cerah.")).toBeInTheDocument();
-    expect(screen.getByText("Foto Dokumentasi (1)")).toBeInTheDocument();
+    render(<ManagerReportConfirmation mode="send" onDismiss={onDismiss} onConfirm={onConfirm} areaLabel="Area Barat · Proyek Satu" period="23 Des 2026" values={values} photos={[photo]} uncertain={false} pending={false} />);
+    expect(screen.getByRole("heading", { name: "Kirim laporan ini?" })).toBeInTheDocument();
+    expect(screen.getByText("Area Barat · Proyek Satu")).toBeInTheDocument();
+    expect(screen.getByText("23 Des 2026")).toBeInTheDocument();
+    expect(screen.queryByText("• Cuaca cerah.")).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Batal" }));
-    fireEvent.click(screen.getByRole("button", { name: "Kirim Laporan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Kirim" }));
     expect(onDismiss).toHaveBeenCalledOnce();
     expect(onConfirm).toHaveBeenCalledOnce();
   });
@@ -42,23 +42,23 @@ describe("ManagerReportConfirmation", () => {
   it("shows exit uncertainty and saving copy while locking controls", () => {
     const onConfirm = vi.fn();
     const { rerender } = render(<ManagerReportConfirmation mode="exit" onDismiss={vi.fn()} onConfirm={onConfirm} areaLabel="Area Barat" period="2026" values={values} photos={[]} uncertain pending={false} />);
-    expect(screen.getByRole("heading", { name: "Keluar dari pengisian?" })).toBeInTheDocument();
-    expect(screen.getByText("Hasil penyimpanan harus diperiksa terlebih dahulu.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Keluar tanpa mengirim?" })).toBeInTheDocument();
+    expect(screen.getByText("Periksa dulu status pengiriman sebelum keluar.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Periksa status" })).toBeEnabled();
     rerender(<ManagerReportConfirmation mode="send" onDismiss={vi.fn()} onConfirm={onConfirm} areaLabel="Area Barat" period="2026" values={values} photos={[]} uncertain={false} pending />);
     expect(screen.getByRole("button", { name: "Memproses…" })).toBeDisabled();
     rerender(<ManagerReportConfirmation mode="exit" onDismiss={vi.fn()} onConfirm={onConfirm} areaLabel="Area Barat" period="2026" values={values} photos={[]} uncertain={false} pending saving />);
-    expect(screen.getByText("Laporan sedang disimpan. Tunggu hasil pengiriman sebelum keluar.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Menyimpan laporan…" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Tetap di sini" })).toBeDisabled();
+    expect(screen.getByText("Laporan sedang disimpan. Tunggu hingga selesai sebelum keluar.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Menyimpan…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Tetap Mengisi" })).toBeDisabled();
   });
 
   it("explains the ordinary exit path and confirms draft removal", () => {
     const onConfirm = vi.fn();
     render(<ManagerReportConfirmation mode="exit" onDismiss={vi.fn()} onConfirm={onConfirm} areaLabel="Area Barat" period="2026" values={values} photos={[]} uncertain={false} pending={false} />);
 
-    expect(screen.getByText("Isian sementara akan dihapus dan sesi unggahan dibatalkan.")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Batalkan dan keluar" }));
+    expect(screen.getByText("Catatan yang belum dikirim akan dihapus.")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Hapus & Keluar" }));
     expect(onConfirm).toHaveBeenCalledOnce();
   });
 

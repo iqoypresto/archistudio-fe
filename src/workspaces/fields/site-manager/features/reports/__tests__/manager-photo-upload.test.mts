@@ -45,8 +45,8 @@ describe("SM upload receipts, retries and readiness", () => {
     assert.deepEqual(sent, { purpose: "site-manager-report-photo", ...target, photoOrder: 7 });
   });
   it("shows local readiness without claiming the file is uploaded", () => {
-    assert.equal(managerPhotoState(photo()).label, "Siap dikirim");
-    assert.equal(managerPhotoState({ ...photo(), file: undefined }).label, "Perlu dipilih ulang");
+    assert.equal(managerPhotoState(photo()).label, "Siap");
+    assert.equal(managerPhotoState({ ...photo(), file: undefined }).label, "Pilih ulang");
     assert.equal(managerPhotoState({ ...photo(), progress: 70 }, true).label, "Mengunggah 70%");
     assert.equal(managerPhotoState({ ...photo(), error: "Network" }).label, "Gagal");
     assert.equal(managerPhotoState({ ...photo(), storedFileId: "ready" }).label, "Terunggah");

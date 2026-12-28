@@ -90,3 +90,54 @@
   .manager-record-period { flex-wrap: wrap; }
   .manager-record-photo-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Unified cards, circular documentation badge, and warm-dark SM photo viewer. */
+.manager-record-card { display: flex; flex-direction: column; gap: var(--sm-space-4); padding: var(--sm-card-padding); border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: var(--sm-shadow); }
+.manager-spv-info-card { gap: 0; padding: 0; overflow: hidden; }
+.manager-spv-info-top { display: grid; gap: 6px; padding: 18px; background: var(--sm-accent-soft); border-bottom: 1px solid var(--sm-rule); }
+.manager-spv-info-heading { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--sm-space-2); }
+.manager-spv-info-heading h2 { flex: 1 1 140px; min-width: 0; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--sm-ink); overflow-wrap: anywhere; }
+.manager-spv-info-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px var(--sm-space-3); font-size: 15px; line-height: 1.45; color: var(--sm-secondary); }
+.manager-spv-info-meta time { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.manager-spv-info-sender { display: grid; gap: 4px; padding: 18px 18px 14px; }
+.manager-spv-info-sender-copy { display: grid; gap: 4px; min-width: 0; }
+.manager-spv-info-sender-copy h3 { font-size: 17px; line-height: 1.4; font-weight: 400; color: var(--sm-secondary); overflow-wrap: anywhere; }
+.manager-spv-info-sender-copy h3 strong { font-weight: 700; color: var(--sm-ink); }
+.manager-spv-sender-meta { display: grid; gap: 2px; }
+.manager-spv-info-sender-copy p, .manager-spv-info-sender-copy time { font-size: 14.5px; line-height: 1.5; color: var(--sm-muted); overflow-wrap: anywhere; }
+.manager-spv-info-card .manager-spv-record-conditions { padding: 0 18px 18px; }
+.manager-spv-info-card .manager-spv-record-conditions dt { font-size: 13px; }
+.manager-spv-info-card .manager-spv-record-conditions dd { font-size: 19px; }
+.manager-record-narrative-card { padding: 18px; }
+.manager-record-narrative-card > h2 { font-size: 20px; font-weight: 700; color: var(--sm-ink); }
+.manager-record-narrative-card .manager-record-narrative { gap: var(--sm-space-4); padding-top: var(--sm-space-3); border-top: 1px solid var(--sm-rule); }
+.manager-record-narrative-card .manager-record-narrative section + section { padding-top: var(--sm-space-4); }
+.manager-record-narrative-card .manager-record-narrative h3 { margin-bottom: 4px; color: var(--sm-secondary); font-size: 14.5px; font-weight: 600; }
+.manager-record-narrative-card .manager-record-narrative p { font-size: 16px; line-height: 1.7; }
+.manager-record-heading-badge { display: inline-flex; align-items: center; gap: 8px; }
+.manager-record-count-badge { display: inline-grid; place-items: center; flex-shrink: 0; min-width: 24px; height: 24px; padding-inline: 7px; border-radius: 9999px; border: 1px solid var(--sm-rule); background: var(--sm-canvas); color: var(--sm-secondary); font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.site-manager-shell .manager-record-documentation .manager-record-photo { background: var(--sm-canvas); border: 1px solid var(--sm-rule); }
+
+/* Warm-dark SM Photo Viewer (seragam dengan Keuangan SM) */
+.site-manager-portal.manager-photo-viewer[data-slot="dialog-content"] { display: flex; flex-direction: column; width: min(100%, 448px); max-width: 448px; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; box-shadow: none; padding: max(28px, calc(env(safe-area-inset-top) + 18px)) 20px max(20px, env(safe-area-inset-bottom)); gap: 12px; overflow: hidden; background: #191510; color: #fff8f2; }
+.site-manager-portal.manager-photo-viewer [data-slot="dialog-close"] { top: max(24px, calc(env(safe-area-inset-top) + 14px)); right: 16px; width: 44px; height: 44px; border-radius: 50%; background: #36302a; color: #fff8f2; border: 0; }
+.site-manager-portal.manager-photo-viewer [data-slot="dialog-close"]:hover { background: #4b4036; }
+.manager-photo-viewer-header { padding-right: 52px; gap: 4px; flex-shrink: 0; }
+.manager-photo-viewer-header [data-slot="dialog-title"] { font-size: 20px; color: #fff8f2; }
+.manager-photo-viewer-header [data-slot="dialog-description"] { font-size: 13.5px; line-height: 1.45; color: #c7b8ac; }
+.manager-photo-viewer-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; color: #e7e3dc; flex-shrink: 0; }
+.site-manager-portal.manager-photo-viewer .manager-photo-viewer-download[data-slot="button"] { gap: 8px; min-height: 44px; padding-inline: 12px; border-radius: 9999px; background: #36302a; border-color: #79695b; color: #fff8f2; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.site-manager-portal.manager-photo-viewer .manager-photo-viewer-download[data-slot="button"]:hover:not(:disabled) { background: #4b4036; }
+.site-manager-portal.manager-photo-viewer .manager-photo-viewer-download[data-slot="button"]:disabled { opacity: 0.45; }
+.manager-photo-viewer-badge { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding-inline: 7px; border-radius: 9999px; border: 1px solid rgb(255 255 255 / 0.35); background: rgb(255 255 255 / 0.18); color: #fff8f2; font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.manager-photo-viewer-stage { position: relative; flex: 1; min-height: 0; display: grid; place-items: center; overflow: auto; background: #211c17; border-radius: 14px; border: 1px solid #36302a; }
+.manager-photo-viewer-stage .manager-photo-viewer-image { grid-area: 1 / 1; width: 100%; height: 100%; max-height: 100%; object-fit: contain; background: #211c17; }
+.manager-photo-viewer-stage.is-zoomed { display: block; }
+.manager-photo-viewer-stage.is-zoomed .manager-photo-viewer-image { width: 220%; max-width: none; height: auto; min-height: 100%; object-fit: contain; }
+.site-manager-portal.manager-photo-viewer .manager-photo-viewer-zoom[data-slot="button"] { grid-area: 1 / 1; position: sticky; bottom: 10px; right: 10px; justify-self: end; align-self: end; min-height: 44px; padding-inline: 14px; margin: 10px; border-radius: 9999px; background: rgb(33 28 23 / 0.88); border: 1px solid #79695b; color: #fff8f2; font-size: 13px; font-weight: 600; }
+.manager-photo-viewer-footer { display: grid; gap: 8px; flex-shrink: 0; }
+.manager-photo-viewer-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.site-manager-portal.manager-photo-viewer .manager-photo-viewer-controls button { height: auto; min-height: 46px; padding: 8px 10px; font-size: 13.5px; font-weight: 600; white-space: normal; line-height: 1.25; background: #36302a; border-color: #5c5045; color: #fff8f2; }
+.site-manager-portal.manager-photo-viewer .manager-photo-viewer-controls button:hover:not(:disabled) { background: #4b4036; }
+.site-manager-portal.manager-photo-viewer .manager-photo-viewer-controls button:disabled { opacity: 0.4; }
+.manager-photo-viewer-caption { max-height: 14dvh; overflow-y: auto; padding: 12px 14px; border-radius: 12px; border: 1px solid #5c5045; background: #2a231d; font-size: 14.5px; line-height: 1.5; color: #e7e3dc; white-space: pre-wrap; overflow-wrap: anywhere; }

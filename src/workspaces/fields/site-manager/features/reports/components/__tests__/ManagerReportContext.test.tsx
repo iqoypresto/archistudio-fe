@@ -48,39 +48,36 @@ function Fixture({ initialAreaId = "area-1", showErrors = false, ...props }: {
 const areasData = areas;
 
 describe("ManagerReportContext", () => {
-  it("shows a routine report's selected project and area with fallback period copy", () => {
+  it("shows a compact routine location card with project and area", () => {
     render(<Fixture urgent={false} locked={false} maxDate="2026-12-23" hasWeekStart={false} />);
 
+    expect(screen.getByRole("heading", { name: "Area Satu" })).toBeInTheDocument();
     expect(screen.getByText("Proyek Satu")).toBeInTheDocument();
-    expect(screen.getByText("Area Satu")).toBeInTheDocument();
-    expect(screen.getByText("Periode belum dipilih")).toBeInTheDocument();
-    expect(screen.queryByText("Laporan mendesak tidak menggantikan laporan rutin.")).not.toBeInTheDocument();
+    expect(screen.queryByText("Laporan ini tidak menggantikan laporan rutin mingguan.")).not.toBeInTheDocument();
   });
 
-  it("uses the provided display labels and period when supplied", () => {
+  it("uses the provided display labels when supplied", () => {
     render(<Fixture urgent={false} locked={false} maxDate="2026-12-23" projectName="Nama proyek" areaName="Nama area" periodLabel="22–28 Desember" hasWeekStart />);
 
     expect(screen.getByText("Nama proyek")).toBeInTheDocument();
-    expect(screen.getByText("Nama area")).toBeInTheDocument();
-    expect(screen.getByText("22–28 Desember")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Nama area" })).toBeInTheDocument();
   });
 
-  it("shows loading copy when project, area, and period are not available yet", () => {
+  it("shows loading copy when project and area are not available yet", () => {
     render(<Fixture urgent={false} locked={false} maxDate="2026-12-23" initialAreaId="" hasWeekStart />);
 
-    expect(screen.getByText("Memeriksa project…")).toBeInTheDocument();
+    expect(screen.getByText("Memeriksa proyek…")).toBeInTheDocument();
     expect(screen.getByText("Memeriksa area…")).toBeInTheDocument();
-    expect(screen.getByText("Memeriksa periode…")).toBeInTheDocument();
   });
 
-  it("shows editable project and area selectors for an unlocked urgent report", () => {
+  it("shows editable Proyek and Area selectors for an unlocked urgent report", () => {
     render(<Fixture urgent locked={false} maxDate="2026-12-23" initialAreaId="" />);
 
-    expect(screen.getByLabelText("Pilih project laporan mendesak")).toBeInTheDocument();
+    expect(screen.getByLabelText("Pilih proyek laporan mendesak")).toBeInTheDocument();
     expect(screen.getByLabelText("Pilih area laporan mendesak")).toBeInTheDocument();
     expect(screen.getByLabelText("Tanggal kejadian laporan mendesak")).toHaveAttribute("max", "2026-12-23");
-    expect(screen.getByText("Pilih project dahulu")).toBeInTheDocument();
-    expect(screen.getByText("Laporan mendesak tidak menggantikan laporan rutin.")).toBeInTheDocument();
+    expect(screen.getByText("Pilih proyek dulu")).toBeInTheDocument();
+    expect(screen.getByText("Laporan ini tidak menggantikan laporan rutin mingguan.")).toBeInTheDocument();
     expect(screen.getAllByText("Proyek Satu").length).toBeGreaterThan(0);
     fireEvent.click(screen.getAllByRole("button", { name: "Pilih nilai" })[0]!);
     expect(screen.getByText("Area Tiga")).toBeInTheDocument();

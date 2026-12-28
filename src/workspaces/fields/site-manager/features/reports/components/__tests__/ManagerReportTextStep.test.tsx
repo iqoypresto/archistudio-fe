@@ -31,55 +31,45 @@ function TestForm({ blocks }: { blocks: BodyBlock[] }) {
 const paragraph = (text = "Pekerjaan berjalan sesuai rencana."): BodyBlock => ({ type: "paragraph", text });
 
 describe("ManagerReportTextStep", () => {
-  it("renders one paragraph and does not show a remove control for the only block", () => {
-    render(<TestForm blocks={[paragraph()]} />);
+  it("renders a single smart textarea prefilled from bodyBlocks", () => {
+    render(<TestForm blocks={[paragraph(), { type: "bullet", text: "Pengecatan selesai." }]} />);
 
     expect(screen.getByRole("heading", { name: "Isi Laporan" })).toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Isi bagian 1" })).toHaveValue("Pekerjaan berjalan sesuai rencana.");
-    expect(screen.getByText("Paragraf")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Hapus bagian 1" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Tambah Poin" })).toBeEnabled();
+    expect(screen.getByRole("textbox", { name: "Isi laporan" })).toHaveValue("Pekerjaan berjalan sesuai rencana.\n\n- Pengecatan selesai.");
+    expect(screen.getByText(/Awali baris dengan "- "/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Poin" })).toBeEnabled();
   });
 
-  it("appends a bullet and registers edited text", () => {
-    render(<TestForm blocks={[paragraph()]} />);
+  it("detects dash-prefixed lines as bullet blocks automatically", () => {
+    render(<TestForm blocks={[paragraph("")]} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Tambah Poin" }));
-    expect(screen.getByRole("textbox", { name: "Isi bagian 2" })).toHaveValue("");
-    expect(screen.getByText("Poin")).toBeInTheDocument();
-    fireEvent.change(screen.getByRole("textbox", { name: "Isi bagian 2" }), { target: { value: "Pengecatan selesai." } });
+    const textbox = screen.getByRole("textbox", { name: "Isi laporan" });
+    fireEvent.change(textbox, { target: { value: "Ringkasan:\n- Pekerjaan listrik selesai\n- Menunggu lampu" } });
 
     expect(screen.getByTestId("body-blocks")).toHaveTextContent(JSON.stringify([
-      paragraph(),
-      { type: "bullet", text: "Pengecatan selesai." },
+      { type: "paragraph", text: "Ringkasan:" },
+      { type: "bullet", text: "Pekerjaan listrik selesai" },
+      { type: "bullet", text: "Menunggu lampu" },
     ]));
-    expect(screen.getAllByRole("button", { name: /^Hapus bagian/ })).toHaveLength(2);
   });
 
-  it("changes a block to bullet and removes the selected block", async () => {
-    render(<TestForm blocks={[paragraph("Pertama."), { type: "bullet", text: "Kedua." }]} />);
+  it("appends a bullet prefix via the Poin button", () => {
+    render(<TestForm blocks={[paragraph("Catatan awal.")]} />);
 
-    fireEvent.click(screen.getByRole("combobox", { name: "Jenis bagian 1" }));
-    const bulletOption = await screen.findByRole("option", { name: "Poin" });
-    fireEvent.pointerDown(bulletOption, { pointerType: "mouse" });
-    fireEvent.click(bulletOption);
-    expect(screen.getByTestId("body-blocks")).toHaveTextContent(JSON.stringify([
-      { type: "bullet", text: "Pertama." },
-      { type: "bullet", text: "Kedua." },
-    ]));
-
-    fireEvent.click(screen.getByRole("button", { name: "Hapus bagian 1" }));
-    expect(screen.queryByRole("textbox", { name: "Isi bagian 2" })).not.toBeInTheDocument();
-    expect(screen.getByRole("textbox", { name: "Isi bagian 1" })).toHaveValue("Kedua.");
+    fireEvent.click(screen.getByRole("button", { name: "Poin" }));
+    expect(screen.getByRole("textbox", { name: "Isi laporan" })).toHaveValue("Catatan awal.\n- ");
   });
 
-  it("changes a bullet back to a paragraph", async () => {
-    render(<TestForm blocks={[{ type: "bullet", text: "Catatan lapangan." }]} />);
-    fireEvent.click(screen.getByRole("combobox", { name: "Jenis bagian 1" }));
-    const paragraphOption = await screen.findByRole("option", { name: "Paragraf" });
-    fireEvent.pointerDown(paragraphOption, { pointerType: "mouse" });
-    fireEvent.click(paragraphOption);
-    expect(screen.getByTestId("body-blocks")).toHaveTextContent(JSON.stringify([{ type: "paragraph", text: "Catatan lapangan." }]));
+  it("continues bullet lines on Enter and exits on an empty bullet line", () => {
+    render(<TestForm blocks={[{ type: "bullet", text: "Satu" }]} />);
+    const textbox = screen.getByRole("textbox", { name: "Isi laporan" }) as HTMLTextAreaElement;
+    textbox.setSelectionRange(6, 6);
+    fireEvent.keyDown(textbox, { key: "Enter" });
+    expect(textbox).toHaveValue("- Satu\n- ");
+
+    textbox.setSelectionRange(9, 9);
+    fireEvent.keyDown(textbox, { key: "Enter" });
+    expect(textbox).toHaveValue("- Satu\n");
   });
 
   it("shows field and list validation messages", () => {
@@ -89,13 +79,5 @@ describe("ManagerReportTextStep", () => {
     expect(screen.getByRole("alert")).toHaveTextContent("Teks wajib diisi.");
     fireEvent.click(screen.getByRole("button", { name: "Tampilkan error daftar" }));
     expect(screen.getByText("Tambahkan minimal satu bagian.")).toBeInTheDocument();
-  });
-
-  it("disables adding beyond the 50-block limit", () => {
-    const blocks = Array.from({ length: 50 }, (_, index) => paragraph(`Bagian ${index + 1}`));
-    render(<TestForm blocks={blocks} />);
-
-    expect(screen.getByRole("button", { name: "Tambah Poin" })).toBeDisabled();
-    expect(screen.getAllByRole("button", { name: /^Hapus bagian/ })).toHaveLength(50);
   });
 });
