@@ -171,6 +171,7 @@ describe("Office project mutations", () => {
     expect(mocks.areaApi.createArea).toHaveBeenCalledWith("project-1", { name: "Tower" });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: QUERY_KEYS.areas.projectBase });
     expect(invalidate).toHaveBeenCalledWith({ queryKey: QUERY_KEYS.projects.all });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: QUERY_KEYS.users.all });
     expect(callback).toHaveBeenCalledOnce();
     expect(toast.success).toHaveBeenCalledWith("Area baru berhasil ditambahkan.");
 
@@ -183,7 +184,8 @@ describe("Office project mutations", () => {
     mocks.areaApi.updateArea.mockResolvedValue({ id: "area-1" });
     mocks.areaApi.assignSupervisor.mockResolvedValue({ id: "assignment-1" });
     mocks.areaApi.assignSiteManager.mockResolvedValue({ id: "manager-assignment-1" });
-    const { wrapper } = setup();
+    const { client, wrapper } = setup();
+    const invalidate = vi.spyOn(client, "invalidateQueries");
     const update = renderHook(() => useUpdateAreaMutation("project-1"), { wrapper });
     await act(async () => { await update.result.current.mutateAsync({ areaId: "area-1", payload: { name: "North" } as never }); });
     expect(mocks.areaApi.updateArea).toHaveBeenCalledWith("area-1", { name: "North" });
@@ -191,6 +193,7 @@ describe("Office project mutations", () => {
     const supervisor = renderHook(() => useAssignSupervisorMutation("project-1"), { wrapper });
     await act(async () => { await supervisor.result.current.mutateAsync({ areaId: "area-1", payload: { supervisorId: "s-1" } as never }); });
     expect(mocks.areaApi.assignSupervisor).toHaveBeenCalledWith("area-1", { supervisorId: "s-1" });
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: QUERY_KEYS.users.all });
 
     const manager = renderHook(() => useAssignSiteManagerMutation(), { wrapper });
     await act(async () => { await manager.result.current.mutateAsync({ areaId: "area-1", payload: { siteManagerId: "m-1" } as never }); });

@@ -14,6 +14,7 @@ import {
 import { formatIdDate, getTodayInJakarta } from "@/shared/lib/formatters";
 import { useUsersQuery } from "@/workspaces/office/features/members/hooks/user.hooks";
 import type { AreaListItem, AssignSiteManagerPayload } from "@/workspaces/office/features/projects/types/area.types";
+import { FieldInfoPopover } from "./AreaStaffSelectField";
 
 interface AssignSiteManagerFormValues {
   siteManagerId: string;
@@ -67,7 +68,7 @@ export function AssignSiteManagerModal({
             {current ? "Ganti Site Manager Area" : "Tugaskan Site Manager"}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            Penugasan Site Manager dibuat per area. Site Manager dapat mengelola beberapa area sekaligus.
+            Penugasan Site Manager dibuat per area.
           </DialogDescription>
         </DialogHeader>
 
@@ -82,9 +83,15 @@ export function AssignSiteManagerModal({
 
         <form onSubmit={handleSubmit((value) => onSubmit(area.id, value))} className="space-y-3.5">
           <div className="space-y-1.5">
-            <Label htmlFor="siteManagerId" className="text-xs font-medium">
-              Site Manager
-            </Label>
+            <div className="flex items-center gap-1">
+              <span id="siteManagerId-label" className="text-xs font-medium leading-none text-text-primary select-none">
+                Site Manager
+              </span>
+              <FieldInfoPopover
+                label="Site Manager"
+                text="Site Manager dapat mengelola beberapa area sekaligus."
+              />
+            </div>
             {users.isError ? (
               <div className="flex items-center justify-between gap-2 rounded-lg border border-border bg-surface-input/40 px-3 py-2.5 text-xs">
                 <span className="text-status-danger-fg">Gagal memuat daftar Site Manager.</span>
@@ -103,16 +110,14 @@ export function AssignSiteManagerModal({
                 rules={{ required: "Pilih Site Manager." }}
                 render={({ field }) => {
                   const selected = candidates.find((user) => user.id === field.value);
-                  const selectedLabel = selected
-                    ? `${selected.name} (@${selected.username})`
-                    : undefined;
+                  const selectedLabel = selected ? selected.name : undefined;
                   return (
                     <Select
                       value={field.value}
                       disabled={users.isLoading || isSubmitting}
                       onValueChange={(value) => field.onChange(value ?? "")}
                     >
-                      <SelectTrigger id="siteManagerId" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
+                      <SelectTrigger id="siteManagerId" aria-labelledby="siteManagerId-label" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
                         <SelectValue placeholder={placeholderText}>
                           {selectedLabel ?? placeholderText}
                         </SelectValue>
@@ -120,7 +125,7 @@ export function AssignSiteManagerModal({
                       <SelectContent alignItemWithTrigger={false}>
                         {candidates.map((user) => (
                           <SelectItem key={user.id} value={user.id}>
-                            {user.name} (@{user.username})
+                            {user.name}
                           </SelectItem>
                         ))}
                       </SelectContent>

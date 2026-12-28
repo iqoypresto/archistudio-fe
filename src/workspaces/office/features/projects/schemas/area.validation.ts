@@ -12,6 +12,7 @@ export const areaFormSchema = z.object({
     .regex(areaCodeRegex, "Kode area hanya boleh huruf, angka, strip, atau underscore.")
     .transform((val) => val.toUpperCase()),
   name: z.string().trim().min(1, "Nama area wajib diisi.").max(100),
+  initialSiteManagerId: z.string().optional(),
   initialSupervisorId: z.string().optional(),
   startDate: z
     .string()

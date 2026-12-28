@@ -57,6 +57,8 @@ export interface UserFilterParams {
   search?: string;
   role?: UserRole;
   isActive?: boolean;
+  unassignedOnly?: boolean;
+  availableFrom?: string;
   sortBy?: "name" | "username" | "createdAt";
   sortOrder?: "asc" | "desc";
 }

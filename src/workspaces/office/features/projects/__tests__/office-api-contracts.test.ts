@@ -67,7 +67,7 @@ describe("Office API request contracts", () => {
     expect(http.get).toHaveBeenLastCalledWith("/office/projects/p/areas");
     await areaApi.getAreasByProject("p", "fields/site-manager");
     expect(http.get).toHaveBeenLastCalledWith("/fields/site-manager/projects/p/areas");
-    const payload = { code: "A", name: "Lobby", initialSupervisorId: "s", startDate: "2026-01-01" };
+    const payload = { code: "A", name: "Lobby", initialSiteManagerId: "m", initialSupervisorId: "s", startDate: "2026-01-01" };
     await expect(areaApi.createArea("p", payload)).resolves.toBe(result);
     expect(http.post).toHaveBeenLastCalledWith("/office/projects/p/areas", payload);
     await expect(areaApi.updateArea("a", { name: "Roof" })).resolves.toBe(result);
