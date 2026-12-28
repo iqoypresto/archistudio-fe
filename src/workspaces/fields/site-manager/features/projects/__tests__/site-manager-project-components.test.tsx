@@ -63,15 +63,15 @@ describe("site manager project screens", () => {
   it("navigates to the previous project page and disables pagination during refresh", () => {
     state.listQuery = queryList([projectSummary()], { page: 1, totalPages: 3, hasPreviousPage: false, hasNextPage: true });
     const view = render(<SiteManagerProjectList />);
-    fireEvent.click(screen.getByRole("button", { name: "Berikutnya" }));
+    fireEvent.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
     state.listQuery = queryList([projectSummary()], { page: 2, totalPages: 3, hasPreviousPage: true, hasNextPage: true });
     view.rerender(<SiteManagerProjectList />);
-    fireEvent.click(screen.getByRole("button", { name: "Sebelumnya" }));
+    fireEvent.click(screen.getByRole("button", { name: "Halaman sebelumnya" }));
     expect(state.listPages.at(-1)).toBe(1);
     state.listQuery = { ...state.listQuery, isFetching: true };
     view.rerender(<SiteManagerProjectList />);
-    expect(screen.getByRole("button", { name: "Sebelumnya" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Berikutnya" })).toBeDisabled();
+    expect(screen.getByLabelText("Halaman sebelumnya")).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByLabelText("Halaman berikutnya")).toHaveAttribute("aria-disabled", "true");
   });
 
   it("shows project list loading and retry states", () => {
@@ -84,26 +84,39 @@ describe("site manager project screens", () => {
     expect(refetch).toHaveBeenCalledOnce();
   });
 
-  it("renders an empty project list and paginates active projects", () => {
+  it("renders an empty project list and compact clickable cards without internal codes", () => {
     state.listQuery = queryList([], { totalPages: 1 });
     const view = render(<SiteManagerProjectList />);
-    expect(screen.getByText("Belum ada project kelolaan")).toBeInTheDocument();
-    state.listQuery = queryList([projectSummary()], { totalPages: 3, hasNextPage: true });
+    expect(screen.getByText("Belum ada proyek")).toBeInTheDocument();
+    state.listQuery = queryList([projectSummary({ unassignedSupervisorCount: 0 })], { totalPages: 3, hasNextPage: true });
     view.rerender(<SiteManagerProjectList />);
-    expect(screen.getByRole("button", { name: /Detail project/ })).toHaveAttribute("href", "/fields/site-manager/projects/project-1");
-    expect(screen.getByText("1/3")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Berikutnya" }));
+    expect(screen.getByRole("link", { name: "Lihat detail proyek Project Satu" })).toHaveAttribute("href", "/fields/site-manager/projects/project-1");
+    expect(screen.queryByText(/P-01/)).not.toBeInTheDocument();
+    expect(screen.getByText("Berjalan")).toBeInTheDocument();
+    expect(screen.queryByText(/belum ada Supervisor/)).not.toBeInTheDocument();
+    expect(screen.getByText("2 Area")).toBeInTheDocument();
+    expect(screen.getByText("2 Supervisor")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Halaman berikutnya" }));
     expect(state.listPages).toContain(2);
   });
 
-  it("renders project details, file routes, and assigned/unassigned areas", () => {
+  it("shows the unassigned supervisor warning only when count is positive", () => {
+    state.listQuery = queryList([projectSummary({ unassignedSupervisorCount: 1 })]);
+    render(<SiteManagerProjectList />);
+    expect(screen.getByText("1 area belum ada Supervisor")).toBeInTheDocument();
+  });
+
+  it("renders project details, file routes, and assigned/unassigned areas without internal codes", () => {
     state.detailQuery = { isLoading: false, isError: false, data: managedProject(), refetch: vi.fn() };
     render(<SiteManagerProjectDetailContent projectId="project-1" />);
-    expect(screen.getByRole("heading", { name: "P-01 · Project Satu" })).toBeInTheDocument();
-    expect(screen.getByText("Supervisor: Ayu")).toBeInTheDocument();
-    expect(screen.getByText("Supervisor: Belum ditugaskan")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Drawing (3)" })).toHaveAttribute("href", "/fields/site-manager/projects/project-1/drawings");
-    expect(screen.getByRole("button", { name: "Comms (4)" })).toHaveAttribute("href", "/fields/site-manager/projects/project-1/comms");
+    expect(screen.getByRole("heading", { name: "Project Satu" })).toBeInTheDocument();
+    expect(screen.queryByText(/P-01/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/A-01/)).not.toBeInTheDocument();
+    expect(screen.getByText("Area Satu")).toBeInTheDocument();
+    expect(screen.getByText("Ayu")).toBeInTheDocument();
+    expect(screen.getByText("Belum ditugaskan")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Drawing/ })).toHaveAttribute("href", "/fields/site-manager/projects/project-1/drawings");
+    expect(screen.getByRole("link", { name: /Comms/ })).toHaveAttribute("href", "/fields/site-manager/projects/project-1/comms");
   });
 
   it("retries project detail errors", () => {

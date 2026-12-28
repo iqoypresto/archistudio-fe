@@ -57,7 +57,7 @@ describe("site manager home surfaces", () => {
     const data = bootstrap({ areas: [] });
     data.projects[0].unassignedSupervisorCount = 0;
     render(<ManagerHomeProjects data={data} />);
-    expect(screen.getByText("SPV: Belum ditugaskan")).toBeInTheDocument();
+    expect(screen.getByText(/Supervisor:/)).toHaveTextContent("Supervisor: Belum ditugaskan");
     expect(screen.queryByText(/area belum ada Supervisor/)).not.toBeInTheDocument();
   });
   it("renders home loading/error retry, then pending and complete report states", () => {
@@ -89,11 +89,13 @@ describe("site manager home surfaces", () => {
   it("shows empty project guidance and supervisor assignments for active projects", () => {
     const value = bootstrap();
     const view = render(<ManagerHomeProjects data={value} />);
+    expect(screen.getByRole("heading", { name: "Proyek Aktif" })).toBeInTheDocument();
     expect(screen.getByText(/Ayu, Bima/)).toBeInTheDocument();
+    expect(screen.queryByText("P-01")).not.toBeInTheDocument();
     expect(screen.getByText("1 area belum ada Supervisor")).toBeInTheDocument();
     expect(document.querySelector('a[href="/fields/site-manager/projects/project-1"]')).toBeInTheDocument();
     view.rerender(<ManagerHomeProjects data={bootstrap({ projects: [], areas: [] })} />);
-    expect(screen.getByText(/Belum ada project aktif/)).toBeInTheDocument();
+    expect(screen.getByText(/Belum ada proyek aktif/)).toBeInTheDocument();
   });
 
   it("shows FAQ answers and support contact links", () => {
