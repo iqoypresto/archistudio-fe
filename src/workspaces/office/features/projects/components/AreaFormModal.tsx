@@ -2,20 +2,18 @@
 
 import { useEffect, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/shared/components/ui/select";
 import { getTodayInJakarta } from "@/shared/lib/formatters";
 import { useUsersQuery } from "@/workspaces/office/features/members/hooks/user.hooks";
 import { areaFormSchema, type AreaFormValues } from "@/workspaces/office/features/projects/schemas/area.validation";
 import type { AreaListItem, CreateAreaPayload, UpdateAreaPayload } from "@/workspaces/office/features/projects/types/area.types";
+import { AreaStaffSelectField } from "./AreaStaffSelectField";
 
 interface AreaFormModalProps {
   isOpen: boolean;
@@ -26,68 +24,69 @@ interface AreaFormModalProps {
   isSubmitting: boolean;
 }
 
+const defaultCreateValues = (): AreaFormValues => ({
+  code: "", name: "", initialSiteManagerId: "", initialSupervisorId: "", startDate: getTodayInJakarta(),
+});
+
 export function AreaFormModal({
   isOpen, onClose, areaToEdit, onSubmitCreate, onSubmitUpdate, isSubmitting,
 }: AreaFormModalProps) {
   const isEditing = Boolean(areaToEdit);
-  const { data: usersData, isLoading } = useUsersQuery(
-    { isActive: true, role: "SUPERVISOR", pageSize: 100 },
-    { enabled: isOpen && !isEditing },
-  );
-  const supervisors = useMemo(() => usersData?.data ?? [], [usersData?.data]);
+  const enabled = isOpen && !isEditing;
 
   const {
-    register, handleSubmit, reset, control, setError, getValues, setValue, formState: { errors },
+    register, handleSubmit, reset, control, setError, setValue, formState: { errors },
   } = useForm<AreaFormValues>({
     resolver: zodResolver(areaFormSchema),
-    defaultValues: {
-      code: "",
-      name: "",
-      initialSupervisorId: "",
-      startDate: getTodayInJakarta(),
-    },
+    defaultValues: defaultCreateValues(),
   });
+  const watchedStartDate = useWatch({ control, name: "startDate" });
+  const watchedSupervisorId = useWatch({ control, name: "initialSupervisorId" });
+
+  const siteManagersQuery = useUsersQuery({ isActive: true, role: "SITE_MANAGER", pageSize: 100 }, { enabled });
+  const supervisorsQuery = useUsersQuery(
+    { isActive: true, role: "SUPERVISOR", unassignedOnly: true, ...(watchedStartDate ? { availableFrom: watchedStartDate } : {}), pageSize: 100 },
+    { enabled },
+  );
+  const siteManagers = useMemo(() => siteManagersQuery.data?.data ?? [], [siteManagersQuery.data?.data]);
+  const supervisors = useMemo(() => supervisorsQuery.data?.data ?? [], [supervisorsQuery.data?.data]);
+
+  useEffect(() => {
+    if (!enabled || supervisorsQuery.isLoading || supervisorsQuery.isError || !watchedSupervisorId) return;
+    if (!supervisors.some((s) => s.id === watchedSupervisorId)) setValue("initialSupervisorId", "");
+  }, [enabled, supervisors, supervisorsQuery.isLoading, supervisorsQuery.isError, watchedSupervisorId, setValue]);
 
   useEffect(() => {
     if (!isOpen) return;
-    if (areaToEdit) {
-      reset({ code: areaToEdit.code, name: areaToEdit.name, initialSupervisorId: "", startDate: "" });
-    } else {
-      reset({
-        code: "",
-        name: "",
-        initialSupervisorId: "",
-        startDate: getTodayInJakarta(),
-      });
-    }
+    reset(
+      areaToEdit
+        ? { code: areaToEdit.code, name: areaToEdit.name, initialSiteManagerId: "", initialSupervisorId: "", startDate: "" }
+        : defaultCreateValues(),
+    );
   }, [areaToEdit, reset, isOpen]);
-
-  useEffect(() => {
-    if (isOpen && !isEditing && !getValues("initialSupervisorId") && supervisors[0]?.id) {
-      setValue("initialSupervisorId", supervisors[0].id);
-    }
-  }, [isOpen, isEditing, supervisors, getValues, setValue]);
 
   const onFormSubmit = (data: AreaFormValues) => {
     if (isEditing && areaToEdit) {
       onSubmitUpdate(areaToEdit.id, { code: data.code, name: data.name });
       return;
     }
-    if (!data.initialSupervisorId) {
-      setError("initialSupervisorId", { message: "Pilih supervisor awal untuk area ini." });
-      return;
-    }
-    if (!data.startDate) {
-      setError("startDate", { message: "Pilih tanggal mulai penugasan." });
-      return;
-    }
+    if (!data.initialSiteManagerId) setError("initialSiteManagerId", { message: "Pilih Site Manager awal untuk area ini." });
+    if (!data.initialSupervisorId) setError("initialSupervisorId", { message: "Pilih supervisor awal untuk area ini." });
+    if (!data.startDate) setError("startDate", { message: "Pilih tanggal mulai penugasan." });
+    if (!data.initialSiteManagerId || !data.initialSupervisorId || !data.startDate) return;
+
     onSubmitCreate({
       code: data.code,
       name: data.name,
+      initialSiteManagerId: data.initialSiteManagerId,
       initialSupervisorId: data.initialSupervisorId,
       startDate: data.startDate,
     });
   };
+
+  const isStaffUnavailable =
+    !isEditing &&
+    (siteManagersQuery.isLoading || supervisorsQuery.isLoading || siteManagersQuery.isError || supervisorsQuery.isError);
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && !isSubmitting && onClose()}>
@@ -96,8 +95,8 @@ export function AreaFormModal({
           <DialogTitle>{isEditing ? "Ubah Data Area" : "Tambah Area Baru"}</DialogTitle>
           <DialogDescription className="text-xs">
             {isEditing
-              ? "Perbarui kode atau nama area pada proyek ini."
-              : "Tambahkan area proyek beserta penugasan supervisor aktif awal."}
+              ? "Perbarui kode atau nama area pada project ini."
+              : "Tambahkan area project beserta penugasan Site Manager dan Supervisor aktif awal."}
           </DialogDescription>
         </DialogHeader>
 
@@ -105,7 +104,7 @@ export function AreaFormModal({
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="code" className="text-xs font-medium">Kode Area</Label>
-              <Input id="code" placeholder="AR-01" className="h-11 text-sm uppercase sm:h-9 sm:text-xs" {...register("code")} />
+              <Input id="code" placeholder="Contoh: AR-01" className="h-11 text-sm uppercase sm:h-9 sm:text-xs" {...register("code")} />
               {errors.code && <p className="text-xs text-status-danger-fg">{errors.code.message}</p>}
             </div>
             <div className="space-y-1.5">
@@ -117,46 +116,53 @@ export function AreaFormModal({
 
           {!isEditing && (
             <>
-              <div className="space-y-1.5">
-                <Label htmlFor="initialSupervisorId" className="text-xs font-medium">Supervisor Aktif</Label>
-                <Controller
-                  name="initialSupervisorId"
-                  control={control}
-                  render={({ field }) => {
-                    const selected = supervisors.find((s) => s.id === field.value);
-                    const placeholderText = isLoading ? "Memuat supervisor..." : "Pilih supervisor aktif";
-                    const label = selected
-                      ? `${selected.name} (@${selected.username}) · ${selected.jobTitle}`
-                      : placeholderText;
-                    return (
-                      <Select
-                        value={field.value ?? ""}
-                        disabled={isLoading}
-                        onValueChange={(val: string | null) => field.onChange(val ?? "")}
-                      >
-                        <SelectTrigger id="initialSupervisorId" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
-                          <SelectValue placeholder={placeholderText}>
-                            {label}
-                          </SelectValue>
-                        </SelectTrigger>
-                        <SelectContent alignItemWithTrigger={false}>
-                          {supervisors.map((s) => (
-                            <SelectItem key={s.id} value={s.id}>
-                              {s.name} (@{s.username}) · {s.jobTitle}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    );
-                  }}
-                />
-                <p className="text-[11px] text-text-muted">
-                  Setiap supervisor hanya dapat memegang satu area aktif pada satu waktu.
-                </p>
-                {errors.initialSupervisorId && (
-                  <p className="text-xs text-status-danger-fg">{errors.initialSupervisorId.message}</p>
+              <Controller
+                name="initialSiteManagerId"
+                control={control}
+                render={({ field }) => (
+                  <AreaStaffSelectField
+                    id="initialSiteManagerId"
+                    label="Site Manager"
+                    placeholder="Pilih Site Manager"
+                    loadingLabel="Memuat Site Manager..."
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    items={siteManagers}
+                    isLoading={siteManagersQuery.isLoading}
+                    isError={siteManagersQuery.isError}
+                    onRetry={() => siteManagersQuery.refetch()}
+                    disabled={isSubmitting}
+                    loadErrorMessage="Gagal memuat daftar Site Manager."
+                    emptyMessage="Belum ada Site Manager aktif yang tersedia."
+                    infoText="Site Manager dapat mengelola beberapa area sekaligus."
+                    errorMessage={errors.initialSiteManagerId?.message}
+                  />
                 )}
-              </div>
+              />
+
+              <Controller
+                name="initialSupervisorId"
+                control={control}
+                render={({ field }) => (
+                  <AreaStaffSelectField
+                    id="initialSupervisorId"
+                    label="Supervisor Aktif"
+                    placeholder="Pilih supervisor aktif"
+                    loadingLabel="Memuat supervisor..."
+                    value={field.value ?? ""}
+                    onChange={field.onChange}
+                    items={supervisors}
+                    isLoading={supervisorsQuery.isLoading}
+                    isError={supervisorsQuery.isError}
+                    onRetry={() => supervisorsQuery.refetch()}
+                    disabled={isSubmitting}
+                    loadErrorMessage="Gagal memuat daftar supervisor."
+                    emptyMessage="Semua supervisor aktif sudah ditugaskan ke area lain."
+                    infoText="Setiap supervisor hanya dapat memegang satu area aktif pada satu waktu."
+                    errorMessage={errors.initialSupervisorId?.message}
+                  />
+                )}
+              />
 
               <div className="space-y-1.5">
                 <Label htmlFor="startDate" className="text-xs font-medium">Tanggal Mulai Penugasan</Label>
@@ -170,7 +176,7 @@ export function AreaFormModal({
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting} className="h-11 sm:h-9">
               Batal
             </Button>
-            <Button type="submit" disabled={isSubmitting} className="h-11 sm:h-9">
+            <Button type="submit" disabled={isSubmitting || isStaffUnavailable} className="h-11 sm:h-9">
               {isSubmitting ? "Menyimpan..." : isEditing ? "Simpan Perubahan" : "Tambah Area"}
             </Button>
           </DialogFooter>

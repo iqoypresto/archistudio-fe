@@ -35,6 +35,7 @@ export function useCreateAreaMutation(projectId: string, onSuccessCallback?: () 
       toast.success("Area baru berhasil ditambahkan.");
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.areas.projectBase });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {
@@ -78,6 +79,7 @@ export function useAssignSupervisorMutation(
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.areas.projectBase });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.areas.assignmentsBase });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.projects.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.users.all });
       onSuccessCallback?.();
     },
     onError: (error: Error) => {

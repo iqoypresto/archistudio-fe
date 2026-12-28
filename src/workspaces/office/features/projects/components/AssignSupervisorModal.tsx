@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { Button } from "@/shared/components/ui/button";
 import {
   Dialog,
@@ -46,30 +46,29 @@ export function AssignSupervisorModal({
   onSubmit,
   isSubmitting,
 }: AssignSupervisorModalProps) {
+  const { register, handleSubmit, reset, control, setValue, formState: { errors } } =
+    useForm<AssignSupervisorFormValues>({
+      resolver: zodResolver(assignSupervisorFormSchema),
+      defaultValues: { supervisorId: "", effectiveStartDate: getTodayInJakarta() },
+    });
+  const watchedStartDate = useWatch({ control, name: "effectiveStartDate" });
+  const watchedSupervisorId = useWatch({ control, name: "supervisorId" });
+
   const { data: usersData, isLoading, isError, refetch } = useUsersQuery(
-    { isActive: true, role: "SUPERVISOR", pageSize: 100 },
+    { isActive: true, role: "SUPERVISOR", unassignedOnly: true, ...(watchedStartDate ? { availableFrom: watchedStartDate } : {}), pageSize: 100 },
     { enabled: isOpen },
   );
 
   const activeAssignment = targetArea?.activeAssignment;
-  const assignableSupervisors = filterAssignableSupervisors(
-    (usersData?.data ?? []),
-    activeAssignment?.supervisorId,
+  const assignableSupervisors = useMemo(
+    () => filterAssignableSupervisors(usersData?.data ?? [], activeAssignment?.supervisorId),
+    [usersData?.data, activeAssignment?.supervisorId],
   );
 
-  const {
-    register,
-    handleSubmit,
-    reset,
-    control,
-    formState: { errors },
-  } = useForm<AssignSupervisorFormValues>({
-    resolver: zodResolver(assignSupervisorFormSchema),
-    defaultValues: {
-      supervisorId: "",
-      effectiveStartDate: getTodayInJakarta(),
-    },
-  });
+  useEffect(() => {
+    if (!isOpen || isLoading || isError || !watchedSupervisorId) return;
+    if (!assignableSupervisors.some((s) => s.id === watchedSupervisorId)) setValue("supervisorId", "");
+  }, [isOpen, isLoading, isError, watchedSupervisorId, assignableSupervisors, setValue]);
 
   useEffect(() => {
     reset({
@@ -104,31 +103,29 @@ export function AssignSupervisorModal({
 
         <form onSubmit={handleSubmit((data) => onSubmit(targetArea.id, data))} className="space-y-3.5">
           <div className="space-y-1.5">
-            <Label htmlFor="supervisorId" className="text-xs font-medium">
+            <span id="supervisorId-label" className="block text-xs font-medium leading-none text-text-primary select-none">
               {isReplacing ? "Supervisor Pengganti" : "Supervisor Aktif"}
-            </Label>
+            </span>
             <Controller
               name="supervisorId"
               control={control}
               render={({ field }) => {
                 const selected = assignableSupervisors.find((s) => s.id === field.value);
                 const placeholderText = isLoading ? "Memuat daftar supervisor..." : "Pilih supervisor aktif";
-                const label = selected
-                  ? `${selected.name} (@${selected.username}) · ${selected.jobTitle}`
-                  : placeholderText;
+                const label = selected ? selected.name : placeholderText;
                 return (
                   <Select
                     value={field.value}
                     disabled={isLoading || isError}
                     onValueChange={(val: string | null) => field.onChange(val ?? "")}
                   >
-                    <SelectTrigger id="supervisorId" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
+                    <SelectTrigger id="supervisorId" aria-labelledby="supervisorId-label" className="h-11 w-full bg-surface text-sm sm:h-9 sm:text-xs">
                       <SelectValue placeholder={placeholderText}>{label}</SelectValue>
                     </SelectTrigger>
                     <SelectContent alignItemWithTrigger={false}>
                       {assignableSupervisors.map((s) => (
                         <SelectItem key={s.id} value={s.id}>
-                          {s.name} (@{s.username}) · {s.jobTitle}
+                          {s.name}
                         </SelectItem>
                       ))}
                     </SelectContent>

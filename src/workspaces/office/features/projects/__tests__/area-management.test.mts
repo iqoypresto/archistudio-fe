@@ -145,6 +145,7 @@ describe("TASK-05 Frontend Area & Supervisor Assignment — Unit Tests", () => {
     const createRes = await areaApi.createArea("proj-10", {
       code: "A",
       name: "Area Kolam Renang",
+      initialSiteManagerId: "sm-1",
       initialSupervisorId: "sup-1",
       startDate: "2026-11-01",
     });

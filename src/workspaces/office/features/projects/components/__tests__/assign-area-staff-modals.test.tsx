@@ -67,7 +67,10 @@ describe("AssignSupervisorModal and AssignSiteManagerModal", () => {
   it("keeps a closed supervisor modal hidden and enables the user query only while open", () => {
     render(<AssignSupervisorModal isOpen={false} onClose={vi.fn()} targetArea={baseArea} onSubmit={vi.fn()} isSubmitting={false} />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(mocks.usersQuery).toHaveBeenCalledWith({ isActive: true, role: "SUPERVISOR", pageSize: 100 }, { enabled: false });
+    expect(mocks.usersQuery).toHaveBeenCalledWith(
+      { isActive: true, role: "SUPERVISOR", unassignedOnly: true, availableFrom: "2026-12-23", pageSize: 100 },
+      { enabled: false },
+    );
   });
 
   it("excludes the current supervisor and submits an eligible replacement", async () => {
@@ -77,8 +80,9 @@ describe("AssignSupervisorModal and AssignSiteManagerModal", () => {
     render(<AssignSupervisorModal isOpen onClose={onClose} targetArea={area} onSubmit={onSubmit} isSubmitting={false} />);
     expect(screen.getByRole("heading", { name: "Ganti Pengawas Area" })).toBeInTheDocument();
     expect(screen.getByText("Current assignment: Sari Supervisor")).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /Sari Supervisor/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("option", { name: /Budi Supervisor/ }));
+    expect(screen.queryByRole("option", { name: "Sari Supervisor" })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Budi Supervisor" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "Budi Supervisor" }));
     fireEvent.click(screen.getByRole("button", { name: "Konfirmasi Penugasan" }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith("area-1", { supervisorId: "supervisor-2", effectiveStartDate: "2026-12-23" }));
     fireEvent.click(screen.getByRole("button", { name: "Batal" }));
@@ -114,9 +118,13 @@ describe("AssignSupervisorModal and AssignSiteManagerModal", () => {
     const onSubmit = vi.fn();
     render(<AssignSiteManagerModal isOpen onClose={onClose} area={area} onSubmit={onSubmit} isSubmitting={false} />);
     expect(screen.getByRole("heading", { name: "Ganti Site Manager Area" })).toBeInTheDocument();
+    expect(screen.queryByText("Site Manager dapat mengelola beberapa area sekaligus.")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Informasi Site Manager" }));
+    expect(screen.getByText("Site Manager dapat mengelola beberapa area sekaligus.")).toBeInTheDocument();
     expect(screen.getByText("Dewi Manager")).toBeInTheDocument();
-    expect(screen.queryByRole("option", { name: /Dewi Manager/ })).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("option", { name: /Raka Manager/ }));
+    expect(screen.queryByRole("option", { name: "Dewi Manager" })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Raka Manager" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("option", { name: "Raka Manager" }));
     fireEvent.click(screen.getByRole("button", { name: "Simpan Penugasan" }));
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith("area-1", { siteManagerId: "manager-2", effectiveStartDate: "2026-12-23" }));
     fireEvent.click(screen.getByRole("button", { name: "Batal" }));

@@ -31,7 +31,9 @@ describe("AreaCard", () => {
     expect(screen.getByRole("heading", { name: "Area Barat" })).toBeInTheDocument();
     expect(screen.getByText("Belum ditugaskan", { selector: "span" })).toBeInTheDocument();
     expect(screen.getByText("Belum ada supervisor aktif yang ditugaskan.")).toBeInTheDocument();
-    expect(screen.getByText("Site Manager area")).toBeInTheDocument();
+    expect(screen.getByText("Site Manager")).toBeInTheDocument();
+    expect(screen.getByText("Supervisor")).toBeInTheDocument();
+    expect(screen.getByText("Belum ada Site Manager yang ditugaskan.")).toBeInTheDocument();
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
@@ -80,6 +82,13 @@ describe("AreaCard", () => {
     expect(screen.getByText("Pengawas nonaktif")).toBeInTheDocument();
     expect(screen.getByText(/Akun pengawas sedang nonaktif/)).toBeInTheDocument();
     expect(screen.getByText("Rani")).toBeInTheDocument();
+    expect(screen.getByText(/Sejak 01 Nov 2026/)).toBeInTheDocument();
+    const smLabel = screen.getByText("Site Manager");
+    const spvLabel = screen.getByText("Supervisor");
+    expect(smLabel.compareDocumentPosition(spvLabel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const buttons = screen.getAllByRole("button");
+    expect(buttons[2]).toHaveAccessibleName("Ganti Site Manager area Area Barat");
+    expect(buttons[3]).toHaveAccessibleName("Ganti Supervisor area Area Barat");
     fireEvent.click(screen.getByRole("button", { name: "Riwayat penugasan area Area Barat" }));
     fireEvent.click(screen.getByRole("button", { name: "Edit area Area Barat" }));
     fireEvent.click(screen.getByRole("button", { name: "Ganti Supervisor area Area Barat" }));
@@ -124,7 +133,10 @@ describe("AreaCard", () => {
     );
 
     expect(screen.getByText("Aktif")).toBeInTheDocument();
-    expect(screen.getByText(/Dewi/)).toBeInTheDocument();
+    expect(screen.getByText("Dewi")).toBeInTheDocument();
+    expect(screen.queryByText("@dewi.spv")).not.toBeInTheDocument();
+    expect(screen.getByText("Sejak 01 Des 2026")).toBeInTheDocument();
+    expect(screen.queryByText(/Supervisor ·/)).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Ganti Supervisor area Area Barat" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Tugaskan Site Manager area Area Barat" }));
     expect(onAssignSiteManager).toHaveBeenCalledWith(area);

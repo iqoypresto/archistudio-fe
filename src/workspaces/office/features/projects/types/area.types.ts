@@ -46,6 +46,7 @@ export interface AssignmentHistoryItem {
 export interface CreateAreaPayload {
   code: string;
   name: string;
+  initialSiteManagerId: string;
   initialSupervisorId: string;
   startDate: string;
 }
