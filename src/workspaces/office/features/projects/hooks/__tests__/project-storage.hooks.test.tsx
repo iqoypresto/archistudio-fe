@@ -1,9 +1,9 @@
 // @vitest-environment jsdom
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useProjectStorageStatus } from "../project-storage.hooks";
 import type { ProjectStorageStatus } from "../../types/project-storage.types";
 
@@ -40,6 +40,7 @@ describe("useProjectStorageStatus step-driven provisioning", () => {
     vi.clearAllMocks();
     mocks.user = { id: "owner-1", role: "OWNER" };
   });
+  afterEach(() => { vi.useRealTimers(); });
 
   it("advances PENDING steps sequentially until READY", async () => {
     mocks.getStorageStatus.mockResolvedValueOnce(base);
@@ -73,5 +74,50 @@ describe("useProjectStorageStatus step-driven provisioning", () => {
     const { result } = renderHook(() => useProjectStorageStatus("project-1"), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.data?.progressed).toBe(false));
     expect(mocks.ensureStorage).toHaveBeenCalledTimes(1);
+  });
+
+  it("retries a failed ensure after an unchanged PENDING status is fetched again", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    mocks.getStorageStatus.mockImplementation(async () => ({ ...base }));
+    mocks.ensureStorage.mockRejectedValueOnce(new Error("network interrupted"))
+      .mockResolvedValueOnce({ ...base, state: "READY", jobStatus: "DONE", readyCount: 7 });
+    const { result } = renderHook(() => useProjectStorageStatus("project-1"), { wrapper: wrapper() });
+    await waitFor(() => expect(mocks.ensureStorage).toHaveBeenCalledTimes(1));
+    await act(async () => { await Promise.resolve(); });
+    vi.setSystemTime(Date.now() + 3_000);
+    await act(async () => { await result.current.refetch(); });
+    await waitFor(() => expect(result.current.data?.state).toBe("READY"));
+    expect(mocks.getStorageStatus).toHaveBeenCalledTimes(2);
+    expect(mocks.ensureStorage).toHaveBeenCalledTimes(2);
+  });
+
+  it("reclaims a RUNNING step only after its lease expires", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const leaseExpiresAt = Date.now() + 30_000;
+    mocks.getStorageStatus.mockImplementation(async () => ({
+      ...base, jobStatus: "RUNNING", leaseReclaimable: Date.now() >= leaseExpiresAt,
+    }));
+    mocks.ensureStorage.mockResolvedValue({ ...base, state: "READY", jobStatus: "DONE", readyCount: 7 });
+    const { result } = renderHook(() => useProjectStorageStatus("project-1"), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.data?.jobStatus).toBe("RUNNING"));
+    expect(mocks.ensureStorage).not.toHaveBeenCalled();
+    vi.setSystemTime(Date.now() + 31_000);
+    await act(async () => { await result.current.refetch(); });
+    await waitFor(() => expect(result.current.data?.state).toBe("READY"));
+    expect(mocks.ensureStorage).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps an active ensure request alive while status polling continues", async () => {
+    mocks.getStorageStatus.mockImplementation(async () => ({ ...base }));
+    let finishEnsure!: (status: ProjectStorageStatus) => void;
+    mocks.ensureStorage.mockImplementation(() => new Promise<ProjectStorageStatus>(resolve => { finishEnsure = resolve; }));
+    const { result } = renderHook(() => useProjectStorageStatus("project-1"), { wrapper: wrapper() });
+    await waitFor(() => expect(mocks.ensureStorage).toHaveBeenCalledTimes(1));
+    const signal = mocks.ensureStorage.mock.calls[0]?.[1] as AbortSignal;
+    await act(async () => { await result.current.refetch(); });
+    expect(signal.aborted).toBe(false);
+    expect(mocks.ensureStorage).toHaveBeenCalledTimes(1);
+    await act(async () => { finishEnsure({ ...base, state: "READY", jobStatus: "DONE", readyCount: 7 }); });
+    await waitFor(() => expect(result.current.data?.state).toBe("READY"));
   });
 });

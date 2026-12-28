@@ -7,6 +7,7 @@ import type { ProjectStorageStatus } from "../types/project-storage.types";
 function shouldTriggerStep(status: ProjectStorageStatus | undefined): boolean {
   if (!status || status.state !== "PREPARING") return false;
   if (status.jobStatus === "PENDING") return true;
+  if (status.jobStatus === "RUNNING") return status.leaseReclaimable === true;
   if (status.jobStatus !== "RETRY_WAIT") return false;
   if (!status.nextRetryAt) return true;
   const retryAt = new Date(status.nextRetryAt).getTime();
@@ -18,7 +19,7 @@ export function useProjectStorageStatus(projectId: string) {
   const queryClient = useQueryClient();
   const enabled = user?.role === "OWNER" || user?.role === "ADMIN";
   const queryKey = ["project-storage", user?.id, projectId] as const;
-  const inFlightRef = useRef(false);
+  const activeControllerRef = useRef<AbortController | null>(null);
   const cooldownUntilRef = useRef(0);
   const query = useQuery({
     queryKey,
@@ -32,13 +33,17 @@ export function useProjectStorageStatus(projectId: string) {
 
   useEffect(() => {
     cooldownUntilRef.current = 0;
-  }, [projectId]);
+    return () => {
+      activeControllerRef.current?.abort();
+      activeControllerRef.current = null;
+    };
+  }, [projectId, user?.id]);
 
   useEffect(() => {
     const status = query.data;
-    if (!enabled || !projectId || query.isError || inFlightRef.current || Date.now() < cooldownUntilRef.current || !shouldTriggerStep(status)) return;
+    if (!enabled || !projectId || query.isError || activeControllerRef.current || Date.now() < cooldownUntilRef.current || !shouldTriggerStep(status)) return;
     const controller = new AbortController();
-    inFlightRef.current = true;
+    activeControllerRef.current = controller;
     void projectApi.ensureStorage(projectId, controller.signal)
       .then(next => {
         if (controller.signal.aborted) return;
@@ -48,12 +53,10 @@ export function useProjectStorageStatus(projectId: string) {
       .catch(() => {
         if (!controller.signal.aborted) cooldownUntilRef.current = Date.now() + 2_000;
       })
-      .finally(() => { inFlightRef.current = false; });
-    return () => {
-      controller.abort();
-      inFlightRef.current = false;
-    };
-  }, [enabled, projectId, query.data, query.isError, queryClient, user?.id]);
+      .finally(() => {
+        if (activeControllerRef.current === controller) activeControllerRef.current = null;
+      });
+  }, [enabled, projectId, query.data, query.dataUpdatedAt, query.isError, queryClient, user?.id]);
 
   return { ...query, enabled };
 }
