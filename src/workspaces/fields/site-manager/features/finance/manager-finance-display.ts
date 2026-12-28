@@ -9,6 +9,11 @@ export function managerWeekRange(weekStart: string) {
 }
 export const financeMoney = (value: string) => new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(BigInt(value));
 export const financeColor = (category: string) => `var(--sm-finance-${category.toLowerCase().replaceAll("_", "-")})`;
+export function formatFinancePercent(percentage: number): string {
+  if (percentage <= 0) return "0%";
+  if (percentage < 1) return "<1%";
+  return `${Math.round(percentage)}%`;
+}
 export function financeWeek(raw: string | null, today = getTodayInJakarta()) {
   const date = new Date(`${today}T00:00:00Z`); date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
   const fallback = date.toISOString().slice(0, 10);
