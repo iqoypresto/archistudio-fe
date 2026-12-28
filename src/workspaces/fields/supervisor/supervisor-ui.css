@@ -78,7 +78,7 @@
 }
 
 .supervisor-ui {
-  --spv-font-family: var(--font-inter, ui-sans-serif), system-ui, sans-serif;
+  --spv-font-family: var(--font-plus-jakarta, ui-sans-serif), system-ui, sans-serif;
   font-family: var(--spv-font-family);
   --expense-meal: var(--spv-expense-meal);
   --expense-transport: var(--spv-expense-transport);

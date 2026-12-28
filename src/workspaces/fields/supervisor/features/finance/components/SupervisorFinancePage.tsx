@@ -13,7 +13,7 @@ import { ExpenseSummaryAndHistory } from "./ExpenseSummaryAndHistory";
 export function SupervisorFinancePage() {
   const query = useExpenseContextQuery();
   return <SupervisorPageLayout headerContent={<SupervisorPageTitle>Laporan Keuangan</SupervisorPageTitle>}>
-    <div className="space-y-5 tabular-nums">
+    <div className="space-y-4 tabular-nums">
       <AsyncStateView isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data}
         onRetry={() => void query.refetch()} loadingFallback={<SupervisorContentSkeleton variant="finance" />}>
         {context => <FinanceContent context={context} />}

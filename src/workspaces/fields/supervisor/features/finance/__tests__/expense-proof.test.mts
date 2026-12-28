@@ -48,6 +48,20 @@ describe("Persiapan bukti pengeluaran sebelum unggah", () => {
     assert.throws(() => assertPreparedExpenseProof({ type: "image/webp", size: 100 }));
     assert.doesNotThrow(() => assertPreparedExpenseProof({ type: "image/png", size: MAX_UPLOAD_IMAGE_BYTES }));
   });
+  it("menerima HEIC/HEIF hingga 5 MiB tanpa kompresi browser dan menolak yang melebihi 5 MiB", async () => {
+    let calls = 0;
+    const compress = async (file: File) => { calls++; return file; };
+    const heic = new File([new Uint8Array(1024)], "nota.heic", { type: "application/octet-stream" });
+    const ready = await prepareExpenseProof(heic, new AbortController().signal, compress);
+    assert.equal(ready.file.type, "image/heic");
+    assert.equal(ready.originalBytes, heic.size);
+    const heif = new File([new Uint8Array(1024)], "nota.heif", { type: "image/heif" });
+    const readyHeif = await prepareExpenseProof(heif, new AbortController().signal, compress);
+    assert.equal(readyHeif.file.type, "image/heif");
+    assert.equal(calls, 0);
+    const tooLarge = new File([new Uint8Array(MAX_UPLOAD_IMAGE_BYTES + 1)], "besar.heic", { type: "image/heic" });
+    await assert.rejects(() => prepareExpenseProof(tooLarge, new AbortController().signal, compress), /5 MiB/);
+  });
   it("hasil kompresi yang terlambat setelah penggantian foto tidak boleh siap", async () => {
     const controller = new AbortController();
     const file = new File(["png"], "nota.png", { type: "image/png" });

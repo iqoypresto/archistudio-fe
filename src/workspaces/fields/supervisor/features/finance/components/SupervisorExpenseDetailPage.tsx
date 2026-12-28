@@ -10,6 +10,7 @@ import { useExpenseDetailQuery } from "../hooks/expense.hooks";
 import { EXPENSE_CATEGORIES, expenseDateLabel, rupiah } from "../lib/expense.utils";
 import type { ExpenseItem } from "../types/expense.types";
 import { ExpenseCategoryIcon } from "./ExpenseCategoryIcon";
+import { ExpenseProjectContext } from "./ExpenseProjectContext";
 
 function timestamp(value: string) { return new Intl.DateTimeFormat("id-ID", { timeZone: "Asia/Jakarta", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(value)) + " WIB"; }
 export function SupervisorExpenseDetailPage({ expenseId }: { expenseId: string }) {
@@ -24,7 +25,7 @@ function ExpenseDetail({ item }: { item: ExpenseItem }) {
   const category = EXPENSE_CATEGORIES.find(entry => entry.value === item.category);
   const photos = item.proofPhotos?.length ? item.proofPhotos : [{ storedFileId: item.proofStoredFileId, contentPath: item.proofContentPath, sortOrder: 0 }];
   return <div className="spv-expense-detail">
-    <dl className="spv-expense-project"><div><dt>Project</dt><dd>{item.project.name}</dd></div><div><dt>Area</dt><dd>{item.area.name}</dd></div></dl>
+    <ExpenseProjectContext context={{ project: item.project, area: item.area }} />
     <section className="spv-expense-detail-summary">
       <div className="spv-expense-detail-amount"><ExpenseCategoryIcon category={item.category} /><h2>{category?.label}</h2><p>{rupiah(item.amount)}</p><span className="spv-expense-saved-badge"><Check aria-hidden="true" />Berhasil Diunggah</span></div>
       <dl><div><dt>Tanggal Pengeluaran</dt><dd>{expenseDateLabel(item.expenseDate)}</dd></div>
@@ -33,7 +34,7 @@ function ExpenseDetail({ item }: { item: ExpenseItem }) {
     </section>
     <section className="spv-expense-proof-card"><h2><ReceiptText aria-hidden="true" />Bukti Pembayaran</h2><div>
       {photos.map((photo, index) => <div key={photo.storedFileId} className="spv-expense-proof-row"><Button variant="ghost" className="spv-expense-proof-thumbnail" aria-label={`Pratinjau bukti ${index+1}`} onClick={() => setActive(index)}><StoredFileImage contentPath={photo.contentPath} variant="thumb" alt={`Bukti pembayaran ${index+1}`} className="spv-expense-proof-image" fallbackClassName="spv-expense-proof-image" /></Button>
-        <div><strong>{photo.fileName || `Foto bukti ${index+1}`}</strong>{photo.uploadedAt && <p>Diunggah {timestamp(photo.uploadedAt)}</p>}</div></div>)}
+        <div><strong title={photo.fileName || undefined}>Foto bukti {index+1}</strong>{photo.uploadedAt && <p>Diunggah {timestamp(photo.uploadedAt)}</p>}</div></div>)}
       <Button variant="outline" className="spv-expense-open-proof" onClick={() => setActive(0)}><ZoomIn />Lihat & Perbesar Bukti</Button>
     </div></section>
     <SupervisorPhotoViewer appearance="dark" photos={photos.map(photo => ({ id: photo.storedFileId, contentPath: photo.contentPath }))} activeIndex={active} onIndexChange={setActive}

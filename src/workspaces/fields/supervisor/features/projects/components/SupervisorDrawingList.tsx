@@ -23,9 +23,9 @@ export function SupervisorDrawingList({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-5 text-[var(--project-text-heading)]">
-      <header className="space-y-1 px-1 pt-3">
-        <h1 className="break-words spv-text-display font-bold tracking-tight sm:spv-text-metric">{projectQuery.data?.name ?? "Project"}</h1>
-        <p className="spv-text-heading text-[var(--project-text-secondary)]">
+      <header className="space-y-1 px-1 pt-1">
+        <h2 className="break-words spv-text-title font-bold tracking-tight text-[var(--project-text-heading)]">{projectQuery.data?.name ?? "Project"}</h2>
+        <p className="spv-text-label font-normal text-[var(--project-text-secondary)] tabular-nums">
           {drawingsQuery.isLoading ? "Memuat gambar…" : `${files.length} file gambar`}
         </p>
       </header>

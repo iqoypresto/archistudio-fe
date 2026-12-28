@@ -37,12 +37,15 @@ describe("supervisor expense presentational components", () => {
   it("labels active and historical project contexts", () => {
     const context = { project: { id: "p", code: "P", name: "Gedung Contoh" }, area: { id: "a", code: "A", name: "Area Utara" } };
     const { rerender } = render(<ExpenseProjectContext context={context} />);
-    expect(screen.getByRole("region", { name: "Project dan area aktif" })).toHaveTextContent("Penugasan aktif");
-    expect(screen.getByText("Gedung Contoh")).toBeInTheDocument();
-    expect(screen.getByText("Area Utara")).toBeInTheDocument();
+    const activeRegion = screen.getByRole("region", { name: "Project dan area aktif" });
+    expect(activeRegion).toHaveTextContent("Project");
+    expect(activeRegion).toHaveTextContent("Gedung Contoh");
+    expect(activeRegion).toHaveTextContent("Area");
+    expect(activeRegion).toHaveTextContent("Area Utara");
+    expect(activeRegion).not.toHaveTextContent("Penugasan aktif");
 
     rerender(<ExpenseProjectContext context={context} active={false} />);
-    expect(screen.getByRole("region", { name: "Project dan area riwayat" })).toHaveTextContent("Riwayat penugasan");
+    expect(screen.getByRole("region", { name: "Project dan area riwayat" })).toHaveAttribute("data-context-state", "history");
   });
 
   it("shows review values, project, area, date, category and description", () => {
@@ -68,7 +71,8 @@ describe("supervisor expense presentational components", () => {
     expect(screen.getByRole("img", { name: /3 transaksi/ })).toBeInTheDocument();
     expect(screen.getByText("Makan")).toBeInTheDocument();
     expect(screen.getByText("Penginapan")).toBeInTheDocument();
-    expect(screen.getByText(/1 kategori lainnya \(Lainnya\)/)).toBeInTheDocument();
+    expect(screen.getByText("Belum ada pengeluaran di kategori lain")).toBeInTheDocument();
+    expect(screen.getByText("Belum ada pengeluaran di kategori lain").closest(".spv-finance-zero-categories")).toHaveAttribute("title", "1 kategori lainnya: Lainnya");
 
     rerender(<ExpenseSummaryCard summary={summary([])} currentWeek={false} />);
     expect(screen.getByText("Belum ada pengeluaran pada minggu yang dipilih.")).toBeInTheDocument();

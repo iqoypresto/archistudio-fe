@@ -49,7 +49,6 @@ export function SupervisorPageTitle({ children }: { children: ReactNode }) {
 export function SupervisorPageHeader({
   children,
   variant = "main",
-  prominentTitle = false,
   preview = false,
   showAccount = true,
 }: {
@@ -65,14 +64,14 @@ export function SupervisorPageHeader({
         aria-label="Navigasi halaman lapangan"
         className="spv-child-header relative isolate min-h-44 overflow-hidden bg-[var(--project-child-hero-mid)]"
       >
-        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,var(--project-child-hero-start)_0%,var(--project-child-hero-end)_100%)]" />
-        <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+1rem)] z-20">
-          {showAccount && (preview ? <span className="spv-account-trigger grid size-12 place-items-center" aria-hidden><SupervisorProfileAvatar /></span> : <SupervisorMainMenu />)}
+        <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,var(--project-child-hero-start)_0%,var(--project-child-hero-mid)_54%,var(--project-child-hero-end)_100%)]" />
+        <div className="spv-account-trigger-slot">
+          {showAccount && (preview ? <span className="spv-account-trigger" aria-hidden><SupervisorProfileAvatar /></span> : <SupervisorMainMenu />)}
         </div>
         <div className="relative z-10 px-4 pb-7 pt-[calc(env(safe-area-inset-top)+1rem)] text-white">
-          <div className="flex spv-touch items-center gap-2 pr-14">
+          <div className={`flex spv-touch items-center gap-2 ${showAccount ? "pr-14" : "pr-2"}`}>
             {preview ? <span className="grid size-12 shrink-0 place-items-center" aria-hidden><ArrowLeft className="size-5" /></span> : <SupervisorPageBackButton />}
-            <h1 className={`min-w-0 truncate font-heading ${prominentTitle ? "spv-text-title" : "spv-text-heading"} font-bold tracking-tight`}>
+            <h1 className="min-w-0 truncate font-heading spv-text-display font-bold tracking-tight">
               {children}
             </h1>
           </div>
@@ -87,8 +86,8 @@ export function SupervisorPageHeader({
       className="relative isolate min-h-44 overflow-hidden bg-[var(--project-hero-mid)]"
     >
       <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,var(--project-hero-start)_0%,var(--project-hero-mid)_54%,var(--project-hero-end)_100%)]" />
-      <div className="absolute right-4 top-[calc(env(safe-area-inset-top)+1.25rem)] z-20">
-        {showAccount && (preview ? <span className="spv-account-trigger grid size-12 place-items-center" aria-hidden><SupervisorProfileAvatar /></span> : <SupervisorMainMenu />)}
+      <div className="spv-account-trigger-slot">
+        {showAccount && (preview ? <span className="spv-account-trigger" aria-hidden><SupervisorProfileAvatar /></span> : <SupervisorMainMenu />)}
       </div>
       <div className="spv-main-header-content relative z-10 px-6 pt-[calc(env(safe-area-inset-top)+1.25rem)] text-white">
         {children}

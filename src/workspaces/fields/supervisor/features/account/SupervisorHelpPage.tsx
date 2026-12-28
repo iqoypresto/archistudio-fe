@@ -2,7 +2,7 @@ import { CircleHelp } from "lucide-react";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/shared/components/ui/accordion";
 
 const questions = [
-  ["Mengapa laporan berikutnya terkunci?", "Laporan harian dibuat sesuai urutan tanggal. Selesaikan laporan tertua yang ditandai Perlu Segera Dibuat terlebih dahulu. Laporan terlambat tetap dapat dikirim untuk tanggal yang diizinkan."],
+  ["Mengapa laporan berikutnya terkunci?", "Laporan harian dibuat sesuai urutan tanggal. Selesaikan laporan tertua yang ditandai Perlu Dibuat terlebih dahulu. Laporan terlambat tetap dapat dikirim untuk tanggal yang diizinkan."],
   ["Di mana laporan yang sudah terkirim?", "Buka Riwayat untuk melihat laporan milik Anda, termasuk laporan terlambat. Gunakan pencarian, filter tanggal dan pagination untuk mencari laporan, lalu buka Detail."],
   ["Bagaimana jika foto hilang setelah memuat ulang?", "Isian sementara dapat dipulihkan pada tab yang sama. Foto lokal yang belum terunggah harus dipilih ulang. Ikuti pesan pada tiap foto dan jangan tutup aplikasi selama pengiriman."],
   ["Bagaimana mencatat pengeluaran?", "Buka Biaya lalu Catat Pengeluaran. Pengeluaran baru mengikuti penugasan aktif, disertai tanggal, kategori, nominal, keterangan dan 1–10 foto bukti JPG/PNG."],

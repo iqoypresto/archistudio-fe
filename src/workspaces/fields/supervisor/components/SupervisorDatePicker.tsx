@@ -21,21 +21,25 @@ export function SupervisorDatePicker({ id, value, onChange, min, max, label, inv
       aria-label={`${label}: ${supervisorDateLabel(value)}`} className="spv-touch w-full min-w-0 justify-between spv-text-body" />}>
       <span className="truncate">{supervisorDateLabel(value)}</span><CalendarDays className="size-4 shrink-0" />
     </DialogTrigger>
-    <SupervisorDialogContent className="max-h-[calc(100dvh_-_2rem)] w-[calc(100%_-_2rem)] min-w-0 max-w-sm overflow-y-auto">
-      <DialogHeader><DialogTitle>{label}</DialogTitle><DialogDescription>Pilih tanggal (DD/MM/YYYY).</DialogDescription></DialogHeader>
+    <SupervisorDialogContent className="spv-calendar-dialog max-h-[calc(100dvh_-_1.5rem)] w-[calc(100%_-_1.5rem)] min-w-0 max-w-[388px] gap-3 overflow-y-auto p-4">
+      <DialogHeader className="gap-1"><DialogTitle>{label}</DialogTitle><DialogDescription>Pilih tanggal (DD/MM/YYYY).</DialogDescription></DialogHeader>
       <div className="flex min-w-0 items-center justify-between gap-2">
         <Button type="button" variant="ghost" size="icon" aria-label="Bulan sebelumnya" onClick={() => setMonth(shiftCalendarMonth(shown, -1))}><ChevronLeft /></Button>
         <p aria-live="polite" className="text-center font-semibold">{new Intl.DateTimeFormat("id-ID", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${shown}-01`))}</p>
         <Button type="button" variant="ghost" size="icon" aria-label="Bulan berikutnya" onClick={() => setMonth(shiftCalendarMonth(shown, 1))}><ChevronRight /></Button>
       </div>
-      <p className="spv-calendar-hint spv-text-label text-text-secondary">Geser kalender untuk melihat seluruh hari.</p>
-      <div className="spv-calendar-scroll" tabIndex={0} role="region" aria-label="Kalender tanggal">
+      <div className="spv-calendar-scroll" role="region" aria-label="Kalender tanggal">
       <div className="spv-calendar-grid text-center">
-        {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map(day => <span key={day} className="py-2 spv-text-label text-text-secondary">{day}</span>)}
-        {calendarDays(shown).map(day => <Button key={day} type="button" variant={day === value ? "default" : "ghost"}
-          className={`spv-touch min-w-0 px-0 spv-text-label ${day.slice(0, 7) !== shown ? "text-text-muted" : ""}`}
-          disabled={Boolean((min && day < min) || (max && day > max))} aria-label={supervisorDateLabel(day)} aria-pressed={day === value}
-          aria-current={day === today ? "date" : undefined} onClick={() => select(day)}>{Number(day.slice(8))}</Button>)}
+        {["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"].map(day => <span key={day} className="py-1 spv-text-label font-medium text-text-secondary">{day}</span>)}
+        {calendarDays(shown).map(day => {
+          const isOutside = day.slice(0, 7) !== shown;
+          const isDisabled = Boolean((min && day < min) || (max && day > max));
+          return <Button key={day} type="button" variant={day === value ? "default" : "ghost"}
+            data-outside-month={isOutside ? "true" : undefined}
+            className="min-w-0 px-0 spv-text-label"
+            disabled={isDisabled} aria-label={supervisorDateLabel(day)} aria-pressed={day === value}
+            aria-current={day === today ? "date" : undefined} onClick={() => select(day)}>{Number(day.slice(8))}</Button>;
+        })}
       </div>
       </div>
       {clearable && <Button type="button" variant="outline" onClick={() => select("")}>Hapus tanggal</Button>}

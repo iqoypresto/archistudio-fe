@@ -45,8 +45,8 @@ export function SupervisorMainMenu() {
         {destinations.map(({ path, title, description, icon: Icon }) => <Button key={path} type="button" variant="ghost" disabled={pending}
           onClick={() => void leave(path)} className="spv-account-destination"><Icon aria-hidden="true" /><span><strong>{title}</strong><span>{description}</span></span><ChevronRight aria-hidden="true" /></Button>)}
       </nav>
-      <Button type="button" variant="outline" disabled={pending} onClick={() => void leave().catch(() => {})} className="spv-account-logout">
-        <LogOut aria-hidden="true" />{pending ? "Memproses…" : "Keluar dari Akun (Logout)"}
+      <Button type="button" variant="destructive" disabled={pending} onClick={() => void leave().catch(() => {})} className="spv-account-logout">
+        <LogOut aria-hidden="true" />{pending ? "Memproses…" : "Keluar dari Akun"}
       </Button>
     </DrawerContent>
   </Drawer>;
