@@ -3,6 +3,17 @@
 .manager-page-header { padding-bottom: var(--sm-space-6); border-radius: 0 0 8px 8px; }
 .manager-reports-header { padding-bottom: 48px; }
 .site-manager-shell:has(.manager-report-hub) .manager-reports-header { padding-bottom: var(--sm-space-6); }
+.manager-reports-header .manager-page-heading { margin-top: var(--sm-space-2); }
+.manager-reports-header .manager-page-title-row { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-space-3); }
+.manager-reports-header .manager-page-title-row > .manager-report-info-btn { flex-shrink: 0; width: 44px; min-width: 44px; height: 44px; border: 0; border-radius: 50%; background: transparent; color: var(--sm-paper); box-shadow: none; }
+.manager-reports-header .manager-page-title-row > .manager-report-info-btn svg { width: 26px; height: 26px; }
+.manager-reports-header .manager-page-title-row > .manager-report-info-btn:hover { background: var(--sm-header-button); color: var(--sm-paper); }
+.manager-report-info-list { display: flex; flex-direction: column; gap: var(--sm-space-3); margin-block: var(--sm-space-2); }
+.manager-report-info-list > div { padding: var(--sm-space-3); border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-control); background: var(--sm-canvas); }
+.manager-report-info-list dt { font-size: 13px; font-weight: 700; color: var(--sm-ink); }
+.manager-report-info-list dd { margin-top: 2px; font-size: 13px; line-height: 1.5; color: var(--sm-secondary); }
+.manager-report-info-close { width: 100%; min-height: var(--sm-control-height); border-radius: var(--sm-radius-control); background: var(--sm-accent); color: var(--sm-paper); font-weight: 700; }
+.manager-report-info-close:hover { background: var(--sm-accent-hover); color: var(--sm-paper); }
 .manager-page-heading { margin-top: var(--sm-space-5); }
 .manager-page-heading h1, .manager-centered-title h1 { min-width: 0; overflow-wrap: break-word; color: var(--sm-paper); font-size: 24px; line-height: 1.25; font-weight: 700; }
 .manager-page-heading p { margin-top: var(--sm-space-2); color: var(--sm-header-text); font-size: 14px; line-height: 1.5; }
@@ -15,8 +26,11 @@
 .site-manager-shell .manager-report-hub [data-slot="tabs-list"] { height: auto; min-height: calc(var(--sm-control-height) + 2 * var(--sm-space-1) + 2px); padding: var(--sm-space-1); border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: none; }
 .site-manager-shell .manager-report-hub [data-slot="tabs-trigger"] { height: auto; min-height: var(--sm-control-height); border: 0; border-radius: var(--sm-radius-control); color: var(--sm-secondary); font-size: 16px; font-weight: 700; }
 .site-manager-shell .manager-report-hub [data-slot="tabs-trigger"][data-active] { background: var(--sm-accent); color: var(--sm-paper); }
+.site-manager-shell .manager-report-hub .manager-report-count { display: inline-grid; place-items: center; flex: 0 0 auto; width: 24px; height: 24px; margin-left: 8px; border-radius: 50%; background: var(--sm-canvas); color: var(--sm-ink); font-size: 12px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.site-manager-shell .manager-report-hub [data-slot="tabs-trigger"] .manager-report-count { background: var(--sm-report-rule); color: var(--sm-ink); }
+.site-manager-shell .manager-report-hub [data-slot="tabs-trigger"][data-active] .manager-report-count { background: var(--sm-paper); color: var(--sm-accent); }
 .manager-obligations, .manager-obligation-list { display: flex; flex-direction: column; gap: var(--sm-space-4); }
-.manager-urgent-banner { display: flex; align-items: center; gap: var(--sm-space-3); padding: var(--sm-space-4); border: 1px solid var(--sm-report-orange-rule); border-radius: var(--sm-radius-card); background: var(--sm-report-orange-bg); }
+.manager-urgent-banner { display: flex; align-items: center; gap: var(--sm-space-3); padding: var(--sm-space-4); border: 0; border-radius: var(--sm-radius-card); background: var(--sm-report-orange-bg); box-shadow: 0 2px 5px rgb(38 30 24 / 6%); }
 .manager-urgent-banner > svg { flex-shrink: 0; width: 24px; height: 24px; color: var(--sm-report-orange); }
 .manager-urgent-banner > div { min-width: 0; flex: 1; }
 .manager-urgent-banner h2 { font-size: 14px; line-height: 1.4; font-weight: 700; }
@@ -43,19 +57,22 @@
 .manager-filter-options > button svg { flex-shrink: 0; width: 20px; height: 20px; }
 .manager-filter-options > button:hover { background: var(--sm-canvas); }
 .manager-filter-options > button[aria-pressed="true"] { border-color: var(--sm-accent); background: var(--sm-accent-soft); color: var(--sm-accent); }
-.site-manager-shell .manager-obligation-card { gap: 0; padding-block: 0; border: 1px solid var(--sm-report-rule); border-radius: var(--sm-radius-card); box-shadow: var(--sm-shadow); }
-.manager-obligation-card > [data-slot="card-content"] { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sm-space-3); padding: var(--sm-space-4); }
-.manager-obligation-card .manager-obligation-status { max-width: 100%; padding: var(--sm-space-1) var(--sm-space-2); gap: var(--sm-space-1); border: 0; border-radius: 999px; white-space: normal; color: var(--sm-report-due); background: var(--sm-report-due-bg); font-size: 12px; line-height: 1.5; font-weight: 700; }
-.manager-obligation-late .manager-obligation-status { color: var(--sm-report-late); background: var(--sm-report-late-bg); }
-.manager-obligation-submitted .manager-obligation-status { color: var(--sm-green); background: var(--sm-green-bg); }
-.manager-obligation-card h3 { min-width: 0; overflow-wrap: anywhere; font-size: 18px; line-height: 1.35; font-weight: 700; }
-.manager-obligation-project { display: flex; align-items: center; gap: var(--sm-space-2); color: var(--sm-report-muted); font-size: 14px; }
-.manager-obligation-project svg { flex-shrink: 0; width: 18px; height: 18px; }
-.manager-obligation-dates { display: flex; flex-direction: column; gap: var(--sm-space-2); width: 100%; padding-top: var(--sm-space-3); border-top: 1px solid var(--sm-report-rule); }
-.manager-obligation-dates p { display: flex; align-items: flex-start; gap: var(--sm-space-2); color: var(--sm-secondary); font-size: 13px; line-height: 1.5; }
-.manager-obligation-dates svg { flex-shrink: 0; width: 18px; height: 18px; }
-.manager-obligation-late .manager-obligation-deadline { color: var(--sm-report-late); }
-.manager-obligation-card .manager-obligation-action { min-height: var(--sm-control-height); width: 100%; border: 0; border-radius: var(--sm-radius-control); color: var(--sm-paper); background: var(--sm-accent); font-size: 16px; font-weight: 700; transition-property: background-color, opacity; }
+.site-manager-shell .manager-obligation-card { gap: 0; padding-block: 0; border: 1px solid var(--sm-report-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: var(--sm-shadow); overflow: hidden; }
+.manager-obligation-card-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px var(--sm-space-2); padding: 10px var(--sm-space-4); background: var(--sm-accent-soft); border-bottom: 1px solid var(--sm-report-rule); }
+.manager-obligation-period { min-width: 0; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--sm-ink); white-space: nowrap; }
+.manager-obligation-card > [data-slot="card-content"] { display: flex; flex-direction: column; align-items: stretch; gap: var(--sm-space-3); padding: 14px var(--sm-space-4) var(--sm-space-4); }
+.manager-obligation-body { display: grid; gap: 6px; }
+.manager-obligation-card .manager-obligation-status { height: auto; max-width: 100%; min-height: 26px; padding: 2px 10px; gap: 5px; border: 1px solid var(--sm-report-rule); border-radius: 9999px; white-space: nowrap; color: var(--sm-report-due); background: var(--sm-report-due-bg); font-size: 12px; line-height: 1.35; font-weight: 700; }
+.manager-obligation-card .manager-obligation-status svg { width: 13px; height: 13px; flex-shrink: 0; }
+.manager-obligation-late .manager-obligation-status { color: var(--sm-report-late); background: var(--sm-report-late-bg); border-color: var(--sm-spv-late-rule); }
+.manager-obligation-submitted .manager-obligation-status { color: var(--sm-green); background: var(--sm-spv-on-time-bg); border-color: var(--sm-spv-on-time-rule); }
+.site-manager-shell .manager-obligation-card h3 { min-width: 0; overflow-wrap: anywhere; font-size: 17px; line-height: 1.35; font-weight: 700; color: var(--sm-ink); }
+.manager-obligation-project { display: flex; align-items: center; gap: 7px; color: var(--sm-secondary); font-size: 13.5px; line-height: 1.4; font-weight: 500; }
+.manager-obligation-project svg { flex-shrink: 0; width: 16px; height: 16px; color: var(--sm-report-muted); }
+.manager-obligation-deadline { display: flex; align-items: center; gap: 7px; color: var(--sm-secondary); font-size: 13px; line-height: 1.4; font-weight: 500; }
+.manager-obligation-deadline svg { flex-shrink: 0; width: 15px; height: 15px; }
+.manager-obligation-late .manager-obligation-deadline { color: var(--sm-report-late); font-weight: 600; }
+.manager-obligation-card .manager-obligation-action { min-height: 48px; width: 100%; border: 0; border-radius: var(--sm-radius-control); color: var(--sm-paper); background: var(--sm-accent); font-size: 15px; font-weight: 700; transition-property: background-color, opacity; }
 .manager-obligation-card .manager-obligation-action:hover { background: var(--sm-accent-hover); color: var(--sm-paper); }
 .manager-obligation-late .manager-obligation-action { background: var(--sm-report-late); }
 .manager-obligation-late .manager-obligation-action:hover { background: var(--sm-report-late-hover); }
@@ -69,20 +86,26 @@
 .manager-history-filters svg { flex-shrink: 0; width: 16px; height: 16px; }
 .manager-history-filters .manager-history-reset { width: 44px; border-color: var(--sm-report-rule); background: var(--sm-paper); border-radius: var(--sm-radius-control); }
 .manager-history-list { display: flex; flex-direction: column; gap: var(--sm-space-4); }
-.site-manager-shell .manager-history-card { padding-block: 0; gap: 0; border: 1px solid var(--sm-report-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: var(--sm-shadow); }
-.manager-history-card > [data-slot="card-content"] { display: flex; flex-direction: column; gap: var(--sm-space-3); padding: var(--sm-space-4); }
-.manager-history-meta { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: var(--sm-space-2); }
-.manager-history-meta p, .manager-history-photos { display: flex; align-items: flex-start; gap: var(--sm-space-2); font-size: 13px; line-height: 1.5; }
-.manager-history-meta p { flex: 1 1 150px; }
-.manager-history-card svg { width: 18px; height: 18px; flex-shrink: 0; margin-top: var(--sm-space-1); }
-.manager-history-card .manager-history-status { height: auto; min-height: 26px; gap: var(--sm-space-2); padding: var(--sm-space-1) var(--sm-space-2); border: 0; color: var(--sm-report-muted); background: var(--sm-report-canvas); font-weight: 700; transition: none; }
-.manager-history-card .manager-history-status-late { color: var(--sm-report-late); background: var(--sm-report-late-bg); }
-.manager-history-card .manager-history-status-on-time { color: var(--sm-green); background: var(--sm-green-bg); }
-.manager-history-card .manager-history-status-urgent { color: var(--sm-report-due); background: var(--sm-report-due-bg); }
-.manager-history-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
-.manager-history-card h2 { min-width: 0; overflow-wrap: anywhere; font-size: 18px; font-weight: 700; line-height: 1.4; }
-.manager-history-preview { font-size: 14px; line-height: 1.6; overflow-wrap: anywhere; }
-.manager-history-card .manager-history-detail { width: 100%; min-height: var(--sm-control-height); margin-top: var(--sm-space-1); border: 1px solid var(--sm-report-rule); border-radius: var(--sm-radius-control); color: var(--sm-header-start); background: var(--sm-report-canvas); font-weight: 700; }
-.manager-history-detail:hover { background: var(--sm-report-rule); }
-.manager-history-detail:focus-visible, .manager-history-reset:focus-visible { outline: 2px solid var(--sm-header-start); outline-offset: 3px; }
+.site-manager-shell .manager-history-card { padding-block: 0; gap: 0; border: 1px solid var(--sm-report-rule); border-radius: var(--sm-radius-card); background: var(--sm-paper); box-shadow: var(--sm-shadow); overflow: hidden; }
+.manager-history-card-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px var(--sm-space-2); padding: 10px var(--sm-space-4); background: var(--sm-accent-soft); border-bottom: 1px solid var(--sm-report-rule); }
+.manager-history-card-heading time { font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--sm-ink); white-space: nowrap; }
+.manager-history-card > [data-slot="card-content"] { display: grid; gap: var(--sm-space-2); padding: 14px var(--sm-space-4) var(--sm-space-3); }
+.manager-history-body { display: grid; gap: 3px; }
+.manager-history-card .manager-history-type-badge { height: auto; min-height: 26px; gap: 6px; padding: 2px 10px; border: 1px solid var(--sm-report-rule); border-radius: 9999px; white-space: nowrap; font-size: 12px; font-weight: 700; line-height: 1.35; transition: none; }
+.manager-history-card .manager-history-type-badge-weekly { border-color: var(--sm-accent); color: var(--sm-accent); background: var(--sm-paper); }
+.manager-history-card .manager-history-type-badge-urgent { border-color: var(--sm-report-orange); color: var(--sm-report-due); background: var(--sm-report-due-bg); }
+.manager-history-dot { width: 7px; height: 7px; flex-shrink: 0; border-radius: 50%; background: currentColor; }
+.manager-history-area-row { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sm-space-2); }
+.site-manager-shell .manager-history-card h2 { min-width: 0; overflow-wrap: anywhere; font-size: 17px; font-weight: 700; line-height: 1.35; color: var(--sm-ink); }
+.manager-history-timeliness { flex-shrink: 0; white-space: nowrap; font-size: 13px; font-weight: 600; line-height: 1.35; color: var(--sm-secondary); }
+.manager-history-timeliness-on-time { color: var(--sm-green); }
+.manager-history-timeliness-late { color: var(--sm-report-late); }
+.manager-history-project { font-size: 13.5px; line-height: 1.4; font-weight: 500; color: var(--sm-secondary); overflow-wrap: anywhere; }
+.manager-history-card-footer { display: flex; align-items: center; justify-content: space-between; gap: var(--sm-space-2); margin-top: 4px; padding-top: var(--sm-space-2); border-top: 1px solid var(--sm-report-rule); }
+.manager-history-photos { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; line-height: 1.35; color: var(--sm-secondary); }
+.manager-history-photos svg { width: 15px; height: 15px; flex-shrink: 0; }
+.manager-history-card .manager-history-detail { display: inline-flex; align-items: center; flex-shrink: 0; min-height: var(--sm-control-height); padding-inline: var(--sm-space-2) 0; gap: 2px; color: var(--sm-accent); font-size: 14px; font-weight: 700; border-radius: var(--sm-radius-control); }
+.manager-history-card .manager-history-detail svg { width: 17px; height: 17px; flex-shrink: 0; }
+.manager-history-detail:hover { text-decoration: underline; }
+.manager-history-detail:focus-visible, .manager-history-reset:focus-visible { outline: 2px solid var(--sm-accent); outline-offset: 3px; }
 @media (max-width: 359px) { .manager-history-filters { gap: var(--sm-space-2); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px; } .manager-history-filters [data-slot="select-trigger"] { padding-inline: var(--sm-space-2); font-size: 12px; } .manager-history-filters .manager-report-project-filter > svg:first-child { display: none; } }

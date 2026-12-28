@@ -5,8 +5,10 @@ import RootLayout, { metadata } from "../layout";
 import HomePage from "../page";
 import AuthGroupLayout from "../(auth)/layout";
 import LoginPage, { metadata as loginMetadata } from "../(auth)/login/page";
-vi.mock("next/font/google", () => ({
-  Inter: () => ({ variable: "font-inter" }), Plus_Jakarta_Sans: () => ({ variable: "font-heading" }), JetBrains_Mono: () => ({ variable: "font-mono" }),
+vi.mock("next/font/local", () => ({
+  default: ({ variable }: { variable: string }) => ({ variable: {
+    "--font-inter": "font-inter", "--font-plus-jakarta": "font-heading", "--font-jetbrains-mono": "font-mono",
+  }[variable] }),
 }));
 vi.mock("@/shared/providers/AppProviders", () => ({ AppProviders: ({ children }: { children: ReactNode }) => <div data-providers>{children}</div> }));
 vi.mock("@/shared/components/auth/fields-entry/FieldsEntryLayer", () => ({ FieldsEntryLayer: ({ children }: { children: ReactNode }) => <div data-entry>{children}</div> }));

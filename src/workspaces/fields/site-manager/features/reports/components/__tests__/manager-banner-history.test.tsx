@@ -40,7 +40,7 @@ describe("ManagerUrgentBanner", () => {
     render(<ManagerUrgentBanner />);
 
     expect(screen.getByRole("heading", { name: "Ada kendala darurat di proyek?" })).toBeInTheDocument();
-    expect(screen.getByText("Kirim laporan insiden kapan saja")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Mendesak" })).toBeEnabled();
     expect(screen.getByRole("button", { name: "Mendesak" })).toHaveAttribute("href", "/fields/site-manager/reports/new?type=URGENT");
   });
 
@@ -53,35 +53,41 @@ describe("ManagerUrgentBanner", () => {
 });
 
 describe("ManagerHistoryCard", () => {
-  it("shows urgent report details, explicit photo count and the preview text", () => {
+  it("shows urgent report with type badge in header and without timeliness or summary preview", () => {
     render(<ManagerHistoryCard item={report} detailBaseHref="/office/site-manager-reports" />);
 
-    expect(screen.getByText("Mendesak • 23 Desember 2026")).toBeInTheDocument();
-    expect(screen.getByText("Terkirim")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "PRJ-01 · Area Utama" })).toBeInTheDocument();
-    expect(screen.getByText("Jumlah Foto: 3 Foto")).toBeInTheDocument();
-    expect(screen.getByText("Laporan: Pipa utama mengalami kebocoran.")).toBeInTheDocument();
+    expect(screen.getByText("23 Desember 2026")).toBeInTheDocument();
+    expect(screen.getByText("Mendesak")).toBeInTheDocument();
+    expect(screen.queryByText("Terkirim")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Area Utama" })).toBeInTheDocument();
+    expect(screen.getByText("Villa Melati")).toBeInTheDocument();
+    expect(screen.getByText("3 foto")).toBeInTheDocument();
+    expect(screen.queryByText(/Pipa utama mengalami kebocoran/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Lihat detail laporan PRJ-01, Area Utama, 23 Desember 2026" }))
       .toHaveAttribute("href", "/office/site-manager-reports/report-1");
   });
 
-  it("falls back to submitted date, photo-array length and first body block", () => {
+  it("shows Rutin badge in header and timeliness label beside area name for weekly reports", () => {
     const view = render(
-      <ManagerHistoryCard item={{ ...report, type: "WEEKLY", periodLabel: null, photoCount: undefined, preview: "", }} detailBaseHref="/fields/site-manager/reports" />,
+      <ManagerHistoryCard item={{ ...report, type: "WEEKLY", statusLabel: "Tepat Waktu", statusTone: "on-time", periodLabel: null, photoCount: undefined, preview: "" }} detailBaseHref="/fields/site-manager/reports" />,
     );
 
-    expect(screen.getByText("Rutin • 23 Des 2026, 09.00")).toBeInTheDocument();
-    expect(screen.getByText("Jumlah Foto: 3 Foto")).toBeInTheDocument();
-    expect(screen.getByText("Laporan: Ringkasan dari isi laporan.")).toBeInTheDocument();
+    expect(screen.getByText("23 Des 2026, 09.00")).toBeInTheDocument();
+    expect(screen.getByText("Rutin")).toBeInTheDocument();
+    expect(screen.getByText("Tepat Waktu")).toBeInTheDocument();
+    expect(screen.getByText("3 foto")).toBeInTheDocument();
+    expect(screen.queryByText(/Ringkasan dari isi laporan/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Lihat detail laporan/ })).toHaveAttribute("href", "/fields/site-manager/reports/report-1");
 
     view.rerender(
       <ManagerHistoryCard
-        item={{ ...report, periodLabel: null, photoCount: undefined, photos: undefined, preview: "", bodyBlocks: [] }}
+        item={{ ...report, type: "WEEKLY", statusLabel: "Terlambat", statusTone: "late", periodLabel: null, photoCount: undefined, photos: undefined, preview: "", bodyBlocks: [] }}
         detailBaseHref="/fields/site-manager/reports"
       />,
     );
-    expect(screen.getByText("Jumlah Foto: 0 Foto")).toBeInTheDocument();
-    expect(screen.getByText("Laporan: Tidak ada ringkasan laporan.")).toBeInTheDocument();
+    expect(screen.getByText("Rutin")).toBeInTheDocument();
+    expect(screen.getByText("Terlambat")).toBeInTheDocument();
+    expect(screen.getByText("0 foto")).toBeInTheDocument();
+    expect(screen.queryByText(/Tidak ada ringkasan laporan/)).not.toBeInTheDocument();
   });
 });

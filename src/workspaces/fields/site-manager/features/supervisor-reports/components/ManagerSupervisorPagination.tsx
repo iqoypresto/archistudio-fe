@@ -5,6 +5,5 @@ export function ManagerSupervisorPagination({ meta, href, navigate, updating }: 
   return <div className="manager-spv-pagination">
     <p role="status">{(meta.page - 1) * meta.pageSize + 1}–{Math.min(meta.page * meta.pageSize, meta.totalItems)} dari {meta.totalItems} laporan</p>
     <ManagerPagination updating={updating} page={meta.page} totalPages={meta.totalPages} href={href} onPage={navigate} label="Halaman laporan Supervisor" />
-    {meta.totalPages > 1 && <p>Halaman {meta.page} dari {meta.totalPages}</p>}
   </div>;
 }

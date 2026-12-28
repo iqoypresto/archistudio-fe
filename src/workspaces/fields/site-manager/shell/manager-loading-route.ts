@@ -7,11 +7,11 @@ export function managerLoadingRoute(path: string, search = new URLSearchParams()
   const finance = suffix === "/finance";
   const reports = suffix === "/reports" || suffix === "/history";
   const home = suffix === "/home" || suffix === "";
-  const centered = suffix === "/account" || suffix === "/help";
+  const centered = suffix === "/account" || suffix === "/help" || suffix.startsWith("/projects");
   const variant: ManagerSkeletonVariant = home ? "home" : form ? "form" : record ? "detail" : finance ? "finance" : suffix === "/account" ? "profile" : suffix === "/help" ? "help"
     : /\/(drawings|comms)$/.test(suffix) ? "files" : /^\/projects\/[^/]+$/.test(suffix) ? "project-detail" : "cards";
   const title = home ? "Beranda Site Manager" : form ? "Buat Laporan" : record ? "Detail Laporan" : spv ? "Laporan Supervisor" : finance ? search.get("detailAreaId") ? "Detail Area" : "Laporan Keuangan" : reports ? "Laporan Area"
-    : suffix === "/account" ? "Profil Saya" : suffix === "/help" ? "Pusat Bantuan" : suffix.endsWith("/drawings") ? "Drawing" : suffix.endsWith("/comms") ? "Comms" : "Project Kelolaan";
+    : suffix === "/account" ? "Profil Saya" : suffix === "/help" ? "Pusat Bantuan" : suffix.endsWith("/drawings") ? "Drawing" : suffix.endsWith("/comms") ? "Comms" : suffix === "/projects" ? "Proyek & Area" : "Detail Proyek";
   return { variant, title, home, centered, reports, spv, finance, form, record,
     history: search.get("tab") === "history", financeTransactions: search.get("tab") === "transactions", financeArea: Boolean(search.get("detailAreaId")),
     hasPageHeader: form || record || spv || finance,

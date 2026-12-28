@@ -56,7 +56,7 @@ describe("manager shell primitives", () => {
     expect(screen.getByRole("button", { name: "Account drawer" })).toBeInTheDocument();
     home.rerender(<ManagerHeader home={false} title="Laporan Area" action={<button>Export</button>} footer={<footer>Footer</footer>}><button>Back</button></ManagerHeader>);
     expect(screen.getByRole("heading", { name: "Laporan Area" })).toBeInTheDocument();
-    expect(screen.getByText("Kewajiban rutin mingguan & arsip laporan SM")).toBeInTheDocument();
+    expect(screen.queryByText("Kewajiban rutin mingguan & arsip laporan SM")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Export" })).toBeInTheDocument();
     expect(screen.getByRole("contentinfo")).toHaveTextContent("Footer");
     home.rerender(<ManagerHeader home={false} title="Custom" subtitle="Custom subtitle" centered action={<button>Ignored action</button>}><button>Back centered</button></ManagerHeader>);

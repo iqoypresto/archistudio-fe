@@ -27,8 +27,8 @@ vi.mock("@/workspaces/fields/site-manager/shell/ManagerAsyncStateView", () => ({
   },
 }));
 vi.mock("../ManagerFinanceSummary", () => ({
-  ManagerFinanceTotal: ({ data, title, contribution }: { data: FinanceSummary; title?: string; contribution?: string }) => (
-    <p data-testid="finance-total">{title ?? "Project total"}: {data.totalAmount}{contribution ? ` · ${contribution}` : ""}</p>
+  ManagerFinanceTotal: ({ data, title, contribution, subtitle }: { data: FinanceSummary; title?: string; contribution?: string; subtitle?: string }) => (
+    <div data-testid="finance-total">{title ?? "Project total"}: {data.totalAmount}{contribution ? ` · ${contribution}` : ""}{subtitle ? <p>{subtitle}</p> : null}</div>
   ),
   ManagerFinanceSummary: ({ onArea, onTransactions }: { onArea: (id: string) => void; onTransactions: () => void }) => (
     <div data-testid="finance-summary"><button type="button" onClick={() => onArea("area-1")}>Open Area Satu</button><button type="button" onClick={onTransactions}>See transactions</button></div>
@@ -88,7 +88,7 @@ describe("ManagerFinancePanels", () => {
     render(<ManagerFinancePanels page={financePage} />);
 
     expect(screen.getByRole("tab", { name: "Ringkasan" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tab", { name: "Transaksi (2)" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Transaksi/ })).toHaveTextContent("2");
     expect(screen.getByTestId("finance-total")).toHaveTextContent("Project total: 12000");
     fireEvent.click(screen.getByRole("button", { name: "Open Area Satu" }));
     expect(financePage.openArea).toHaveBeenCalledWith("area-1");
@@ -112,7 +112,7 @@ describe("ManagerFinancePanels", () => {
     const view = render(<ManagerFinancePanels page={page({ valid: false, context: context as never, projectSummary: { isLoading: false, isFetching: false, isError: false, error: null, data: undefined, refetch: vi.fn() } as never })} />);
     expect(screen.getByRole("status")).toHaveTextContent("Finance loading");
 
-    view.rerender(<ManagerFinancePanels page={page({ valid: false, tab: "transactions", context: context as never, summary: { isLoading: false, isFetching: false, isError: false, error: null, data: undefined, refetch: vi.fn() } as never, projectSummary: { isLoading: false, isFetching: false, isError: false, error: null, data: undefined, refetch: vi.fn() } as never })} />);
+    view.rerender(<ManagerFinancePanels page={page({ valid: false, tab: "transactions", scope: { projectId: "project-1", weekStart: "2026-12-14", areaId: undefined, category: "MEAL", page: 1, sortBy: "newest" }, context: context as never, summary: { isLoading: false, isFetching: false, isError: false, error: null, data: undefined, refetch: vi.fn() } as never, projectSummary: { isLoading: false, isFetching: false, isError: false, error: null, data: undefined, refetch: vi.fn() } as never })} />);
     expect(screen.getByRole("status")).toHaveTextContent("Finance loading");
 
     view.rerender(<ManagerFinancePanels page={page({ valid: false, detailAreaId: "area-1", context: context as never, summary: { isLoading: false, isFetching: false, isError: false, error: null, data: undefined, refetch: vi.fn() } as never })} />);
@@ -134,37 +134,39 @@ describe("ManagerFinancePanels", () => {
     expect(financePage.shift).toHaveBeenCalledWith(-7);
     expect(financePage.reset).toHaveBeenCalledOnce();
   });
-  it("renders the transactions tab filters, result count, and list navigation", () => {
+  it("renders the transactions tab filters, hides total strip when unfiltered, and shows it when filtered", () => {
     const financePage = page({ tab: "transactions" });
-    render(<ManagerFinancePanels page={financePage} />);
+    const view = render(<ManagerFinancePanels page={financePage} />);
 
-    expect(screen.getByRole("tab", { name: "Transaksi (2)" })).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByText(/2 transaksi sesuai filter · Total Rp/)).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Transaksi/ })).toHaveAttribute("aria-selected", "true");
+    expect(screen.queryByText(/Hasil filter/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Filter meal" }));
     fireEvent.click(screen.getByRole("button", { name: "Next transaction page" }));
     expect(financePage.change).toHaveBeenNthCalledWith(1, { category: "MEAL" });
     expect(financePage.change).toHaveBeenNthCalledWith(2, { page: "2" });
     fireEvent.click(screen.getByRole("tab", { name: "Ringkasan" }));
     expect(financePage.change).toHaveBeenCalledWith({ tab: "summary" });
+
+    view.rerender(<ManagerFinancePanels page={page({ tab: "transactions", scope: { projectId: "project-1", weekStart: "2026-12-14", areaId: undefined, category: "MEAL", page: 1, sortBy: "newest" } })} />);
+    expect(screen.getByText(/Hasil filter · 2 transaksi/)).toBeInTheDocument();
   });
 
-  it("retries transaction summary requests in the transactions tab", () => {
+  it("retries transaction summary requests in the transactions tab when a filter is active", () => {
     const refetch = vi.fn();
-    const financePage = page({ tab: "transactions", summary: { isLoading: false, isFetching: false, isError: true, error: new Error("Transactions summary failed"), data: undefined, refetch } as never });
+    const financePage = page({ tab: "transactions", scope: { projectId: "project-1", weekStart: "2026-12-14", areaId: "area-1", category: undefined, page: 1, sortBy: "newest" }, summary: { isLoading: false, isFetching: false, isError: true, error: new Error("Transactions summary failed"), data: undefined, refetch } as never });
     render(<ManagerFinancePanels page={financePage} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("Transactions summary failed");
     fireEvent.click(screen.getByRole("button", { name: "Retry finance" }));
     expect(refetch).toHaveBeenCalledOnce();
   });
-  it("shows area total, contribution, supervisors, chart, and sort callback in detail", () => {
+  it("shows area total, contribution, supervisors, and sort callback in detail", () => {
     const financePage = page({ detailAreaId: "area-1" });
     render(<ManagerFinancePanels page={financePage} />);
 
     expect(screen.getByTestId("finance-total")).toHaveTextContent("Total Area Satu: 12000 · 70% dari cakupan proyek");
     expect(screen.getByText("Dicatat oleh: Budi")).toBeInTheDocument();
-    expect(screen.getByTestId("finance-chart")).toHaveTextContent("Pengeluaran per Kategori · Area Satu");
-    expect(screen.getByRole("heading", { name: "Transaksi Area (2)" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Transaksi Area/ })).toHaveTextContent("2");
     fireEvent.click(screen.getByRole("button", { name: "Sort from newest" }));
     expect(financePage.change).toHaveBeenCalledWith({ sortBy: "highest" });
   });
@@ -181,7 +183,6 @@ describe("ManagerFinancePanels", () => {
 
     expect(screen.getByTestId("finance-total")).toHaveTextContent("Total Area: 12000");
     expect(screen.getByText("Tidak ada pengeluaran tercatat pada minggu ini.")).toBeInTheDocument();
-    expect(screen.getByTestId("finance-chart")).toHaveTextContent("Pengeluaran per Kategori · Area");
 
     view.rerender(<ManagerFinancePanels page={page({
       detailAreaId: "missing-area",

@@ -6,7 +6,18 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExpenseItem } from "../types/expense.types";
 import { ManagerFinanceProofViewer } from "../ManagerFinanceProofViewer";
 
-const mocks = vi.hoisted(() => ({ closeOverlay: vi.fn(async () => undefined) }));
+const mocks = vi.hoisted(() => ({
+  closeOverlay: vi.fn(async () => undefined),
+  getCachedEntry: vi.fn(),
+  createObjectURL: vi.fn(() => "blob:proof-download"),
+  revokeObjectURL: vi.fn(),
+  toastError: vi.fn(),
+  generation: 1,
+}));
+
+vi.mock("@/core/api/file.api", () => ({ fileApi: { getCachedEntry: mocks.getCachedEntry } }));
+vi.mock("@/core/auth/auth-lifecycle", () => ({ getAuthGeneration: () => mocks.generation }));
+vi.mock("sonner", () => ({ toast: { error: mocks.toastError } }));
 
 vi.mock("@/workspaces/fields/site-manager/shell/ManagerDialog", () => ({
   ManagerDialog: ({ open, onOpenChange, children }: { open: boolean; onOpenChange: (open: boolean) => void; children: ReactNode }) => open ? (
@@ -57,9 +68,15 @@ const expenseWithPhotos: ExpenseItem = {
 };
 
 describe("ManagerFinanceProofViewer", () => {
-  beforeEach(() => vi.clearAllMocks());
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.generation = 1;
+    mocks.getCachedEntry.mockResolvedValue({ blob: new Blob(["img"], { type: "image/jpeg" }), objectUrl: "blob:cached", variant: "full" });
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: mocks.createObjectURL });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: mocks.revokeObjectURL });
+  });
 
-  it("moves backwards through photos and forwards through transactions", () => {
+  it("moves backwards through photos via button and swipe", () => {
     const select = vi.fn();
     render(<ManagerFinanceProofViewer items={[expenseWithPhotos, baseExpense]} selection={{ transaction: 0, photo: 1 }} onSelect={select} />);
     fireEvent.click(screen.getByRole("button", { name: /Foto sebelumnya/ }));
@@ -68,8 +85,7 @@ describe("ManagerFinanceProofViewer", () => {
     fireEvent.touchStart(stage, { touches: [{ clientX: 10, clientY: 10 }] });
     fireEvent.touchEnd(stage, { changedTouches: [{ clientX: 100, clientY: 12 }] });
     expect(select).toHaveBeenLastCalledWith({ transaction: 0, photo: 0 });
-    fireEvent.click(screen.getByRole("button", { name: /Transaksi berikutnya/ }));
-    expect(select).toHaveBeenLastCalledWith({ transaction: 1, photo: 0 });
+    expect(screen.queryByRole("button", { name: /Transaksi berikutnya/ })).not.toBeInTheDocument();
   });
 
   it("ignores vertical, short, multiple-touch and zoomed gestures", () => {
@@ -100,31 +116,53 @@ describe("ManagerFinanceProofViewer", () => {
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it("uses the legacy single-proof fields and disables navigation at both ends", () => {
+  it("uses the legacy single-proof fields, shows only sender and date, and hides transaction navigation", () => {
     render(<ManagerFinanceProofViewer items={[baseExpense]} selection={{ transaction: 0, photo: 0 }} onSelect={vi.fn()} />);
 
     expect(screen.getByRole("heading", { name: "Bukti Pengeluaran" })).toBeInTheDocument();
-    expect(screen.getByText(/Transaksi\s*1\s*dari\s*1\s*pada halaman ini/)).toBeInTheDocument();
+    expect(screen.getByText(/Bima · 21 Des 2026/)).toBeInTheDocument();
+    expect(screen.queryByText(/pada halaman ini/)).not.toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Bukti pengeluaran foto 1" })).toHaveAttribute("data-content-path", "/files/main.jpg");
     expect(screen.getByText(/125\.000/)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Foto sebelumnya/ })).toBeDisabled();
     expect(screen.getByRole("button", { name: /Foto berikutnya/ })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /Transaksi sebelumnya/ })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /Transaksi berikutnya/ })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: /Transaksi sebelumnya/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Transaksi berikutnya/ })).not.toBeInTheDocument();
   });
 
-  it("moves through photos and transactions and selects a photo dot", () => {
+  it("moves through photos without rendering dot indicators", () => {
     const onSelect = vi.fn();
-    const view = render(<ManagerFinanceProofViewer items={[expenseWithPhotos, { ...baseExpense, id: "expense-2" }]} selection={{ transaction: 0, photo: 0 }} onSelect={onSelect} />);
+    render(<ManagerFinanceProofViewer items={[expenseWithPhotos, { ...baseExpense, id: "expense-2" }]} selection={{ transaction: 0, photo: 0 }} onSelect={onSelect} />);
 
     fireEvent.click(screen.getByRole("button", { name: /Foto berikutnya/ }));
     expect(onSelect).toHaveBeenLastCalledWith({ transaction: 0, photo: 1 });
-    fireEvent.click(screen.getByRole("button", { name: "Foto 2" }));
-    expect(onSelect).toHaveBeenLastCalledWith({ transaction: 0, photo: 1 });
-    view.rerender(<ManagerFinanceProofViewer items={[expenseWithPhotos, { ...baseExpense, id: "expense-2" }]} selection={{ transaction: 1, photo: 0 }} onSelect={onSelect} />);
-    fireEvent.click(screen.getByRole("button", { name: /Transaksi sebelumnya/ }));
-    expect(onSelect).toHaveBeenLastCalledWith({ transaction: 0, photo: 0 });
-    expect(screen.getByRole("button", { name: /Transaksi berikutnya/ })).toBeDisabled();
+    expect(screen.queryByLabelText("Pilih foto")).not.toBeInTheDocument();
+  });
+
+  it("downloads a single photo or all photos when multiple exist", async () => {
+    const anchorClick = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    const view = render(<ManagerFinanceProofViewer items={[baseExpense]} selection={{ transaction: 0, photo: 0 }} onSelect={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Unduh foto" }));
+    await waitFor(() => expect(anchorClick).toHaveBeenCalledOnce());
+    expect(mocks.getCachedEntry).toHaveBeenCalledWith("/files/main.jpg", "full");
+
+    anchorClick.mockClear();
+    mocks.getCachedEntry.mockClear();
+    view.rerender(<ManagerFinanceProofViewer items={[expenseWithPhotos]} selection={{ transaction: 0, photo: 0 }} onSelect={vi.fn()} />);
+    fireEvent.click(screen.getByRole("button", { name: "Unduh semua 2 foto" }));
+    await waitFor(() => expect(anchorClick).toHaveBeenCalledTimes(2));
+    expect(mocks.getCachedEntry).toHaveBeenNthCalledWith(1, "/files/one.jpg", "full");
+    expect(mocks.getCachedEntry).toHaveBeenNthCalledWith(2, "/files/two.jpg", "full");
+    anchorClick.mockRestore();
+  });
+
+  it("shows an error toast when downloading fails", async () => {
+    mocks.getCachedEntry.mockRejectedValueOnce(new Error("Download gagal"));
+    render(<ManagerFinanceProofViewer items={[baseExpense]} selection={{ transaction: 0, photo: 0 }} onSelect={vi.fn()} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Unduh foto" }));
+    await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith("Download gagal"));
   });
 
   it("toggles photo zoom and changes photos on horizontal swipes", () => {

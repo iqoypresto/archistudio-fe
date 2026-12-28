@@ -59,7 +59,8 @@ describe("manager shell loading surfaces", () => {
     expect(screen.getByText("Site Manager")).toBeInTheDocument();
     home.unmount();
     const report = render(<ManagerLoadingHeader route={managerLoadingRoute("/fields/site-manager/reports")} />);
-    expect(screen.getByText("Kewajiban rutin mingguan & arsip laporan SM")).toBeInTheDocument();
+    expect(screen.queryByText("Kewajiban rutin mingguan & arsip laporan SM")).not.toBeInTheDocument();
+    expect(report.getByTestId("skeleton")).toHaveClass("rounded-full");
     report.unmount();
     const financeArea = render(<ManagerLoadingHeader route={routes[6]!} />);
     expect(financeArea.container.querySelector("h1")).toHaveTextContent("Detail Area");

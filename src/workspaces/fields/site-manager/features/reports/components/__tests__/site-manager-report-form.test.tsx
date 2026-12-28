@@ -177,7 +177,8 @@ describe("SiteManagerReportForm", () => {
 
   it("renders urgent report fields and initializes its date from the business date", () => {
     render(<SiteManagerReportForm type="URGENT" />);
-    expect(screen.getByRole("heading", { name: "Buat Laporan Mendesak" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Laporan Mendesak" })).toBeInTheDocument();
+    expect(screen.getByText("18 Jun 2026")).toBeInTheDocument();
     expect(screen.getByLabelText("Area ID")).toHaveValue("");
     expect(screen.getByLabelText("Tanggal kejadian laporan mendesak")).toHaveValue("2026-06-18");
     expect(screen.getByLabelText("Tanggal kejadian laporan mendesak")).toHaveAttribute("max", "2026-06-18");
@@ -212,14 +213,15 @@ describe("SiteManagerReportForm", () => {
     contextResult.isFetching = true;
     render(<SiteManagerReportForm type="URGENT" />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("Sedang memverifikasi area dan periode");
-    expect(screen.getByTestId("confirmation")).toHaveAttribute("data-area-label", "Memeriksa konteks area…");
+    expect(screen.getByRole("status")).toHaveTextContent("Pilih proyek dan area di atas untuk melanjutkan.");
+    expect(screen.getByTestId("confirmation")).toHaveAttribute("data-area-label", "Memeriksa area…");
   });
 
-  it("uses weekly and urgent period placeholders when the context has no period label", () => {
+  it("shows an empty state for weekly reports missing area or weekStart and placeholder for urgent without date", () => {
     contextResult.data = { ...contextResult.data, periodLabel: null };
     const weekly = render(<SiteManagerReportForm type="WEEKLY" />);
-    expect(screen.getByText("Periode belum dipilih")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Periode laporan belum dipilih" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Kembali ke Laporan Area" })).toHaveAttribute("href", "/fields/site-manager/reports");
     weekly.unmount();
 
     contextResult.data = { ...contextResult.data, eventDate: "", businessDate: undefined as unknown as string };
@@ -230,7 +232,7 @@ describe("SiteManagerReportForm", () => {
 
   it("shows the selected weekly period when context does not provide a period label", () => {
     contextResult.data = { ...contextResult.data, periodLabel: null };
-    render(<SiteManagerReportForm type="WEEKLY" weekStart="2026-06-15" />);
+    render(<SiteManagerReportForm type="WEEKLY" areaId={areaId} weekStart="2026-06-15" />);
 
     expect(screen.getByText("Memeriksa periode…")).toBeInTheDocument();
   });
@@ -239,7 +241,7 @@ describe("SiteManagerReportForm", () => {
     bootstrapResult.data = undefined as unknown as typeof bootstrapResult.data;
     render(<SiteManagerReportForm type="URGENT" />);
 
-    expect(screen.getByRole("heading", { name: "Buat Laporan Mendesak" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Laporan Mendesak" })).toBeInTheDocument();
     expect(screen.getByTestId("report-context")).toHaveAttribute("data-urgent", "true");
   });
 
@@ -250,14 +252,14 @@ describe("SiteManagerReportForm", () => {
     render(<SiteManagerReportForm type="URGENT" />);
 
     expect(screen.getByTestId("report-context")).toHaveAttribute("data-max-date", "");
-    expect(screen.getByTestId("confirmation")).toHaveAttribute("data-area-label", "Memeriksa konteks area…");
+    expect(screen.getByTestId("confirmation")).toHaveAttribute("data-area-label", "Memeriksa area…");
   });
 
   it("stops invalid submission and reports the form-level validation message", async () => {
     render(<SiteManagerReportForm type="URGENT" />);
     fireEvent.click(screen.getByRole("button", { name: "Konfirmasi" }));
 
-    await waitFor(() => expect(submissionResult.setError).toHaveBeenLastCalledWith("Periksa area, tanggal, dan isi laporan."));
+    await waitFor(() => expect(submissionResult.setError).toHaveBeenLastCalledWith("Periksa proyek, area, tanggal, dan isi laporan."));
     expect(submissionResult.submit).not.toHaveBeenCalled();
     expect(screen.getByTestId("confirmation")).toHaveAttribute("data-mode", "closed");
   });
@@ -280,7 +282,7 @@ describe("SiteManagerReportForm", () => {
     fillValidForm();
     fireEvent.submit(document.querySelector("form") as HTMLFormElement);
 
-    await waitFor(() => expect(submissionResult.setError).toHaveBeenLastCalledWith("Konteks area belum dapat dipastikan. Coba lagi."));
+    await waitFor(() => expect(submissionResult.setError).toHaveBeenLastCalledWith("Area belum dapat dipastikan. Coba lagi."));
     expect(submissionResult.submit).not.toHaveBeenCalled();
   });
 
@@ -394,7 +396,7 @@ describe("SiteManagerReportForm", () => {
     fireEvent.click(screen.getByRole("button", { name: "Coba lagi" }));
     expect(bootstrapResult.refetch).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("button", { name: "Konfirmasi" })).toBeDisabled();
-    expect(screen.getByRole("status")).toHaveTextContent("Sedang memverifikasi area dan periode");
+    expect(screen.getByRole("status")).toHaveTextContent("Pilih proyek dan area di atas untuk melanjutkan.");
   });
 
   it("shows the loading fallback when there is no authenticated user or the draft is not ready", () => {
@@ -412,7 +414,7 @@ describe("SiteManagerReportForm", () => {
   it("renders routine context as locked and keys the hook by week start", () => {
     render(<SiteManagerReportForm type="WEEKLY" areaId={areaId} weekStart="2026-06-15" />);
 
-    expect(screen.getByRole("heading", { name: "Buat Laporan Rutin" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Laporan Rutin" })).toBeInTheDocument();
     expect(screen.getByTestId("report-context")).toHaveAttribute("data-urgent", "false");
     expect(screen.getByTestId("report-context")).toHaveAttribute("data-locked", "true");
     expect(screen.queryByLabelText("Tanggal kejadian laporan mendesak")).not.toBeInTheDocument();

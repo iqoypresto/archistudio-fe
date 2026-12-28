@@ -110,7 +110,7 @@ describe("ManagerReportHub", () => {
     mocks.search = "tab=unknown&page=0&projectId=project-2&type=INVALID";
     render(<ManagerReportHub />);
 
-    expect(screen.getByRole("tab", { name: "Kewajiban (2)" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Kewajiban2 kewajiban" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText("Obligation filters")).toHaveTextContent("project-2|1");
     expect(screen.queryByLabelText("History filters")).not.toBeInTheDocument();
     expect(mocks.history).toHaveBeenCalledWith(1, 1);
@@ -120,10 +120,10 @@ describe("ManagerReportHub", () => {
     mocks.search = "tab=history&type=MONTHLY&page=-3&projectId=project-2";
     render(<ManagerReportHub />);
 
-    expect(screen.getByRole("tab", { name: "Riwayat (4)" })).toHaveAttribute("aria-selected", "true");
+    expect(screen.getByRole("tab", { name: "Riwayat4 laporan" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByLabelText("History filters")).toHaveTextContent("project-2|all|1");
     expect(screen.getByLabelText("Report type")).toHaveTextContent("all");
-    fireEvent.click(screen.getByRole("tab", { name: "Kewajiban (2)" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Kewajiban2 kewajiban" }));
     expect(lastPushedParams().get("tab")).toBe("obligations");
     expect(lastPushedParams().get("projectId")).toBe("project-2");
     expect(lastPushedParams().has("page")).toBe(false);

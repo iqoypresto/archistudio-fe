@@ -34,7 +34,7 @@ describe("ManagerFinanceTransactions", () => {
     ] })];
     render(<ManagerFinanceTransactions items={expenses} />);
     expect(screen.getByText("Area Satu")).toBeInTheDocument();
-    expect(screen.getByText("SPV: Ayu")).toBeInTheDocument();
+    expect(screen.getByText(/Pengirim:/)).toHaveTextContent("Pengirim: Ayu");
     expect(screen.getByText("Makan tim")).toBeInTheDocument();
     expect(screen.getByText("Makan")).toBeInTheDocument();
     expect(screen.getByText("+1")).toBeInTheDocument();

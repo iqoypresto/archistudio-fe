@@ -9,7 +9,7 @@ export function ManagerLoadingHeader({ route }: { route: ManagerLoadingRoute }) 
     {!route.home && !route.centered && ((!route.hasPageHeader && !route.showNavigation) || route.financeArea) && <span className="manager-back-button manager-loading-back"><ArrowLeft /></span>}
     {route.home ? <><div className="manager-header-top"><div className="manager-home-greeting"><Skeleton className="size-11 shrink-0 rounded-full" /><div className="space-y-2"><Skeleton className="h-6 w-40" /><p>Site Manager</p></div></div><Settings className="size-6" /></div><div className="manager-home-date"><Skeleton className="h-4 w-52" /></div></>
       : route.centered ? <div className="manager-centered-title"><span className="manager-back-button manager-loading-back"><ArrowLeft /></span><h1>{route.title}</h1><span /></div>
-      : <div className="manager-page-heading"><div className="manager-page-title-row"><h1>{route.title}</h1>{route.finance && <Skeleton className="h-11 w-32 shrink-0 rounded-xl" />}</div>{route.reports && <p>Kewajiban rutin mingguan & arsip laporan SM</p>}{route.financeArea && <Skeleton className="mt-2 h-5 w-64" />}</div>}
+      : <div className="manager-page-heading"><div className="manager-page-title-row"><h1>{route.title}</h1>{route.finance && <Skeleton className="h-11 w-32 shrink-0 rounded-xl" />}{route.reports && <Skeleton className="size-7 shrink-0 rounded-full" />}</div>{route.financeArea && <Skeleton className="mt-2 h-5 w-64" />}</div>}
     {route.spv && <div className="manager-spv-filters"><Skeleton className="h-11 w-full rounded-xl" /><Skeleton className="h-11 w-full rounded-xl" /></div>}
   </header>;
 }

@@ -25,14 +25,6 @@ vi.mock("@/workspaces/fields/site-manager/features/reports/api/manager-session.a
 
 let frameId = 0;
 let frames: Map<number, FrameRequestCallback>;
-function flushFrames() {
-  let remaining = 10;
-  while (frames.size && remaining-- > 0) act(() => {
-    const queued = [...frames.entries()];
-    frames.clear();
-    queued.forEach(([, callback]) => callback(0));
-  });
-}
 
 const values: ManagerReportValues = {
   areaId: "00000000-0000-4000-8000-000000000001",
@@ -70,10 +62,10 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("useManagerDraft", () => {
-  it("creates a new report ID, becomes ready, and autosaves form changes", async () => {
+  it("becomes ready immediately without skeleton flash when no draft exists and autosaves changes", async () => {
     const { result } = mountDraft();
-    flushFrames();
-    await waitFor(() => expect(result.current.draft.ready).toBe(true));
+    expect(result.current.draft.ready).toBe(true);
+    expect(result.current.draft.checkingSession).toBe(false);
     expect(result.current.draft.reportId).toMatch(/^[0-9a-f-]{36}$/i);
     expect(result.current.draft.photos).toEqual([]);
     expect(mocks.save).toHaveBeenCalledWith("draft-key", expect.objectContaining({ reportId: result.current.draft.reportId, values, step: 0, sessionStarted: false, uncertain: false }));
@@ -90,8 +82,9 @@ describe("useManagerDraft", () => {
     });
     mocks.status.mockResolvedValue({ status: "OPEN", reportId: null, files: [{ id: "file-one" }] });
     const { result } = mountDraft();
-    flushFrames();
-    await waitFor(() => expect(result.current.draft.ready).toBe(true));
+    expect(result.current.draft.ready).toBe(false);
+    expect(result.current.draft.checkingSession).toBe(true);
+    await waitFor(() => expect(result.current.draft.checkingSession).toBe(false));
     expect(mocks.status).toHaveBeenCalledWith("report-1");
     expect(result.current.form.getValues()).toEqual(values);
     expect(result.current.draft.photos).toEqual([
@@ -106,8 +99,7 @@ describe("useManagerDraft", () => {
     mocks.read.mockReturnValue({ reportId: "old-report", values, step: 2, sessionStarted: true, photos: [photo("one", "file-one")] });
     mocks.status.mockResolvedValue({ status, reportId: null, files: [] });
     const { result } = mountDraft();
-    flushFrames();
-    await waitFor(() => expect(result.current.draft.ready).toBe(true));
+    await waitFor(() => expect(result.current.draft.checkingSession).toBe(false));
     expect(result.current.draft.reportId).not.toBe("old-report");
     expect(result.current.draft.sessionStarted).toBe(false);
     expect(result.current.draft.uncertain).toBe(false);
@@ -118,8 +110,7 @@ describe("useManagerDraft", () => {
     mocks.read.mockReturnValue({ reportId: "report-1", values, step: 2, sessionStarted: true, photos: [] });
     mocks.status.mockResolvedValue({ status, reportId: null, files: [] });
     const { result } = mountDraft();
-    flushFrames();
-    await waitFor(() => expect(result.current.draft.ready).toBe(true));
+    await waitFor(() => expect(result.current.draft.checkingSession).toBe(false));
     expect(result.current.draft.uncertain).toBe(true);
     expect(result.current.draft.sessionStarted).toBe(true);
   });
@@ -128,15 +119,13 @@ describe("useManagerDraft", () => {
     mocks.read.mockReturnValue({ reportId: "report-1", values, step: 1, sessionStarted: true, photos: [] });
     mocks.status.mockRejectedValue(new Error("offline"));
     const { result } = mountDraft();
-    flushFrames();
-    await waitFor(() => expect(result.current.draft.ready).toBe(true));
+    await waitFor(() => expect(result.current.draft.checkingSession).toBe(false));
     expect(result.current.draft.uncertain).toBe(true);
     expect(result.current.draft.reportId).toBe("report-1");
   });
 
   it("clears the persisted draft and suppresses future writes after completion", async () => {
     const { result } = mountDraft();
-    flushFrames();
     await waitFor(() => expect(result.current.draft.ready).toBe(true));
     const savesBeforeClear = mocks.save.mock.calls.length;
     act(() => result.current.draft.clearDraft());
@@ -150,11 +139,10 @@ describe("useManagerDraft", () => {
     mocks.read.mockReturnValue({ reportId: "report-1", values, step: 2, sessionStarted: true, photos: [] });
     mocks.status.mockReturnValue(new Promise(resolve => { finishStatus = resolve; }));
     const { result } = mountDraft();
-    flushFrames();
     await waitFor(() => expect(mocks.status).toHaveBeenCalledOnce());
     mocks.generation = 2;
     await act(async () => { finishStatus?.({ status: "OPEN", reportId: null, files: [] }); await Promise.resolve(); });
-    expect(result.current.draft.ready).toBe(false);
+    expect(result.current.draft.checkingSession).toBe(true);
     expect(mocks.save).not.toHaveBeenCalled();
   });
 });

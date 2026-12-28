@@ -1,13 +1,79 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
+import { ChevronRight, HardHat, MapPin, TriangleAlert } from "lucide-react";
 import { ManagerAsyncStateView } from "@/workspaces/fields/site-manager/shell/ManagerAsyncStateView";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card";
+import { ManagerPagination } from "@/workspaces/fields/site-manager/shell/ManagerPagination";
+import { Badge } from "@/shared/components/ui/badge";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { useManagedProjects } from "../hooks/manager-project.hooks";
+
+const STATUS_META: Record<string, { label: string; className: string }> = {
+  BERJALAN: { label: "Berjalan", className: "is-running" },
+  PERSIAPAN: { label: "Persiapan", className: "is-preparing" },
+  SELESAI: { label: "Selesai", className: "is-completed" },
+};
+
 export function SiteManagerProjectList() {
- const [page, setPage] = useState(1); const query = useManagedProjects(page);
- return <section className="space-y-4"><ManagerAsyncStateView skeleton="cards" isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data?.data} isEmpty={items => !items.length} onRetry={() => void query.refetch()} emptyTitle="Belum ada project kelolaan">
- {items => <div className="space-y-3">{items.map(p => <Card key={p.id}><CardHeader><CardTitle>{p.code} · {p.name}</CardTitle></CardHeader><CardContent className="space-y-2"><p>{p.areaCount} area · {p.supervisorCount} Supervisor</p><p>{p.unassignedSupervisorCount} area belum ditugaskan Supervisor</p><Button nativeButton={false} variant="outline" className="bg-surface border-input hover:bg-accent" render={<Link href={`/fields/site-manager/projects/${p.id}`} />}>Detail project</Button></CardContent></Card>)}</div>}
- </ManagerAsyncStateView>{!query.isError && query.data && query.data.meta.totalPages > 1 && <div className="flex justify-between"><Button variant="outline" disabled={query.isFetching || !query.data.meta.hasPreviousPage} onClick={() => setPage(page - 1)}>Sebelumnya</Button><span>{query.data.meta.page}/{query.data.meta.totalPages}</span><Button variant="outline" disabled={query.isFetching || !query.data.meta.hasNextPage} onClick={() => setPage(page + 1)}>Berikutnya</Button></div>}</section>;
+  const [page, setPage] = useState(1);
+  const query = useManagedProjects(page);
+
+  return (
+    <section className="manager-projects-list" aria-label="Daftar proyek kelolaan">
+      <ManagerAsyncStateView
+        skeleton="cards"
+        isPlaceholderData={query.isPlaceholderData}
+        isFetching={query.isFetching}
+        isLoading={query.isLoading}
+        isError={query.isError}
+        error={query.error}
+        data={query.data?.data}
+        isEmpty={items => !items.length}
+        onRetry={() => void query.refetch()}
+        emptyTitle="Belum ada proyek"
+        emptyDescription="Proyek yang ditugaskan kepada Anda akan muncul di sini."
+      >
+        {items => (
+          <div className="manager-projects-stack">
+            {items.map(p => {
+              const status = STATUS_META[p.status] ?? { label: p.status, className: "is-completed" };
+              return (
+                <Card key={p.id} className="manager-project-card manager-projects-card">
+                  <Link href={`/fields/site-manager/projects/${p.id}`} className="manager-project-link" aria-label={`Lihat detail proyek ${p.name}`}>
+                    <CardContent className="manager-projects-card-content">
+                      <div className="manager-projects-card-head">
+                        <h2>{p.name}</h2>
+                        <Badge variant="outline" className={`manager-project-status-pill ${status.className}`}>
+                          {status.label}
+                        </Badge>
+                      </div>
+                      <div className="manager-projects-card-meta">
+                        <span><MapPin aria-hidden />{p.areaCount} Area</span>
+                        <span><HardHat aria-hidden />{p.supervisorCount} Supervisor</span>
+                        <ChevronRight aria-hidden className="manager-projects-chevron" />
+                      </div>
+                      {p.unassignedSupervisorCount > 0 && (
+                        <Badge variant="outline" className="manager-project-warning">
+                          <TriangleAlert aria-hidden />{p.unassignedSupervisorCount} area belum ada Supervisor
+                        </Badge>
+                      )}
+                    </CardContent>
+                  </Link>
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </ManagerAsyncStateView>
+      {!query.isError && query.data && query.data.meta.totalPages > 1 && (
+        <ManagerPagination
+          updating={query.isFetching}
+          page={query.data.meta.page}
+          totalPages={query.data.meta.totalPages}
+          onPage={setPage}
+          label="Halaman daftar proyek"
+        />
+      )}
+    </section>
+  );
 }

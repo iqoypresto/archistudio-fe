@@ -24,7 +24,7 @@ const summary = (overrides: Partial<ManagerFinanceSummary> = {}): ManagerFinance
 });
 
 describe("ManagerFinanceChart", () => {
-  it("sorts categories by amount, disables zero values, and supports a custom title", () => {
+  it("sorts active categories by amount, groups zero values into a summary row, and supports a custom title", () => {
     render(<ManagerFinanceChart data={summary()} title="Biaya area minggu ini" />);
 
     expect(screen.getByRole("heading", { name: "Biaya area minggu ini" })).toBeInTheDocument();
@@ -34,9 +34,8 @@ describe("ManagerFinanceChart", () => {
       expect.stringContaining("Makan"),
       expect.stringContaining("Penginapan"),
       expect.stringContaining("Lainnya"),
-      expect.stringContaining("Material / perlengkapan"),
     ]);
-    expect(legend[4]).toBeDisabled();
+    expect(screen.getByText("Belum ada pengeluaran di kategori lain")).toBeInTheDocument();
 
     const diagram = screen.getByLabelText("Diagram pengeluaran per kategori");
     expect(within(diagram).getAllByRole("button")).toHaveLength(4);
@@ -54,9 +53,8 @@ describe("ManagerFinanceChart", () => {
     expect(center).toHaveTextContent("2 transaksi");
 
     fireEvent.click(mealButton);
-    expect(center).toHaveTextContent("Total pengeluaran");
-    expect(center?.querySelector("strong")).toHaveTextContent("9.500");
-    expect(center).toHaveTextContent("7 transaksi");
+    expect(center).toHaveTextContent("7 Transaksi");
+    expect(center).toHaveTextContent("Total");
   });
 
   it("supports SVG slice keyboard and click selection with pressed state", () => {
@@ -97,8 +95,6 @@ describe("ManagerFinanceChart", () => {
 
     expect(screen.getByRole("heading", { name: "Pengeluaran per Kategori" })).toBeInTheDocument();
     expect(screen.getByText("Belum ada pengeluaran pada minggu ini.")).toBeInTheDocument();
-    expect(screen.getByText("Total pengeluaran")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Makan/ })).toBeDisabled();
-    expect(screen.getByRole("button", { name: /Lainnya/ })).toBeDisabled();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
   });
 });

@@ -7,7 +7,7 @@ const shortcuts = [
   { path: "reports?tab=history", lines: ["Riwayat", "Laporan"], icon: History, tone: "history" },
   { path: "supervisor-reports", lines: ["Laporan", "SPV"], icon: HardHat, tone: "supervisor" },
   { path: "finance", lines: ["Keuangan"], icon: Wallet, tone: "finance" },
-  { path: "projects", lines: ["Project &", "Area"], icon: Building2, tone: "project" },
+  { path: "projects", lines: ["Proyek &", "Area"], icon: Building2, tone: "project" },
 ];
 
 export function ManagerHomeShortcuts() {

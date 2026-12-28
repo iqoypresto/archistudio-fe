@@ -1,15 +1,29 @@
 import Link from "next/link";
-import { Camera, ChevronRight, UserRound } from "lucide-react";
-import { Card, CardContent } from "@/shared/components/ui/card";
+import { ChevronRight, Clock3, UserRound } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { cn } from "@/shared/lib/cn";
 import type { PaginatedReportsResponse } from "../types/sm-supervisor-report.types";
+import { formatSupervisorReportDate, formatSupervisorSubmittedAt } from "../lib/sm-supervisor-report-date";
+
 export function ManagerSupervisorCard({ report }: { report: PaginatedReportsResponse["data"][number] }) {
-  return <Card className="manager-spv-card"><CardContent>
-    <div className="manager-spv-card-heading"><h3>{report.project.code} · {report.area.name}</h3><Badge variant="secondary" className={`manager-spv-status ${report.isLate ? "manager-spv-status-late" : ""}`}><span aria-hidden className="manager-spv-status-dot" />{report.isLate ? "Terlambat" : "Tepat Waktu"}</Badge></div>
-    <p className="manager-spv-author"><UserRound aria-hidden />{report.supervisor.name}</p>
-    <p className="manager-spv-preview line-clamp-2">{report.preview || (report.reportType === "NO_WORK" ? "Tidak ada pekerjaan pada tanggal laporan ini." : "Lihat detail untuk membaca laporan lengkap.")}</p>
-    <div className="manager-spv-card-footer"><p><Camera aria-hidden />{report.photoCount} foto</p><Link href={`/fields/site-manager/supervisor-reports/${report.id}`} aria-label={`Lihat detail laporan ${report.project.code}, ${report.area.name}, ${report.reportDate}`} className={cn(buttonVariants({ variant: "ghost" }), "manager-spv-detail")}>Lihat Detail<ChevronRight aria-hidden /></Link></div>
-  </CardContent></Card>;
+  return <article className="manager-spv-card">
+    <div className="manager-spv-card-heading">
+      <time dateTime={report.reportDate}>{formatSupervisorReportDate(report.reportDate)}</time>
+      <Badge variant="secondary" className={`manager-spv-status ${report.isLate ? "manager-spv-status-late" : ""}`}>
+        <span aria-hidden className="manager-spv-status-dot" />{report.isLate ? "Terlambat" : "Tepat Waktu"}
+      </Badge>
+    </div>
+    <div className="manager-spv-card-content">
+      <h3>{report.area.name}</h3>
+      <div className="manager-spv-project-row">
+        <span className="manager-spv-project-name">{report.project.name}</span>
+        <span className="manager-spv-sent-time"><Clock3 aria-hidden />{formatSupervisorSubmittedAt(report.submittedAt, report.project.timezone)}</span>
+      </div>
+      <div className="manager-spv-card-footer">
+        <p className="manager-spv-sender"><UserRound aria-hidden /><span>Pengirim: <strong>{report.supervisor.name}</strong></span></p>
+        <Link href={`/fields/site-manager/supervisor-reports/${report.id}`} aria-label={`Lihat detail laporan ${report.project.code}, ${report.area.name}, ${report.reportDate}`} className={cn(buttonVariants({ variant: "ghost" }), "manager-spv-detail")}>Detail<ChevronRight aria-hidden /></Link>
+      </div>
+    </div>
+  </article>;
 }

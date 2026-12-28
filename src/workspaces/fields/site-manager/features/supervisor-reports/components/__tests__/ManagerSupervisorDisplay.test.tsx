@@ -45,30 +45,34 @@ const report: DailyReportDetail = {
 const listItem: PaginatedReportsResponse["data"][number] = report;
 
 describe("ManagerSupervisorCard", () => {
-  it("shows timing, preview, photo count and detail link", () => {
+  it("prioritizes area name, pairs project with submitted time, shows sender in footer, and links to detail", () => {
     render(<ManagerSupervisorCard report={listItem} />);
-    expect(screen.getByText("P-1 · Area Barat")).toBeInTheDocument();
+    expect(screen.getByText("Rabu, 23 Des 2026")).toBeInTheDocument();
     expect(screen.getByText("Tepat Waktu")).toBeInTheDocument();
-    expect(screen.getByText("Pekerjaan pondasi berjalan.")).toBeInTheDocument();
-    expect(screen.getByText("1 foto")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Area Barat" })).toBeInTheDocument();
+    expect(screen.getByText("Proyek Satu")).toBeInTheDocument();
+    expect(screen.getByText("Dikirim 16:30 WIB")).toBeInTheDocument();
+    expect(screen.getByText(/Pengirim:/)).toHaveTextContent("Pengirim: Ari Saputra");
+    expect(screen.queryByText(/foto/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Pekerjaan pondasi berjalan.")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Lihat detail laporan/ })).toHaveAttribute("href", "/fields/site-manager/supervisor-reports/report-1");
   });
 
-  it("uses late and empty-preview fallbacks for work and no-work reports", () => {
-    const { rerender } = render(<ManagerSupervisorCard report={{ ...listItem, isLate: true, preview: "", reportType: "NO_WORK" }} />);
+  it("shows late status and missing submitted-time fallback without rendering preview text", () => {
+    render(<ManagerSupervisorCard report={{ ...listItem, isLate: true, submittedAt: null, preview: "Ringkasan tersembunyi" }} />);
     expect(screen.getByText("Terlambat")).toBeInTheDocument();
-    expect(screen.getByText("Tidak ada pekerjaan pada tanggal laporan ini.")).toBeInTheDocument();
-    rerender(<ManagerSupervisorCard report={{ ...listItem, preview: "", reportType: "WORK" }} />);
-    expect(screen.getByText("Lihat detail untuk membaca laporan lengkap.")).toBeInTheDocument();
+    expect(screen.getByText("Waktu kirim tidak tersedia")).toBeInTheDocument();
+    expect(screen.queryByText("Ringkasan tersembunyi")).not.toBeInTheDocument();
   });
 });
 
 describe("ManagerSupervisorInformation", () => {
-  it("shows submitted details, status, initials, weather and workers", () => {
+  it("shows submitted details, status, sender, weather and workers without initials avatar", () => {
     render(<ManagerSupervisorInformation report={report} />);
     expect(screen.getByRole("heading", { name: "Area Barat" })).toBeInTheDocument();
     expect(screen.getByText("Tepat waktu")).toBeInTheDocument();
-    expect(screen.getByText("AS")).toBeInTheDocument();
+    expect(screen.queryByText("AS")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Pengirim:\s*Ari Saputra/ })).toBeInTheDocument();
     expect(screen.getByText("Supervisor Lapangan")).toBeInTheDocument();
     expect(screen.getByText("Hujan")).toBeInTheDocument();
     expect(screen.getByText("8 Orang")).toBeInTheDocument();

@@ -1,15 +1,98 @@
 "use client";
 import Link from "next/link";
+import { CalendarDays, ChevronRight, FileImage, HardHat, MapPin, MessageSquareText } from "lucide-react";
 import { ManagerAsyncStateView } from "@/workspaces/fields/site-manager/shell/ManagerAsyncStateView";
-import { Button } from "@/shared/components/ui/button";
-import { Card, CardHeader, CardTitle, CardContent } from "@/shared/components/ui/card";
+import { Badge } from "@/shared/components/ui/badge";
+import { Card, CardContent } from "@/shared/components/ui/card";
 import { formatIdDate } from "@/shared/lib/formatters";
 import { useManagedProject } from "../hooks/manager-project.hooks";
+
+const STATUS_META: Record<string, { label: string; className: string }> = {
+  BERJALAN: { label: "Berjalan", className: "is-running" },
+  PERSIAPAN: { label: "Persiapan", className: "is-preparing" },
+  SELESAI: { label: "Selesai", className: "is-completed" },
+};
+
 export function SiteManagerProjectDetailContent({ projectId }: { projectId: string }) {
- const query = useManagedProject(projectId);
- return <ManagerAsyncStateView skeleton="project-detail" isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data} onRetry={() => void query.refetch()}>
- {p => <section className="space-y-4"><h2 className="text-lg font-semibold">{p.code} · {p.name}</h2><p>{p.areaCount} area kelolaan · {p.supervisorCount} Supervisor</p>
- <div className="grid grid-cols-2 gap-2"><Button nativeButton={false} variant="outline" className="bg-surface border-input hover:bg-accent" render={<Link href={`/fields/site-manager/projects/${projectId}/drawings`} />}>Drawing ({p.drawingCount})</Button><Button nativeButton={false} variant="outline" className="bg-surface border-input hover:bg-accent" render={<Link href={`/fields/site-manager/projects/${projectId}/comms`} />}>Comms ({p.commsCount})</Button></div>
- {p.areas.map(a => <Card key={a.assignmentId}><CardHeader><CardTitle>{a.area.code} · {a.area.name}</CardTitle></CardHeader><CardContent><p>Supervisor: {a.supervisor?.name ?? "Belum ditugaskan"}</p><p>Penugasan SM sejak {formatIdDate(a.startsOn)}</p></CardContent></Card>)}</section>}
- </ManagerAsyncStateView>;
+  const query = useManagedProject(projectId);
+
+  return (
+    <ManagerAsyncStateView
+      skeleton="project-detail"
+      isPlaceholderData={query.isPlaceholderData}
+      isFetching={query.isFetching}
+      isLoading={query.isLoading}
+      isError={query.isError}
+      error={query.error}
+      data={query.data}
+      onRetry={() => void query.refetch()}
+    >
+      {p => {
+        const status = STATUS_META[p.status] ?? { label: p.status, className: "is-completed" };
+        return (
+          <section className="manager-project-detail">
+            <Card className="manager-project-card manager-project-summary-card">
+              <CardContent className="manager-projects-card-content">
+                <div className="manager-projects-card-head">
+                  <h2>{p.name}</h2>
+                  <Badge variant="outline" className={`manager-project-status-pill ${status.className}`}>
+                    {status.label}
+                  </Badge>
+                </div>
+                <div className="manager-projects-card-meta">
+                  <span><MapPin aria-hidden />{p.areaCount} Area</span>
+                  <span><HardHat aria-hidden />{p.supervisorCount} Supervisor</span>
+                </div>
+              </CardContent>
+            </Card>
+
+            <div className="manager-project-doc-links">
+              <Link href={`/fields/site-manager/projects/${projectId}/drawings`} className="manager-project-doc-link">
+                <div className="manager-project-doc-top">
+                  <span aria-hidden className="manager-project-doc-icon is-drawing"><FileImage /></span>
+                  <span className="manager-project-count-badge" aria-label={`${p.drawingCount} dokumen`}>{p.drawingCount}</span>
+                </div>
+                <div className="manager-project-doc-bottom">
+                  <span className="manager-project-doc-label">Drawing</span>
+                  <ChevronRight aria-hidden className="manager-project-doc-chevron" />
+                </div>
+              </Link>
+              <Link href={`/fields/site-manager/projects/${projectId}/comms`} className="manager-project-doc-link">
+                <div className="manager-project-doc-top">
+                  <span aria-hidden className="manager-project-doc-icon is-comms"><MessageSquareText /></span>
+                  <span className="manager-project-count-badge" aria-label={`${p.commsCount} dokumen`}>{p.commsCount}</span>
+                </div>
+                <div className="manager-project-doc-bottom">
+                  <span className="manager-project-doc-label">Comms</span>
+                  <ChevronRight aria-hidden className="manager-project-doc-chevron" />
+                </div>
+              </Link>
+            </div>
+
+            <div className="manager-project-areas">
+              <div className="manager-project-areas-heading">
+                <h3>Daftar Area</h3>
+                <span className="manager-project-count-badge">{p.areas.length}</span>
+              </div>
+              {p.areas.map(a => (
+                <Card key={a.assignmentId} className="manager-project-card manager-area-item-card">
+                  <CardContent className="manager-area-item-content">
+                    <h4>{a.area.name}</h4>
+                    <p className="manager-area-supervisor">
+                      <HardHat aria-hidden />
+                      <span>Supervisor: <strong>{a.supervisor?.name ?? "Belum ditugaskan"}</strong></span>
+                    </p>
+                    <p className="manager-area-date">
+                      <CalendarDays aria-hidden />
+                      <span>Ditugaskan sejak {formatIdDate(a.startsOn)}</span>
+                    </p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </section>
+        );
+      }}
+    </ManagerAsyncStateView>
+  );
 }
