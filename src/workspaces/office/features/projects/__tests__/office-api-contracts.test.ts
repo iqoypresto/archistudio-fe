@@ -85,7 +85,7 @@ describe("Office API request contracts", () => {
   it("bounds owner cleanup with cancellation and propagates failure", async () => {
     const signal = new AbortController().signal;
     await ownerMaintenanceApi.cleanup(signal);
-    expect(http.post).toHaveBeenLastCalledWith("/uploads/maintenance/cleanup", undefined, { signal, timeout: 30000 });
+    expect(http.post).toHaveBeenLastCalledWith("/uploads/maintenance/cleanup", undefined, { signal, timeout: 10000 });
     const error = new Error("Forbidden");
     http.post.mockRejectedValueOnce(error);
     await expect(ownerMaintenanceApi.cleanup(signal)).rejects.toBe(error);
