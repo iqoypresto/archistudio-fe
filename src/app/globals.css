@@ -216,7 +216,7 @@
 
 .supervisor-mobile {
   color-scheme: light;
-  font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
   --canvas: #f4f7fa;
   --surface: var(--spv-on-primary);
   --surface-input: #f2f5f8;

@@ -1,10 +1,6 @@
 "use client";
-import { CircleUserRound } from "lucide-react";
-import { Avatar, AvatarBadge, AvatarFallback } from "@/shared/components/ui/avatar";
+import { Settings } from "lucide-react";
 
 export function SupervisorProfileAvatar() {
-  return <Avatar className="spv-header-avatar" aria-hidden="true">
-    <AvatarFallback><CircleUserRound /></AvatarFallback>
-    <AvatarBadge className="spv-profile-avatar-badge" />
-  </Avatar>;
+  return <Settings className="spv-settings-icon" strokeWidth={1.9} aria-hidden="true" />;
 }

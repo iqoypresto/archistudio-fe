@@ -34,9 +34,9 @@ export function SupervisorCommsList({ projectId }: { projectId: string }) {
 
   return (
     <div className="space-y-5 text-[var(--project-text-heading)]">
-      <header className="space-y-1 px-1 pt-3">
-        <h1 className="break-words spv-text-display font-bold tracking-tight sm:spv-text-metric">{projectQuery.data?.name ?? "Project"}</h1>
-        <p className="spv-text-heading text-[var(--project-text-secondary)]">{countLabel}</p>
+      <header className="space-y-1 px-1 pt-1">
+        <h2 className="break-words spv-text-title font-bold tracking-tight text-[var(--project-text-heading)]">{projectQuery.data?.name ?? "Project"}</h2>
+        <p className="spv-text-label font-normal text-[var(--project-text-secondary)] tabular-nums">{countLabel}</p>
       </header>
       {projectQuery.isError && <ErrorState description={projectQuery.error.message} onRetry={() => void projectQuery.refetch()} />}
       <Tabs value={direction} onValueChange={(value) => {
@@ -83,7 +83,7 @@ function DirectionPanel({ direction, files, isPlaceholderData, isFetching, isLoa
         <Input value={search} onChange={(event) => onSearch(event.target.value)} placeholder="Cari dokumen"
           aria-label={`Cari dokumen Comms ${incoming ? "In" : "Out"}`} className="h-14 spv-radius-card border-[var(--project-border)] bg-white pl-12 spv-text-body text-[var(--project-text-heading)] placeholder:text-[var(--project-text-secondary)] focus-visible:ring-[var(--project-action)]" />
       </label>
-      <h2 className="spv-text-title font-bold">{documents}</h2>
+      <h3 className="spv-text-heading font-semibold">{documents}</h3>
       <AsyncStateView loadingFallback={<SupervisorContentSkeleton variant="files" />} isPlaceholderData={isPlaceholderData} isFetching={isFetching} isLoading={isLoading} isError={isError} error={error} data={isLoading ? undefined : filtered}
         isEmpty={(items) => items.length === 0} onRetry={onRetry}
         emptyTitle={search.trim() ? "Dokumen tidak ditemukan" : `Belum ada dokumen Comms ${incoming ? "In" : "Out"}`}

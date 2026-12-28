@@ -17,14 +17,14 @@ describe("Supervisor pending report obligations", () => {
     expect(screen.getByRole("link", { name: "Buat Laporan" })).toHaveAttribute("href", "/fields/supervisor/reports/new?areaId=a&date=2026-01-05");
     view.rerender(<ReportObligationCard item={{ ...item, canCreate: false }} />);
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
-    expect(screen.getByText("Selesaikan laporan sebelumnya terlebih dahulu")).toBeVisible();
+    expect(screen.getByText("Selesaikan laporan sebelumnya dulu")).toBeVisible();
     view.rerender(<ReportObligationCard item={{ ...item, canCreate: false, requiredReportDate: "2026-01-04" }} />);
     expect(screen.getByText(/Selesaikan laporan 4 Jan/)).toBeVisible();
   });
   it("shows pending count, forwards pagination and refresh", () => {
     state.data = { data: [item], meta };
     render(<SupervisorReportObligationsContent />);
-    expect(screen.getByLabelText("Jumlah laporan tertunda")).toHaveTextContent("20");
+    expect(screen.getByLabelText("Jumlah laporan perlu diselesaikan")).toHaveTextContent("20");
     fireEvent.click(screen.getByRole("button", { name: "Segarkan" })); expect(state.refetch).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: /berikut/i }));
     expect(state.hook).toHaveBeenLastCalledWith({ status: "ALL", page: 2, pageSize: 10 });
@@ -40,7 +40,7 @@ describe("Supervisor pending report obligations", () => {
     state.context = { data: undefined };
     Object.assign(state, { data: undefined, isError: true, error: new Error("Offline") });
     view.rerender(<SupervisorReportObligationsContent />);
-    expect(screen.getByLabelText("Jumlah laporan tertunda")).toHaveTextContent("—");
+    expect(screen.getByLabelText("Jumlah laporan perlu diselesaikan")).toHaveTextContent("—");
     fireEvent.click(screen.getByRole("button", { name: /coba lagi/i }));
     expect(state.refetch).toHaveBeenCalledOnce();
     Object.assign(state, { isError: false, isLoading: true, isFetching: true });

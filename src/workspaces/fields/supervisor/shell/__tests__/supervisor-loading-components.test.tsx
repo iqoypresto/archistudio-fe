@@ -41,7 +41,7 @@ describe("supervisor loading shell", () => {
 
   it("renders report, history, files and no-control loading variants", () => {
     const { rerender } = render(<SupervisorLoadingControls variant="reports" />);
-    expect(screen.getByRole("heading", { name: /Laporan Tertunda/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /Perlu Diselesaikan/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Segarkan" })).toBeDisabled();
 
     rerender(<SupervisorLoadingControls variant="history" />);

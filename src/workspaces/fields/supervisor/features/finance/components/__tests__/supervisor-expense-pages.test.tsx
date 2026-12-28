@@ -87,7 +87,7 @@ describe("Supervisor finance pages", () => {
   it("renders named proof photos, recorded timestamps and retryable errors", () => {
     state.detail.data = { ...expense, createdAt: "2026-01-05T03:00:00Z", proofPhotos: [{ storedFileId: "f", contentPath: "/f", sortOrder: 0, fileName: "struk.png", uploadedAt: "2026-01-05T03:00:00Z" }] };
     const view = render(<SupervisorExpenseDetailPage expenseId="e" />);
-    expect(screen.getByText("struk.png")).toBeVisible(); expect(screen.getByText(/Diunggah.*WIB/)).toBeVisible();
+    expect(screen.getByText("Foto bukti 1")).toHaveAttribute("title", "struk.png"); expect(screen.getByText(/Diunggah.*WIB/)).toBeVisible();
     Object.assign(state.detail, { data: undefined, isError: true, error: new Error("Offline") });
     view.rerender(<SupervisorExpenseDetailPage expenseId="e" />);
     fireEvent.click(screen.getByRole("button", { name: /coba/i })); expect(state.detail.refetch).toHaveBeenCalledOnce();

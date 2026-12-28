@@ -108,7 +108,7 @@ describe("SupervisorMainMenu", () => {
     mocks.mutateAsync.mockImplementation(async () => { order.push("logout"); });
     render(<SupervisorMainMenu />);
     openMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Keluar dari Akun (Logout)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keluar dari Akun" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login"));
     expect(order).toEqual(["release", "logout"]);
@@ -119,7 +119,7 @@ describe("SupervisorMainMenu", () => {
     mocks.mutateAsync.mockRejectedValue(new Error("logout failed"));
     render(<SupervisorMainMenu />);
     openMenu();
-    fireEvent.click(screen.getByRole("button", { name: "Keluar dari Akun (Logout)" }));
+    fireEvent.click(screen.getByRole("button", { name: "Keluar dari Akun" }));
 
     await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/login"));
     expect(mocks.mutateAsync).toHaveBeenCalledOnce();

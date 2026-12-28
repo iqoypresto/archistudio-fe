@@ -29,7 +29,7 @@ export function SupervisorReportObligationsContent() {
     >
       <div className="space-y-5">
         <div className="spv-obligation-toolbar">
-          <h2>Laporan Tertunda <span data-pending-count aria-label="Jumlah laporan tertunda" aria-busy={isRefreshing}>
+          <h2>Perlu Diselesaikan <span data-pending-count aria-label="Jumlah laporan perlu diselesaikan" aria-busy={isRefreshing}>
             {workItemsQuery.isError ? "—" : workItemsQuery.data?.meta.totalItems ?? "…"}
           </span></h2>
           <Button type="button" variant="outline" onClick={refreshList} disabled={isRefreshing}>

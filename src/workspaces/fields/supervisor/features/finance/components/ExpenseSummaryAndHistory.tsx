@@ -29,7 +29,7 @@ export function ExpenseSummaryAndHistory({ context, navigation, canCreate }: {
       </AsyncStateView>
     </section>
     {canCreate && <Link href="/fields/supervisor/finance/new" className={buttonVariants({ className: "spv-finance-create spv-touch w-full gap-2" })}><Plus />Catat Pengeluaran</Link>}
-    <section className="space-y-4"><h2 className="spv-finance-history-title">Riwayat Pengeluaran</h2>
+    <section className="space-y-3"><h2 className="spv-finance-history-title">Riwayat Pengeluaran</h2>
       <AsyncStateView skeleton="expenses" isPlaceholderData={list.isPlaceholderData} isFetching={list.isFetching} isLoading={list.isLoading} isError={list.isError} error={list.error} data={list.data}
         onRetry={() => void list.refetch()}>
         {result => result.data.length ? <ExpenseHistoryList key={`${context.area.id}:${weekStart}`} result={result} onPageChange={navigation.setPage} updating={list.isFetching} />

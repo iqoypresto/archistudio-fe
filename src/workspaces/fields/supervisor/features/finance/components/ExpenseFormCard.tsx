@@ -9,6 +9,7 @@ import { Textarea } from "@/shared/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/components/ui/select";
 import { ExpenseProofPicker } from "./ExpenseProofPicker";
 import { ExpenseAmountInput } from "./ExpenseAmountInput";
+import { ExpenseCategoryIcon } from "./ExpenseCategoryIcon";
 import { ExpenseProjectContext } from "./ExpenseProjectContext";
 import { ExpenseSubmissionDialog } from "./ExpenseSubmissionDialog";
 import { ExpenseExitDialog } from "./ExpenseExitDialog";
@@ -27,8 +28,8 @@ export function ExpenseFormCard({ active, editor }: {
     <fieldset disabled={isPending} className="min-w-0 space-y-5 disabled:opacity-70">
       <div className="space-y-2"><Label htmlFor="expense-category">Kategori</Label>
         <Controller control={form.control} name="category" render={({ field }) => <Select value={field.value} onValueChange={value => { if (value) field.onChange(value); }}>
-          <SelectTrigger id="expense-category" className="spv-touch spv-text-body"><SelectValue>{EXPENSE_CATEGORIES.find(item => item.value === field.value)?.label}</SelectValue></SelectTrigger>
-          <SelectContent className="supervisor-ui" alignItemWithTrigger={false}>{EXPENSE_CATEGORIES.map(item => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}</SelectContent>
+          <SelectTrigger id="expense-category" className="spv-touch spv-text-body"><SelectValue><span className="spv-expense-category-option"><ExpenseCategoryIcon category={field.value} /><span>{EXPENSE_CATEGORIES.find(item => item.value === field.value)?.label}</span></span></SelectValue></SelectTrigger>
+          <SelectContent className="supervisor-ui" alignItemWithTrigger={false}>{EXPENSE_CATEGORIES.map(item => <SelectItem key={item.value} value={item.value}><span className="spv-expense-category-option"><ExpenseCategoryIcon category={item.value} /><span>{item.label}</span></span></SelectItem>)}</SelectContent>
         </Select>} />
       </div>
       <div className="space-y-2"><Label htmlFor="expense-date">Tanggal Pengeluaran</Label>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { prepareExpenseProof, type PreparedExpenseProof } from "../lib/prepare-expense-proof";
+import { isHeicExpenseProof, prepareExpenseProof, type PreparedExpenseProof } from "../lib/prepare-expense-proof";
 
 export const MAX_EXPENSE_PHOTOS = 10;
 export type ExpenseProofItem = { id: string; name: string; status: "preparing" | "ready" | "failed";
@@ -38,7 +38,7 @@ export function useExpenseProof() {
       try {
         const prepared = await prepareExpenseProof(file, controller.signal);
         if (controller.signal.aborted) continue;
-        const url = URL.createObjectURL(prepared.file);
+        const url = isHeicExpenseProof(prepared.file.type) ? null : URL.createObjectURL(prepared.file);
         update(rows => rows.map(item => item.id === id ? { ...item, status: "ready", prepared, url } : item));
       } catch (failure) {
         if (controller.signal.aborted) continue;

@@ -5,6 +5,7 @@ import { ReceiptText } from "lucide-react";
 export function ExpenseSummaryCard({ summary, currentWeek }: { summary: ExpenseSummary; currentWeek: boolean }) {
   const positive = summary.categories.filter(item => Number(item.amount) > 0);
   const zero = summary.categories.filter(item => Number(item.amount) === 0);
+  const zeroNames = zero.map(item => EXPENSE_CATEGORIES.find(entry => entry.value === item.category)?.label).filter(Boolean).join(", ");
   const stops = positive.reduce<{ offset: number; stops: string[] }>((acc, item) => {
     const color = EXPENSE_CATEGORIES.find(entry => entry.value === item.category)?.color ?? "var(--expense-other)";
     const next = acc.offset + item.percentage;
@@ -19,9 +20,13 @@ export function ExpenseSummaryCard({ summary, currentWeek }: { summary: ExpenseS
       </div>
       <dl className="spv-finance-legend">{positive.map(item => {
         const category = EXPENSE_CATEGORIES.find(entry => entry.value === item.category);
-        return <div key={item.category}><dt><i aria-hidden="true" style={{ background: category?.color }} />{category?.label}</dt><dd>{rupiah(item.amount)} ({Math.round(item.percentage)}%)</dd></div>;
+        return <div key={item.category}><dt><i aria-hidden="true" style={{ background: category?.color }} />{category?.label}</dt><dd><strong>{rupiah(item.amount)}</strong> <span>({Math.round(item.percentage)}%)</span></dd></div>;
       })}</dl>
-      {zero.length > 0 && <p className="spv-finance-zero-categories"><ReceiptText aria-hidden="true" /><span>{zero.length} kategori lainnya ({zero.map(item => EXPENSE_CATEGORIES.find(c => c.value === item.category)?.label).join(", ")})</span><strong>{rupiah(0)}</strong></p>}
+      {zero.length > 0 && <div className="spv-finance-zero-categories" title={zeroNames ? `${zero.length} kategori lainnya: ${zeroNames}` : undefined}>
+        <ReceiptText aria-hidden="true" />
+        <span className="spv-finance-zero-label">Belum ada pengeluaran di kategori lain</span>
+        <strong className="spv-finance-zero-amount">{rupiah(0)}</strong>
+      </div>}
     </> : <p className="spv-finance-no-total">Belum ada pengeluaran pada {currentWeek ? "minggu ini" : "minggu yang dipilih"}.</p>}
   </div>;
 }

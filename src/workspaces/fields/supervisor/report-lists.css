@@ -1,21 +1,22 @@
 .supervisor-ui .spv-obligation-toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--spv-space-3); }
-.supervisor-ui .spv-obligation-toolbar h2 { display: flex; align-items: center; gap: var(--spv-space-2); min-width: 0; font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); }
-.supervisor-ui [data-pending-count] { display: inline-grid; flex-shrink: 0; place-items: center; min-width: var(--spv-lh-title); min-height: var(--spv-lh-title); padding-inline: var(--spv-space-1); border-radius: var(--spv-radius-pill); background: var(--spv-primary-soft); color: var(--spv-project-action); font-family: var(--spv-font-body); font-size: var(--spv-fs-label); font-variant-numeric: tabular-nums; }
+.supervisor-ui .spv-obligation-toolbar h2 { display: flex; align-items: center; gap: var(--spv-space-2); min-width: 0; font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); font-weight: 700; }
+.supervisor-ui [data-pending-count] { display: inline-grid; flex-shrink: 0; place-items: center; min-width: var(--spv-lh-title); height: var(--spv-lh-title); padding-inline: var(--spv-space-1); border-radius: var(--spv-radius-pill); background: var(--spv-status-danger-bright); color: var(--spv-on-primary); font-family: var(--spv-font-body); font-size: var(--spv-fs-label); line-height: 1; font-weight: 700; font-variant-numeric: tabular-nums; }
 .supervisor-ui .spv-obligation-toolbar button { flex-shrink: 0; padding-inline: var(--spv-space-3); gap: var(--spv-space-2); color: var(--spv-project-action); }
 .supervisor-ui .spv-obligation-card[data-slot="card"] { padding: 0; gap: 0; overflow: hidden; border: 1px solid var(--spv-project-border); background: var(--spv-project-surface); border-radius: var(--spv-radius-card); box-shadow: var(--spv-project-card-shadow); }
-.supervisor-ui .spv-obligation-card > [data-slot="card-content"] { display: flex; flex-direction: column; gap: var(--spv-space-4); padding: var(--spv-space-4); }
-.supervisor-ui .spv-obligation-card h2 { margin: 0; color: var(--spv-project-text-heading); overflow-wrap: anywhere; }
-.supervisor-ui .spv-obligation-badge { display: inline-flex; align-self: flex-start; align-items: center; gap: var(--spv-space-2); max-width: 100%; border-radius: var(--spv-radius-pill); background: var(--spv-status-warning-bg); color: var(--spv-status-warning-fg); padding: var(--spv-space-2) var(--spv-space-3); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); font-weight: 600; }
-.supervisor-ui .spv-obligation-badge svg, .supervisor-ui .spv-history-sent svg { width: var(--spv-fs-heading); height: var(--spv-fs-heading); flex-shrink: 0; }
-.supervisor-ui .spv-obligation-facts { border-top: 1px solid var(--spv-project-border); padding-top: var(--spv-space-4); display: grid; gap: var(--spv-space-3); }
-.supervisor-ui .spv-obligation-facts p, .supervisor-ui .spv-history-card-facts p { display: flex; align-items: flex-start; gap: var(--spv-space-2); min-width: 0; margin: 0; font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); overflow-wrap: anywhere; }
-.supervisor-ui .spv-obligation-facts svg, .supervisor-ui .spv-history-card-facts svg { width: var(--spv-fs-title); height: var(--spv-fs-title); margin-top: var(--spv-space-1); flex-shrink: 0; }
-.supervisor-ui .spv-obligation-create { width: 100%; gap: var(--spv-space-3); border-radius: var(--spv-radius-control); font-family: var(--spv-font-body); font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); font-weight: 600; }
+.supervisor-ui .spv-obligation-card > [data-slot="card-content"] { display: flex; flex-direction: column; gap: var(--spv-space-3); padding: var(--spv-space-4); }
+.supervisor-ui .spv-obligation-head { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--spv-space-2); }
+.supervisor-ui .spv-obligation-title-group { min-width: 0; flex: 1; }
+.supervisor-ui .spv-obligation-date { margin: 0; color: var(--spv-project-text-heading); font-family: var(--spv-font-display); font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); font-weight: 700; font-variant-numeric: tabular-nums; }
+.supervisor-ui .spv-obligation-meta { margin: var(--spv-space-1) 0 0; color: var(--spv-project-text-secondary); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); font-weight: 500; overflow-wrap: anywhere; }
+.supervisor-ui .spv-obligation-badge { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; min-height: 28px; border-radius: var(--spv-radius-pill); background: var(--spv-status-warning-bg); color: var(--spv-status-warning-fg); padding: 4px 10px; font-size: 0.75rem; line-height: 1; font-weight: 600; white-space: nowrap; }
+.supervisor-ui .spv-obligation-dot { width: 6px; height: 6px; border-radius: var(--spv-radius-pill); background: currentColor; flex-shrink: 0; }
+.supervisor-ui .spv-obligation-badge svg, .supervisor-ui .spv-history-sent svg { width: 14px; height: 14px; flex-shrink: 0; }
+.supervisor-ui .spv-obligation-create { width: 100%; gap: var(--spv-space-2); border-radius: var(--spv-radius-control); font-family: var(--spv-font-body); font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); font-weight: 600; }
 .supervisor-ui .spv-obligation-locked[data-slot="card"] { background: var(--spv-secondary); border-color: var(--spv-locked-rule); box-shadow: none; }
-.supervisor-ui .spv-obligation-locked :is(h2, .spv-obligation-facts) { color: var(--spv-project-text-secondary); }
+.supervisor-ui .spv-obligation-locked .spv-obligation-date { color: var(--spv-project-text-secondary); }
 .supervisor-ui .spv-obligation-locked .spv-obligation-badge { background: var(--spv-status-muted-bg); color: var(--spv-status-muted-fg); }
-.supervisor-ui .spv-obligation-lock-note { display: flex; align-items: flex-start; gap: var(--spv-space-2); padding: var(--spv-space-3); border-radius: var(--spv-radius-control); background: var(--spv-primary-soft); color: var(--spv-project-text-secondary); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); }
-.supervisor-ui .spv-obligation-lock-note svg { width: var(--spv-fs-title); height: var(--spv-fs-title); flex-shrink: 0; }
+.supervisor-ui .spv-obligation-lock-note { display: flex; align-items: center; gap: var(--spv-space-2); margin: 0; padding-top: var(--spv-space-3); border-top: 1px solid var(--spv-locked-rule); color: var(--spv-project-text-secondary); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); font-weight: 500; }
+.supervisor-ui .spv-obligation-lock-note svg { width: 15px; height: 15px; flex-shrink: 0; }
 .supervisor-ui .spv-history-group { padding-top: var(--spv-space-2); }
 .supervisor-mobile.supervisor-ui .spv-history-group-title { display: flex; align-items: center; gap: var(--spv-space-3); margin: 0; padding: var(--spv-space-2) 0 var(--spv-space-4); font-family: var(--spv-font-body); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); font-weight: 500; color: var(--spv-project-text-secondary); }
 .supervisor-ui .spv-history-group-title::after { content: ""; flex: 1; border-top: 1px solid var(--spv-project-border); }
@@ -28,6 +29,8 @@
 .supervisor-ui .spv-history-card h3 { overflow-wrap: anywhere; font-size: var(--spv-fs-heading); line-height: var(--spv-lh-heading); }
 .supervisor-ui .spv-history-card-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--spv-space-2); }
 .supervisor-ui .spv-history-card-facts { display: grid; gap: var(--spv-space-2); min-width: 0; }
+.supervisor-ui .spv-history-card-facts p { display: flex; align-items: flex-start; gap: var(--spv-space-2); min-width: 0; margin: 0; font-size: var(--spv-fs-body); line-height: var(--spv-lh-body); overflow-wrap: anywhere; }
+.supervisor-ui .spv-history-card-facts svg { width: var(--spv-fs-title); height: var(--spv-fs-title); margin-top: var(--spv-space-1); flex-shrink: 0; }
 .supervisor-ui .spv-history-detail { display: inline-flex; align-items: center; justify-content: center; gap: var(--spv-space-1); color: var(--spv-project-action); font-size: var(--spv-fs-body); font-weight: 600; border-radius: var(--spv-radius-control); }
 .supervisor-ui .spv-history-detail svg { width: var(--spv-fs-title); height: var(--spv-fs-title); }
 .supervisor-ui .spv-history-late { justify-self: start; padding: var(--spv-space-1) var(--spv-space-2); color: var(--spv-status-warning-fg); background: var(--spv-status-warning-bg); border-radius: var(--spv-radius-pill); font-size: var(--spv-fs-label); line-height: var(--spv-lh-label); }
