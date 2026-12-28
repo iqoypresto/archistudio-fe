@@ -23,7 +23,7 @@ vi.mock("../ManagerSupervisorInformation", () => ({ ManagerSupervisorInformation
 vi.mock("../ManagerSupervisorNarrative", () => ({ ManagerSupervisorNarrative: () => <h2>Narasi laporan</h2> }));
 
 const report = {
-  id: "report-1", reportType: "WORK", area: { name: "Area Barat" }, photos: [{ id: "photo-1" }],
+  id: "report-1", reportType: "WORK", reportDate: "2026-12-23", supervisor: { name: "Ari" }, area: { name: "Area Barat" }, photos: [{ id: "photo-1" }],
 } as unknown as DailyReportDetail;
 
 describe("SiteManagerSupervisorReportDetail", () => {

@@ -33,7 +33,7 @@ describe("ManagerSupervisorPagination", () => {
     const navigate = vi.fn();
     render(<ManagerSupervisorPagination meta={meta()} href={page => `?page=${page}`} navigate={navigate} updating />);
     expect(screen.getByRole("status")).toHaveTextContent("11–11 dari 11 laporan");
-    expect(screen.getByText("Halaman 2 dari 2")).toBeInTheDocument();
+    expect(screen.queryByText(/Halaman 2 dari 2/)).not.toBeInTheDocument();
     expect(screen.getByTestId("pagination")).toHaveAttribute("data-updating", "yes");
     expect(screen.getByText("?page=3")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Next" }));

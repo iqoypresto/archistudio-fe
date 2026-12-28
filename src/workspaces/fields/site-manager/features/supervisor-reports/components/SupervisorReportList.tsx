@@ -8,7 +8,7 @@ import { ManagerHeader } from "../../../shell/ManagerHeader";
 import { ManagerSupervisorFilters } from "./ManagerSupervisorFilters";
 import { ManagerSupervisorCard } from "./ManagerSupervisorCard";
 import { ManagerSupervisorPagination } from "./ManagerSupervisorPagination";
-import { formatIdDate } from "@/shared/lib/formatters";
+import { groupSupervisorReportsByPeriod } from "../lib/sm-supervisor-report-date";
 export function SupervisorReportList() {
   const params = useSearchParams(); const router = useRouter(); const pathname = usePathname();
   const areaId = params.get("areaId") || undefined;
@@ -31,8 +31,9 @@ export function SupervisorReportList() {
     <div className="manager-spv-content manager-content-sheet">
       {areas.isError && <p role="alert">Filter area belum dapat dimuat. <Button variant="outline" onClick={() => void areas.refetch()}>Coba lagi</Button></p>}
       <ManagerAsyncStateView skeleton="cards" isPlaceholderData={query.isPlaceholderData} isFetching={query.isFetching} isLoading={query.isLoading} isError={query.isError} error={query.error} data={query.data?.data} isEmpty={items => !items.length} onRetry={() => void query.refetch()} emptyAction={page > 1 ? <Button variant="outline" onClick={() => router.push(pageHref(1))}>Kembali ke Halaman Pertama</Button> : undefined} emptyTitle="Belum ada laporan Supervisor" emptyDescription={areaId || reportDate ? "Tidak ada laporan yang sesuai dengan filter. Coba pilih area atau tanggal lain." : "Laporan Supervisor dari area kelolaan Anda akan muncul di sini."}>
-        {items => <div className="manager-spv-groups">{[...new Set(items.map(item => item.reportDate))].map(date => <section key={date} aria-label={`Laporan ${formatIdDate(date)}`}>
-          <h2>{formatIdDate(date)}</h2><ul>{items.filter(item => item.reportDate === date).map(report => <li key={report.id}><ManagerSupervisorCard report={report} /></li>)}</ul>
+        {items => <div className="manager-spv-groups">{groupSupervisorReportsByPeriod(items).map(group => <section key={group.key} aria-label={`Laporan ${group.label}`}>
+          <h2 className="manager-spv-group-title"><span className="manager-spv-group-label">{group.label}</span><span className="manager-spv-group-rule" aria-hidden="true" /><span className="manager-spv-count-badge">{group.reports.length}</span></h2>
+          <ul>{group.reports.map(report => <li key={report.id}><ManagerSupervisorCard report={report} /></li>)}</ul>
         </section>)}</div>}
       </ManagerAsyncStateView>
       {!query.isError && !query.isLoading && query.data && <ManagerSupervisorPagination updating={query.isFetching} meta={query.data.meta} href={pageHref} navigate={target => router.push(pageHref(target))} />}

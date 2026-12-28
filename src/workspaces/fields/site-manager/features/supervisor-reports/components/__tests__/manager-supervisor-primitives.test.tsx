@@ -40,10 +40,15 @@ const listItem: PaginatedReportsResponse["data"][number] = {
 };
 
 describe("Manager supervisor report components", () => {
-  it("renders late status and the no-work fallback preview in the list card", () => {
+  it("renders late status, date strip, area heading, sender footer, missing submitted time, and detail link in the list card", () => {
     render(<ManagerSupervisorCard report={listItem} />);
+    expect(screen.getByText("Sabtu, 19 Des 2026")).toBeInTheDocument();
     expect(screen.getByText("Terlambat")).toBeInTheDocument();
-    expect(screen.getByText("Tidak ada pekerjaan pada tanggal laporan ini.")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Area Utama" })).toBeInTheDocument();
+    expect(screen.getByText("Proyek Utama")).toBeInTheDocument();
+    expect(screen.getByText(/Pengirim:/)).toHaveTextContent("Pengirim: Dina Putri");
+    expect(screen.getByText("Waktu kirim tidak tersedia")).toBeInTheDocument();
+    expect(screen.queryByText(/foto/)).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Lihat detail laporan/ })).toHaveAttribute("href", "/fields/site-manager/supervisor-reports/report-1");
   });
 
