@@ -38,10 +38,16 @@ function FinanceContent({ context }: { context: ExpenseContext }) {
           </SelectContent>
         </Select>
       </div> : null}
-      {!context.active && <p role="status" className="spv-radius-control border border-border p-4 spv-text-body text-text-secondary">Tidak ada penugasan aktif. Anda tetap dapat membaca riwayat pengeluaran.</p>}
+      {!context.active && (
+        <p role="status" className="spv-radius-control border border-border p-4 spv-text-body text-text-secondary">
+          {context.preparing
+            ? `Proyek ${context.preparing.project.name} masih berstatus Persiapan. Pengeluaran baru dibuka setelah Owner mengubah status menjadi Berjalan.`
+            : "Tidak ada penugasan aktif. Anda tetap dapat membaca riwayat pengeluaran."}
+        </p>
+      )}
       {selected && selected.area.id !== context.active?.area.id && <p className="spv-text-label text-text-secondary">Konteks riwayat. Pengeluaran baru selalu mengikuti penugasan aktif.</p>}
     </div>
     {selected ? <ExpenseSummaryAndHistory context={selected} navigation={navigation} canCreate={Boolean(context.active)} />
-      : <p className="py-8 text-center text-text-secondary">Belum ada pengeluaran yang dapat ditampilkan.</p>}
+      : !context.preparing && <p className="py-8 text-center text-text-secondary">Belum ada pengeluaran yang dapat ditampilkan.</p>}
   </>;
 }

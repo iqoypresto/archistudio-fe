@@ -30,9 +30,10 @@ interface ProjectFormModalProps {
 }
 
 function createDefaultValues(): ProjectFormValues {
+  const today = getTodayInJakarta();
   return {
     code: "", name: "", location: "", clientName: "",
-    startDate: getTodayInJakarta(), endDate: "",
+    startDate: today, operationalStartDate: today, endDate: "",
     status: "PERSIAPAN", timezone: "Asia/Jakarta", routineHolidays: [0],
   };
 }
@@ -54,6 +55,7 @@ export function ProjectFormModal({
       reset({
         code: projectToEdit.code, name: projectToEdit.name, location: projectToEdit.location,
         clientName: projectToEdit.clientName, startDate: projectToEdit.startDate?.slice(0, 10) ?? "",
+        operationalStartDate: projectToEdit.operationalStartDate?.slice(0, 10) ?? getTodayInJakarta(),
         endDate: projectToEdit.endDate?.slice(0, 10) ?? "",
         status: projectToEdit.status,
         timezone: projectToEdit.timezone, routineHolidays: projectToEdit.routineHolidays ?? [0],
@@ -64,6 +66,9 @@ export function ProjectFormModal({
   }, [projectToEdit, reset, isOpen]);
 
   const isLockedUnchanged = Boolean(isCompletedEdit && watchedStatus === "SELESAI");
+  const isActivatingFromPreparing = Boolean(
+    isEditing && projectToEdit?.status === "PERSIAPAN" && watchedStatus === "BERJALAN",
+  );
 
   const onFormSubmit = (data: ProjectFormValues) => {
     if (isEditing && projectToEdit) {
@@ -129,6 +134,7 @@ export function ProjectFormModal({
             errors={errors}
             allowCompletedStatus={allowCompletedStatus}
             isFieldsDisabled={isCompletedEdit}
+            showOperationalStartDate={isActivatingFromPreparing}
           />
 
           <DialogFooter className="gap-2 pt-2">
