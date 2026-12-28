@@ -56,6 +56,8 @@ describe("Office API request contracts", () => {
     expect(http.get).toHaveBeenLastCalledWith("/fields/site-manager/projects", { params: { page: 2 }, signal });
     await expect(projectApi.getStorageStatus("a/b", signal)).resolves.toBe(result);
     expect(http.get).toHaveBeenLastCalledWith("/office/projects/a%2Fb/storage-status", { signal });
+    await expect(projectApi.ensureStorage("a/b", signal)).resolves.toBe(result);
+    expect(http.post).toHaveBeenLastCalledWith("/office/projects/a%2Fb/storage-ensure", undefined, { signal });
   });
 
   it("routes area changes and assignment history, preserving response data", async () => {

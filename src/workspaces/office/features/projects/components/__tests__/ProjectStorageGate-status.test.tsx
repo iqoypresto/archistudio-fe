@@ -28,7 +28,7 @@ describe("ProjectStorageGate job status", () => {
     const view = render(gate());
     expect(screen.getByRole("heading", { name: "Penyiapan folder masih dalam antrean" })).toBeInTheDocument();
     expect(screen.getByText(/Pekerjaan penyiapan belum mulai diproses/)).toBeInTheDocument();
-    expect(screen.getByText(/Minta pengelola memeriksa layanan penyiapan folder/)).toBeInTheDocument();
+    expect(screen.getByText(/Biarkan halaman ini terbuka atau coba cek lagi beberapa saat/)).toBeInTheDocument();
     expect(screen.queryByText(/Percobaan penyiapan:/)).not.toBeInTheDocument();
     expect(screen.queryByText("Project siap digunakan")).not.toBeInTheDocument();
     expect(screen.queryByText(/worker.*mati/i)).not.toBeInTheDocument();
