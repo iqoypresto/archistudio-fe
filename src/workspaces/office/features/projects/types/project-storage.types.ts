@@ -6,4 +6,8 @@ export interface ProjectStorageStatus {
   retrying: boolean;
   projectName: string;
   takingLonger: boolean;
+  jobStatus?: "PENDING" | "RUNNING" | "RETRY_WAIT" | "DONE" | "BLOCKED" | null;
+  attemptCount?: number;
+  nextRetryAt?: string | null;
+  problem?: "FOLDER_UNAVAILABLE" | "DRIVE_AUTH" | "DRIVE_ACCESS" | "DRIVE_TEMPORARY" | "STORAGE_CHECK_REQUIRED" | null;
 }
