@@ -45,6 +45,10 @@ export const projectFormSchema = z
     location: z.string().trim().min(1, "Lokasi project wajib diisi.").max(200),
     clientName: z.string().trim().min(1, "Nama client wajib diisi.").max(100),
     startDate: z.string().regex(dateRegex, "Pilih tanggal mulai (YYYY-MM-DD)."),
+    operationalStartDate: z
+      .string()
+      .optional()
+      .refine((val) => !val || dateRegex.test(val), "Format tanggal mulai berjalan harus YYYY-MM-DD."),
     endDate: z
       .string()
       .optional()
@@ -85,8 +89,9 @@ export function buildCreateProjectPayload(
   data: ProjectFormValues,
 ): CreateProjectPayload {
   const status: ActiveProjectStatus = data.status === "BERJALAN" ? "BERJALAN" : "PERSIAPAN";
+  const { operationalStartDate: _ignored, ...fields } = data;
   return {
-    ...data,
+    ...fields,
     status,
     endDate: data.endDate?.trim() ? data.endDate : null,
   };
@@ -99,8 +104,11 @@ export function buildUpdateProjectPayload(
   if (projectToEdit.status === "SELESAI" && data.status !== "SELESAI") {
     return { status: data.status };
   }
+  const { operationalStartDate, ...fields } = data;
+  const isActivating = projectToEdit.status === "PERSIAPAN" && data.status === "BERJALAN";
   return {
-    ...data,
+    ...fields,
+    ...(isActivating && operationalStartDate?.trim() ? { operationalStartDate: operationalStartDate.trim() } : {}),
     endDate: data.endDate?.trim() ? data.endDate : null,
   };
 }

@@ -5,4 +5,5 @@ export interface ExpenseContextItem {
 export interface ExpenseContext {
   active: (ExpenseContextItem & { startsOn: string; endsOn: string | null }) | null;
   history: ExpenseContextItem[];
+  preparing?: ExpenseContextItem | null;
 }

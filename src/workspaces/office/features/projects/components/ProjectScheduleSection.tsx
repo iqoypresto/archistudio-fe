@@ -18,6 +18,7 @@ interface ProjectScheduleSectionProps {
   errors: FieldErrors<ProjectFormValues>;
   allowCompletedStatus?: boolean;
   isFieldsDisabled?: boolean;
+  showOperationalStartDate?: boolean;
 }
 
 export function ProjectScheduleSection({
@@ -26,6 +27,7 @@ export function ProjectScheduleSection({
   errors,
   allowCompletedStatus = false,
   isFieldsDisabled = false,
+  showOperationalStartDate = false,
 }: ProjectScheduleSectionProps) {
   return (
     <div className="space-y-3 border-t border-border pt-3.5">
@@ -87,6 +89,23 @@ export function ProjectScheduleSection({
           />
           {errors.status && <p className="text-xs text-status-danger-fg">{errors.status.message}</p>}
         </div>
+        {showOperationalStartDate && (
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="operationalStartDate" className="text-xs font-medium">Tanggal Mulai Berjalan</Label>
+            <Input
+              id="operationalStartDate"
+              type="date"
+              className="h-11 text-xs tabular-nums sm:h-9"
+              {...register("operationalStartDate")}
+            />
+            <p className="text-[11px] text-text-muted">
+              Kewajiban laporan harian &amp; mingguan dihitung mulai tanggal ini. Tanggal mulai rencana tetap tersimpan.
+            </p>
+            {errors.operationalStartDate && (
+              <p className="text-xs text-status-danger-fg">{errors.operationalStartDate.message}</p>
+            )}
+          </div>
+        )}
         <div className="space-y-1">
           <Label htmlFor="timezone" className="text-xs font-medium">Zona Waktu</Label>
           <Controller

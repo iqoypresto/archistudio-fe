@@ -18,10 +18,12 @@ vi.mock("../ProjectScheduleSection", () => ({
     register,
     allowCompletedStatus,
     isFieldsDisabled,
+    showOperationalStartDate,
   }: {
     register: UseFormRegister<ProjectFormValues>;
     allowCompletedStatus: boolean;
     isFieldsDisabled: boolean;
+    showOperationalStartDate?: boolean;
   }) => (
     <section aria-label="Jadwal project">
       <label htmlFor="startDate">Tanggal Mulai</label>
@@ -34,6 +36,12 @@ vi.mock("../ProjectScheduleSection", () => ({
         <option value="BERJALAN">Berjalan</option>
         <option value="SELESAI" disabled={!allowCompletedStatus}>Selesai</option>
       </select>
+      {showOperationalStartDate && (
+        <>
+          <label htmlFor="operationalStartDate">Tanggal Mulai Berjalan</label>
+          <input id="operationalStartDate" type="date" {...register("operationalStartDate")} />
+        </>
+      )}
     </section>
   ),
 }));
@@ -142,6 +150,22 @@ describe("ProjectFormModal", () => {
     expect(screen.getByRole("button", { name: "Simpan Perubahan" })).toBeEnabled();
     fireEvent.click(screen.getByRole("button", { name: "Simpan Perubahan" }));
     await waitFor(() => expect(onSubmitUpdate).toHaveBeenCalledWith("project-1", { status: "PERSIAPAN" }));
+  });
+
+  it("shows operationalStartDate only when activating from PERSIAPAN to BERJALAN", async () => {
+    const preparingProject = { ...project, status: "PERSIAPAN" as const };
+    const { onSubmitUpdate } = renderModal({ projectToEdit: preparingProject });
+    expect(screen.queryByLabelText("Tanggal Mulai Berjalan")).not.toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Status Proyek"), { target: { value: "BERJALAN" } });
+    const input = screen.getByLabelText("Tanggal Mulai Berjalan");
+    expect(input).toBeInTheDocument();
+    fireEvent.change(input, { target: { value: "2026-12-20" } });
+    fireEvent.click(screen.getByRole("button", { name: "Simpan Perubahan" }));
+    await waitFor(() => expect(onSubmitUpdate).toHaveBeenCalledWith("project-1", expect.objectContaining({
+      status: "BERJALAN",
+      operationalStartDate: "2026-12-20",
+    })));
   });
 
   it("does not allow an admin to select completed status and blocks close actions while submitting", () => {

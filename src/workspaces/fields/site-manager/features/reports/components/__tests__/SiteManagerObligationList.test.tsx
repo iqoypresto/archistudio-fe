@@ -6,8 +6,13 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ManagerObligations } from "../../types/site-manager-report.types";
 import { SiteManagerObligationList } from "../SiteManagerObligationList";
 
-const state = vi.hoisted(() => ({ query: { data: null as ManagerObligations | null, isPlaceholderData: false, isFetching: false, isLoading: false, isError: false, error: null as Error | null, refetch: vi.fn() }, onPage: vi.fn() }));
+const state = vi.hoisted(() => ({
+  query: { data: null as ManagerObligations | null, isPlaceholderData: false, isFetching: false, isLoading: false, isError: false, error: null as Error | null, refetch: vi.fn() },
+  bootstrap: { data: { areas: [{ area: { project: { id: "project-1", status: "BERJALAN" } } }] } as { areas: { area: { project: { id: string; status: string } } }[] } | undefined },
+  onPage: vi.fn(),
+}));
 vi.mock("@/workspaces/fields/site-manager/features/reports/hooks/site-manager-report.hooks", () => ({ useSiteManagerReportObligationsQuery: () => state.query }));
+vi.mock("@/workspaces/fields/site-manager/features/home/hooks/use-site-manager-bootstrap", () => ({ useSiteManagerBootstrapQuery: () => state.bootstrap }));
 vi.mock("../ManagerUrgentBanner", () => ({ ManagerUrgentBanner: () => <p>Urgent banner</p> }));
 vi.mock("../ManagerObligationCard", () => ({ ManagerObligationCard: ({ item }: { item: { area: { name: string }; weekStart: string } }) => <li>{item.area.name} {item.weekStart}</li> }));
 vi.mock("@/workspaces/fields/site-manager/shell/ManagerPagination", () => ({ ManagerPagination: ({ page, onPage, label }: { page: number; onPage: (target: number) => void; label: string }) => <button aria-label={label} onClick={() => onPage(page + 1)}>Page next</button> }));
@@ -24,6 +29,7 @@ const data: ManagerObligations = {
 describe("SiteManagerObligationList", () => {
   beforeEach(() => {
     state.query = { data, isPlaceholderData: false, isFetching: false, isLoading: false, isError: false, error: null, refetch: vi.fn() };
+    state.bootstrap = { data: { areas: [{ area: { project: { id: "project-1", status: "BERJALAN" } } }] } };
     state.onPage.mockReset();
   });
 
@@ -50,6 +56,14 @@ describe("SiteManagerObligationList", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry obligations" }));
     expect(state.query.refetch).toHaveBeenCalledOnce();
     expect(screen.queryByRole("button", { name: "Halaman kewajiban laporan" })).not.toBeInTheDocument();
+  });
+
+  it("hides urgent banner and explains when projects are still preparing", () => {
+    state.query.data = { ...data, items: [], meta: { ...data.meta, totalPages: 1 } };
+    state.bootstrap = { data: { areas: [{ area: { project: { id: "project-1", status: "PERSIAPAN" } } }] } };
+    render(<SiteManagerObligationList />);
+    expect(screen.queryByText("Urgent banner")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Proyek masih berstatus Persiapan" })).toBeInTheDocument();
   });
 
   it("handles missing page callback", () => {

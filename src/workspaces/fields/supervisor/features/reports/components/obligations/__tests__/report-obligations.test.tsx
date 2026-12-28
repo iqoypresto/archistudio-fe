@@ -5,12 +5,13 @@ import { ReportObligationCard } from "../ReportObligationCard";
 import { SupervisorReportObligationsContent } from "../SupervisorReportObligationsContent";
 import type { SupervisorReportWorkItem } from "../../../types/report-obligation.types";
 vi.mock("@/workspaces/fields/supervisor/shell/SupervisorMainMenu", () => ({ SupervisorMainMenu: () => null }));
-const state = vi.hoisted(() => ({ hook: vi.fn(), data: undefined as unknown, isError: false, isLoading: false, isFetching: false, refetch: vi.fn(), error: null as unknown }));
+const state = vi.hoisted(() => ({ hook: vi.fn(), context: { data: undefined as unknown }, data: undefined as unknown, isError: false, isLoading: false, isFetching: false, refetch: vi.fn(), error: null as unknown }));
 vi.mock("../../../hooks/use-report-obligations", () => ({ useMyReportWorkItemsQuery: (...args: unknown[]) => { state.hook(...args); return state; } }));
+vi.mock("@/workspaces/fields/supervisor/features/finance/hooks/expense.hooks", () => ({ useExpenseContextQuery: () => state.context }));
 const item: SupervisorReportWorkItem = { id: "o", reportId: null, projectId: "p", projectName: "Tower", areaId: "a", areaCode: "A", areaName: "Lobby", reportDate: "2026-01-05", status: "MISSING", action: "CREATE_REPORT", canCreate: true, blockedReason: null, requiredReportDate: null, wouldBeLate: true };
 const meta = { page: 1, pageSize: 10, totalItems: 20, totalPages: 2, hasPreviousPage: false, hasNextPage: true };
 describe("Supervisor pending report obligations", () => {
-  beforeEach(() => { Object.assign(state, { data: undefined, isError: false, isLoading: false, isFetching: false, error: null }); });
+  beforeEach(() => { Object.assign(state, { context: { data: undefined }, data: undefined, isError: false, isLoading: false, isFetching: false, error: null }); });
   it("links a ready obligation and explains locked prerequisites", () => {
     const view = render(<ReportObligationCard item={item} />);
     expect(screen.getByRole("link", { name: "Buat Laporan" })).toHaveAttribute("href", "/fields/supervisor/reports/new?areaId=a&date=2026-01-05");
@@ -28,10 +29,15 @@ describe("Supervisor pending report obligations", () => {
     fireEvent.click(screen.getByRole("button", { name: /berikut/i }));
     expect(state.hook).toHaveBeenLastCalledWith({ status: "ALL", page: 2, pageSize: 10 });
   });
-  it("shows empty/error states and disables refresh while fetching", () => {
+  it("shows empty/error states, preparing notice, and disables refresh while fetching", () => {
     state.data = { data: [], meta };
     const view = render(<SupervisorReportObligationsContent />);
     expect(screen.getByText("Tidak ada laporan yang perlu ditindaklanjuti")).toBeVisible();
+    state.context = { data: { active: null, history: [], preparing: { project: { id: "p", code: "P", name: "Kedai Ahmed" }, area: { id: "a", code: "A", name: "Dapur" } } } };
+    view.rerender(<SupervisorReportObligationsContent />);
+    expect(screen.getByText("Proyek masih berstatus Persiapan")).toBeVisible();
+    expect(screen.getByText(/Proyek Kedai Ahmed masih berstatus Persiapan/)).toBeVisible();
+    state.context = { data: undefined };
     Object.assign(state, { data: undefined, isError: true, error: new Error("Offline") });
     view.rerender(<SupervisorReportObligationsContent />);
     expect(screen.getByLabelText("Jumlah laporan tertunda")).toHaveTextContent("—");

@@ -31,6 +31,10 @@ describe("Supervisor finance pages", () => {
     state.context.data = { active: null, history: [] };
     const view = render(<SupervisorExpenseNewPage />);
     expect(screen.getByText("Tidak ada penugasan aktif")).toBeVisible();
+    state.context.data = { active: null, history: [], preparing: active };
+    view.rerender(<SupervisorExpenseNewPage />);
+    expect(screen.getByText("Proyek masih berstatus Persiapan")).toBeVisible();
+    expect(screen.getByText(/Proyek Tower masih berstatus Persiapan/)).toBeVisible();
     state.context.data = { active, history: [] };
     view.rerender(<SupervisorExpenseNewPage />);
     expect(screen.getByText("Expense editor")).toBeVisible(); expect(state.form).toHaveBeenCalledWith(active);
@@ -38,10 +42,14 @@ describe("Supervisor finance pages", () => {
     view.rerender(<SupervisorExpenseNewPage />);
     fireEvent.click(screen.getByRole("button", { name: /coba/i })); expect(state.context.refetch).toHaveBeenCalledOnce();
   });
-  it("shows active, historical and empty contexts", () => {
+  it("shows active, historical, preparing and empty contexts", () => {
     state.context.data = { active, history: [] };
     const view = render(<SupervisorFinancePage />);
     expect(screen.getByText("Active summary")).toBeVisible();
+    state.context.data = { active: null, history: [], preparing: active };
+    view.rerender(<SupervisorFinancePage />);
+    expect(screen.getByRole("status")).toHaveTextContent("Proyek Tower masih berstatus Persiapan.");
+    expect(screen.queryByText("Belum ada pengeluaran yang dapat ditampilkan.")).not.toBeInTheDocument();
     state.context.data = { active: null, history: [active] };
     view.rerender(<SupervisorFinancePage />);
     expect(screen.getByText("Historical summary")).toBeVisible();

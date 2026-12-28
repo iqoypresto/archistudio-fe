@@ -7,12 +7,15 @@ import { SupervisorAsyncStateView as AsyncStateView } from "@/workspaces/fields/
 import { Button } from "@/shared/components/ui/button";
 import { SupervisorPagination } from "@/workspaces/fields/supervisor/components/SupervisorPagination";
 import { SupervisorContentSkeleton } from "../../../../components/SupervisorContentSkeleton";
+import { useExpenseContextQuery } from "@/workspaces/fields/supervisor/features/finance/hooks/expense.hooks";
 import { useMyReportWorkItemsQuery } from "@/workspaces/fields/supervisor/features/reports/hooks/use-report-obligations";
 import { ReportObligationCard } from "./ReportObligationCard";
 
 export function SupervisorReportObligationsContent() {
   const [page, setPage] = useState(1);
   const workItemsQuery = useMyReportWorkItemsQuery({ status: "ALL", page, pageSize: 10 });
+  const contextQuery = useExpenseContextQuery();
+  const preparingProject = contextQuery.data && !contextQuery.data.active ? contextQuery.data.preparing?.project : null;
   const isRefreshing = workItemsQuery.isFetching;
 
   function refreshList() {
@@ -42,8 +45,10 @@ export function SupervisorReportObligationsContent() {
           isEmpty={(result) => result.data.length === 0}
           onRetry={() => void workItemsQuery.refetch()}
           loadingFallback={<SupervisorContentSkeleton variant="reports" />}
-          emptyTitle="Tidak ada laporan yang perlu ditindaklanjuti"
-          emptyDescription="Semua kewajiban telah dipenuhi. Laporan terkirim tersedia di Riwayat."
+          emptyTitle={preparingProject ? "Proyek masih berstatus Persiapan" : "Tidak ada laporan yang perlu ditindaklanjuti"}
+          emptyDescription={preparingProject
+            ? `Proyek ${preparingProject.name} masih berstatus Persiapan. Laporan harian dan pengeluaran dibuka setelah Owner mengubah status menjadi Berjalan.`
+            : "Semua kewajiban telah dipenuhi. Laporan terkirim tersedia di Riwayat."}
         >
           {(result) => (
             <div className="space-y-3">

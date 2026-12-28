@@ -17,6 +17,7 @@ export interface ProjectListItem {
   location: string;
   clientName: string;
   startDate: string;
+  operationalStartDate?: string | null;
   endDate: string | null;
   status: ProjectStatus;
   timezone: string;
@@ -64,6 +65,7 @@ export interface UpdateProjectPayload {
   location?: string;
   clientName?: string;
   startDate?: string;
+  operationalStartDate?: string | null;
   endDate?: string | null;
   status?: ProjectStatus;
   timezone?: string;
