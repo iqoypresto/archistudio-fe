@@ -16,6 +16,10 @@ export const projectApi = {
     const response = await api.get<ApiResponse<ProjectStorageStatus>>(`/office/projects/${encodeURIComponent(id)}/storage-status`, { signal });
     return response.data.data;
   },
+  async ensureStorage(id: string, signal?: AbortSignal): Promise<ProjectStorageStatus> {
+    const response = await api.post<ApiResponse<ProjectStorageStatus>>(`/office/projects/${encodeURIComponent(id)}/storage-ensure`, undefined, { signal });
+    return response.data.data;
+  },
   /** Mengambil daftar project berpaginasi lintas seluruh status (US-04, CR-06.9). */
   async getProjects(
     params?: ProjectFilterParams,

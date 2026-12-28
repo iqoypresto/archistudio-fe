@@ -65,7 +65,7 @@ export function ProjectStorageGate({ projectId, children }: { projectId: string;
         {status?.attemptCount !== undefined && status.attemptCount > 0 && !query.isError && <p className="text-sm text-text-secondary">Percobaan penyiapan: {status.attemptCount}.</p>}
         {nextRetry && !query.isError && <p className="text-sm text-text-secondary">Percobaan berikutnya: <time dateTime={status?.nextRetryAt ?? undefined}>{nextRetry}</time>.</p>}
         {status?.takingLonger && !needsHelp && <p className="text-sm text-text-secondary">{status.jobStatus === "PENDING"
-          ? "Antrean belum mulai diproses lebih lama dari biasanya. Minta pengelola memeriksa layanan penyiapan folder."
+          ? "Penyiapan masih menunggu giliran. Biarkan halaman ini terbuka atau coba cek lagi beberapa saat."
           : "Penyiapan lebih lama dari biasanya. Anda boleh kembali; pemeriksaan dilanjutkan saat project ini dibuka lagi."}</p>}
       </div>
       {!query.isError && !needsHelp && status?.jobStatus !== "RETRY_WAIT" && <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />}

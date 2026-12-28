@@ -10,4 +10,5 @@ export interface ProjectStorageStatus {
   attemptCount?: number;
   nextRetryAt?: string | null;
   problem?: "FOLDER_UNAVAILABLE" | "DRIVE_AUTH" | "DRIVE_ACCESS" | "DRIVE_TEMPORARY" | "STORAGE_CHECK_REQUIRED" | null;
+  progressed?: boolean;
 }
