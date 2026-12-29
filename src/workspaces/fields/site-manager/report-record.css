@@ -11,9 +11,9 @@
 .manager-record-meta { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--sm-space-2); }
 .manager-record-meta > p { flex: 1; min-width: 0; color: var(--sm-muted); font-size: var(--sm-text-meta); line-height: 1.6; overflow-wrap: anywhere; }
 .manager-record-meta > .manager-record-status { flex-shrink: 0; max-width: 50%; }
-.site-manager-shell .manager-record-status { height: auto; max-width: 100%; padding: var(--sm-space-1) var(--sm-space-2); gap: var(--sm-space-1); background: var(--sm-accent-soft); color: var(--sm-secondary); font-size: var(--sm-text-meta); font-weight: 600; white-space: normal; }
-.site-manager-shell .manager-record-status.manager-record-status-late { background: var(--sm-danger-bg); color: var(--sm-danger); }
-.site-manager-shell .manager-record-status.manager-record-status-on-time { background: var(--sm-green-bg); color: var(--sm-green); }
+.site-manager-shell .manager-record-status { height: auto; max-width: 100%; padding: var(--sm-space-1) var(--sm-space-2); gap: var(--sm-space-1); border: 1px solid var(--sm-rule); background: var(--sm-paper); color: var(--sm-accent); font-size: var(--sm-text-meta); font-weight: 600; white-space: normal; }
+.site-manager-shell .manager-record-status.manager-record-status-late { border-color: transparent; background: var(--sm-danger-bg); color: var(--sm-danger); }
+.site-manager-shell .manager-record-status.manager-record-status-on-time { border-color: transparent; background: var(--sm-green-bg); color: var(--sm-green); }
 .manager-record-status svg { width: var(--sm-space-4); height: var(--sm-space-4); flex-shrink: 0; }
 .manager-record-summary > h2 { color: var(--sm-ink); font-size: var(--sm-text-page-title); font-weight: 700; line-height: 1.4; }
 .manager-record-period { display: flex; align-items: center; gap: var(--sm-space-3); padding: var(--sm-space-3); border: 1px solid var(--sm-rule); border-radius: var(--sm-radius-control); background: var(--sm-paper); }
@@ -99,6 +99,9 @@
 .manager-spv-info-heading h2 { flex: 1 1 140px; min-width: 0; font-size: 22px; font-weight: 700; line-height: 1.3; color: var(--sm-ink); overflow-wrap: anywhere; }
 .manager-spv-info-meta { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 4px var(--sm-space-3); font-size: 15px; line-height: 1.45; color: var(--sm-secondary); }
 .manager-spv-info-meta time { flex-shrink: 0; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.manager-routine-info-meta { flex-direction: column; align-items: flex-start; gap: 4px; }
+.manager-routine-period { color: var(--sm-secondary); font-size: 14.5px; line-height: 1.45; }
+.manager-routine-period-label { font-weight: 500; color: var(--sm-muted); }
 .manager-spv-info-sender { display: grid; gap: 4px; padding: 18px 18px 14px; }
 .manager-spv-info-sender-copy { display: grid; gap: 4px; min-width: 0; }
 .manager-spv-info-sender-copy h3 { font-size: 17px; line-height: 1.4; font-weight: 400; color: var(--sm-secondary); overflow-wrap: anywhere; }
@@ -119,10 +122,10 @@
 .site-manager-shell .manager-record-documentation .manager-record-photo { background: var(--sm-canvas); border: 1px solid var(--sm-rule); }
 
 /* Warm-dark SM Photo Viewer (seragam dengan Keuangan SM) */
-.site-manager-portal.manager-photo-viewer[data-slot="dialog-content"] { display: flex; flex-direction: column; width: min(100%, 448px); max-width: 448px; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; box-shadow: none; padding: max(28px, calc(env(safe-area-inset-top) + 18px)) 20px max(20px, env(safe-area-inset-bottom)); gap: 12px; overflow: hidden; background: #191510; color: #fff8f2; }
+.site-manager-portal.manager-photo-viewer[data-slot="dialog-content"] { display: flex; flex-direction: column; width: min(100%, 448px); max-width: 448px; height: 100dvh; max-height: 100dvh; border-radius: 0; border: 0; box-shadow: none; padding: max(28px, calc(env(safe-area-inset-top) + 18px)) 20px max(20px, env(safe-area-inset-bottom)); gap: 16px; overflow: hidden; background: #191510; color: #fff8f2; }
 .site-manager-portal.manager-photo-viewer [data-slot="dialog-close"] { top: max(24px, calc(env(safe-area-inset-top) + 14px)); right: 16px; width: 44px; height: 44px; border-radius: 50%; background: #36302a; color: #fff8f2; border: 0; }
 .site-manager-portal.manager-photo-viewer [data-slot="dialog-close"]:hover { background: #4b4036; }
-.manager-photo-viewer-header { padding-right: 52px; gap: 4px; flex-shrink: 0; }
+.manager-photo-viewer-header { min-height: 44px; padding-right: 56px; gap: 4px; justify-content: center; flex-shrink: 0; }
 .manager-photo-viewer-header [data-slot="dialog-title"] { font-size: 20px; color: #fff8f2; }
 .manager-photo-viewer-header [data-slot="dialog-description"] { font-size: 13.5px; line-height: 1.45; color: #c7b8ac; }
 .manager-photo-viewer-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 600; color: #e7e3dc; flex-shrink: 0; }
