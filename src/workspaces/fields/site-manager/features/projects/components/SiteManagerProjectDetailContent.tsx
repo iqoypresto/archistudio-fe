@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, FileImage, HardHat, MapPin, MessageSquareText } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, CalendarOff, ChevronRight, FileImage, HardHat, MapPin, MessageSquareText } from "lucide-react";
 import { ManagerAsyncStateView } from "@/workspaces/fields/site-manager/shell/ManagerAsyncStateView";
 import { Badge } from "@/shared/components/ui/badge";
 import { Card, CardContent } from "@/shared/components/ui/card";
@@ -43,6 +43,24 @@ export function SiteManagerProjectDetailContent({ projectId }: { projectId: stri
                   <span><MapPin aria-hidden />{p.areaCount} Area</span>
                   <span><HardHat aria-hidden />{p.supervisorCount} Supervisor</span>
                 </div>
+                <dl className="manager-project-meta-list">
+                  <div>
+                    <dt><BriefcaseBusiness aria-hidden /><span>Klien</span></dt>
+                    <dd>{p.clientName || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt><MapPin aria-hidden /><span>Lokasi</span></dt>
+                    <dd>{p.location || "—"}</dd>
+                  </div>
+                  <div>
+                    <dt><CalendarDays aria-hidden /><span>Mulai Berjalan</span></dt>
+                    <dd>{p.operationalStartDate ? formatIdDate(p.operationalStartDate) : "Belum dimulai"}</dd>
+                  </div>
+                  <div>
+                    <dt><CalendarOff aria-hidden /><span>Hari Libur Rutin</span></dt>
+                    <dd>{p.routineHolidayLabels?.length ? p.routineHolidayLabels.join(", ") : "Tidak ada"}</dd>
+                  </div>
+                </dl>
               </CardContent>
             </Card>
 
