@@ -19,7 +19,7 @@ describe("ManagerReportSuccessOverlay", () => {
     const onClose = vi.fn();
     const { rerender } = render(<ManagerReportSuccessOverlay submittedAtLabel="23 Des 2026, 16.30" areaLabel="Area Barat" photoCount={4} onClose={onClose} />);
     expect(screen.getByRole("heading", { name: "Laporan Terkirim!" })).toBeInTheDocument();
-    expect(screen.getByRole("status")).toHaveTextContent("telah sukses disimpan");
+    expect(screen.getByRole("status")).toHaveTextContent("Laporan dan foto dokumentasi berhasil dikirim.");
     expect(screen.getByText("Area Barat")).toBeInTheDocument();
     expect(screen.getByText("4 Foto Dokumentasi")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Kembali ke Daftar Laporan" }));

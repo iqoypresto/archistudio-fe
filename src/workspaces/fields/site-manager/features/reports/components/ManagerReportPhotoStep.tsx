@@ -137,7 +137,7 @@ export function ManagerReportPhotoStep({
                           const file = e.target.files?.[0];
                           if (!file) return;
                           if (!validateManagerFile(file)) {
-                            onError("Format/ukuran foto tidak sesuai.");
+                            onError("Foto harus JPG, PNG, atau WebP (maks. 5 MB).");
                             return;
                           }
                           onChange(current => current.map(x => x.id === p.id ? { ...x, file, name: file.name, storedFileId: undefined } : x));

@@ -118,7 +118,7 @@ describe("manager finance display components", () => {
   it("renders project totals and area summaries, including supervisor fallbacks", () => {
     const onArea = vi.fn(); const onTransactions = vi.fn();
     render(<><ManagerFinanceTotal data={summary} /><SummaryPanel data={summary} onArea={onArea} onTransactions={onTransactions} /></>);
-    expect(screen.getByText("Total Proyek · Seluruh area berizin")).toBeInTheDocument();
+    expect(screen.getByText("Total Proyek · Semua Area")).toBeInTheDocument();
     expect(screen.getByText("3 transaksi")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Rekap per Area/ })).toHaveTextContent("2");
     expect(screen.getByText("Dicatat oleh: Ayu, Bima")).toBeInTheDocument();

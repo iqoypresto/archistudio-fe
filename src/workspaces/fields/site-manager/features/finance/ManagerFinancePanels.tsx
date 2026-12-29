@@ -42,7 +42,7 @@ function AreaPanel({ page }: { page: Page }) {
   return <>
     {(valid || context.isLoading) && <ManagerAsyncStateView skeleton="finance" {...summary} isLoading={context.isLoading || summary.isLoading} onRetry={() => void summary.refetch()}>
       {data => {
-        const contribution = projectSummary.data ? `${projectSummary.data.areaBreakdown.find(a => a.areaId === detailAreaId)?.percentage ?? 0}% dari cakupan proyek` : undefined;
+        const contribution = projectSummary.data ? `${projectSummary.data.areaBreakdown.find(a => a.areaId === detailAreaId)?.percentage ?? 0}% dari total proyek` : undefined;
         const subtitle = data.areaBreakdown[0]?.supervisors.length ? `Dicatat oleh: ${data.areaBreakdown[0].supervisors.map(s => s.name).join(", ")}` : "Tidak ada pengeluaran tercatat pada minggu ini.";
         return <ManagerFinanceTotal key={`${scope.projectId}-${scope.weekStart}-${detailAreaId}`} data={data} title={`Total ${area?.name ?? "Area"}`} contribution={contribution} subtitle={subtitle} />;
       }}

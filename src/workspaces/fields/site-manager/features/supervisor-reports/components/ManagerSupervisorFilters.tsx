@@ -36,7 +36,7 @@ export function ManagerSupervisorFilters({ areas, areaId, reportDate, onChange, 
       <div className="manager-filter-heading"><DrawerTitle>{mode === "area" ? "Filter Area" : "Filter Tanggal Laporan"}</DrawerTitle>
         <DrawerClose render={<Button type="button" variant="ghost" size="icon" />} aria-label="Tutup filter laporan Supervisor"><X aria-hidden /></DrawerClose>
       </div>
-      <DrawerDescription>{mode === "area" ? "Pilih area untuk melihat laporan Supervisor. Kode project ditampilkan pada setiap area." : "Pilih tanggal laporan Supervisor yang ingin ditampilkan."}</DrawerDescription>
+      <DrawerDescription>{mode === "area" ? "Pilih area untuk melihat laporan Supervisor. Kode proyek ditampilkan di setiap area." : "Pilih tanggal laporan Supervisor yang ingin ditampilkan."}</DrawerDescription>
       {mode === "area" ? <div className="manager-filter-options" aria-label="Pilihan area">
         <Button type="button" variant="outline" aria-pressed={!areaId} disabled={pending} onClick={() => void apply({ areaId: undefined })}><span>Semua Area</span>{!areaId && <Check aria-hidden />}</Button>
         {areas.map(area => <Button key={area.id} type="button" variant="outline" aria-pressed={area.id === areaId} disabled={pending} onClick={() => void apply({ areaId: area.id })}>

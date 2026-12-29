@@ -53,7 +53,7 @@ describe("Manager PDF download dialog", () => {
   });
   it.each([
     [{ loaded: 0, total: null, percentage: null }, "Menyiapkan PDF", null],
-    [{ loaded: 512, total: null, percentage: null }, "Mengunduh PDF", "512 B diterima"],
+    [{ loaded: 512, total: null, percentage: null }, "Mengunduh PDF", "512 B terunduh"],
     [{ loaded: 1024, total: 2048, percentage: 50 }, "Mengunduh PDF", "1 KB dari 2 KB"],
     [{ loaded: 1048576, total: 2097152, percentage: 50 }, "Mengunduh PDF", "1 MB dari 2 MB"],
   ] as const)("shows preparation or byte progress %j", (transfer, title, progress) => {

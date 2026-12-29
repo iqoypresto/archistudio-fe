@@ -26,7 +26,7 @@ export function ManagerAccount() {
         <div><dt>Telepon</dt><dd>{identity?.phone || "Belum diisi"}</dd></div>
         <div><dt>Penugasan</dt><dd className="manager-assignment-value">
           <ManagerAsyncStateView skeleton="control" isLoading={assignments.isLoading} isPlaceholderData={assignments.isPlaceholderData} isFetching={assignments.isFetching} isError={assignments.isError} error={assignments.error} data={assignments.data} onRetry={() => void assignments.refetch()} loadingFallback={<Skeleton className="h-5 w-28" />} emptyTitle="Belum tersedia">
-            {data => `${data.summary.projectCount} Project · ${data.summary.areaCount} Area`}
+            {data => `${data.summary.projectCount} Proyek · ${data.summary.areaCount} Area`}
           </ManagerAsyncStateView>
         </dd></div></dl>
     </CardContent></Card>

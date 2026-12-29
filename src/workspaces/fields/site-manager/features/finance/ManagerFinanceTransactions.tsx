@@ -32,8 +32,8 @@ export function ManagerFinanceTransactions({ items, hideArea = false }: { items:
       {item.description && <p className="manager-finance-tx-note">{item.description}</p>}
       <div className="manager-finance-tx-footer">
         <div className="manager-finance-thumbnails">{photos.slice(0, 3).map((photo, index) => <button key={photo.storedFileId} type="button" aria-label={`Lihat bukti ${index + 1} dari ${photos.length}`} onClick={() => setSelection({ transaction, photo: index })}>
-          <StoredFileImage contentPath={photo.contentPath} variant="thumb" alt={`Thumbnail bukti ${index + 1}`} className="manager-finance-thumbnail" fallbackClassName="manager-finance-thumbnail is-loading" />{index === 2 && photos.length > 3 && <span>+{photos.length - 3}</span>}
-        </button>)}{!photos.length && <span>0 foto bukti</span>}</div>
+          <StoredFileImage contentPath={photo.contentPath} variant="thumb" alt={`Pratinjau bukti ${index + 1}`} className="manager-finance-thumbnail" fallbackClassName="manager-finance-thumbnail is-loading" />{index === 2 && photos.length > 3 && <span>+{photos.length - 3}</span>}
+        </button>)}{!photos.length && <span>Belum ada foto</span>}</div>
         <Button variant="outline" className="manager-finance-proof" disabled={!photos.length} onClick={() => setSelection({ transaction, photo: 0 })}><ImageIcon aria-hidden /><span>Lihat Bukti</span><span className="manager-finance-count-badge">{photos.length}</span></Button>
       </div>
     </CardContent></Card></li>;

@@ -103,8 +103,8 @@ describe("site manager home surfaces", () => {
     fireEvent.click(screen.getByRole("button", { name: "Kapan batas kirim Laporan Rutin?" }));
     expect(screen.getByText(/paling lambat Sabtu pukul 18\.00 WIB/)).toBeInTheDocument();
     expect(screen.getByText("Chat WhatsApp Admin").closest("a")).toHaveAttribute("href", "https://wa.me/6281234567890");
-    expect(screen.getByText("Telepon Support Office").closest("a")).toHaveAttribute("href", "tel:+6281234567890");
-    expect(screen.getByText("Nomor kontak sementara (dummy).")).toBeInTheDocument();
+    expect(screen.getByText("Telepon Tim Office").closest("a")).toHaveAttribute("href", "tel:+6281234567890");
+    expect(screen.getByText("Nomor kontak sementara.")).toBeInTheDocument();
   });
 
   it("renders account identity fallbacks, profile status, assignment values, and retries", () => {
@@ -115,7 +115,7 @@ describe("site manager home surfaces", () => {
     expect(screen.getByText("DP")).toBeInTheDocument();
     expect(screen.getByText("dina")).toBeInTheDocument();
     expect(screen.getByText("Belum diisi")).toBeInTheDocument();
-    expect(screen.getByText("1 Project · 2 Area")).toBeInTheDocument();
+    expect(screen.getByText("1 Proyek · 2 Area")).toBeInTheDocument();
     state.profile = { name: "Rina", username: "rina", phone: "08123", isActive: false };
     view.rerender(<ManagerAccount />);
     expect(screen.getByText("Site Manager · Tidak aktif")).toBeInTheDocument();
