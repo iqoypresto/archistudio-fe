@@ -78,7 +78,7 @@ describe("ManagerRoutineReportSummary", () => {
 
   it("renders urgent event date and fallback label", () => {
     render(<ManagerRoutineReportSummary report={{ ...routine, type: "URGENT", typeLabel: "Mendesak", statusTone: "late", statusLabel: "Terlambat", periodLabel: null, eventDate: null }} />);
-    expect(screen.getByText("Tanggal Kejadian")).toBeInTheDocument();
+    expect(screen.getByText(/Tanggal Kejadian:/)).toBeInTheDocument();
     expect(screen.getByText("Tanggal kejadian tidak tersedia")).toBeInTheDocument();
     expect(screen.getByText("Terlambat")).toBeInTheDocument();
   });

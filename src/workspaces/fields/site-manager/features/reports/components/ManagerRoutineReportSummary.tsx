@@ -1,32 +1,47 @@
-import { CalendarDays, CheckCircle2, Clock3, UserRound } from "lucide-react";
+import { CheckCircle2, Clock3 } from "lucide-react";
 import { Badge } from "@/shared/components/ui/badge";
 import type { SiteManagerReportListItem } from "../types/site-manager-report.types";
+
+function formatDisplaySubmittedAt(label?: string | null) {
+  if (!label) return null;
+  return label.replace(/\s·\s/, ", ");
+}
 
 export function ManagerRoutineReportSummary({ report }: { report: SiteManagerReportListItem }) {
   const urgent = report.type === "URGENT";
   const StatusIcon = report.statusTone === "late" ? Clock3 : CheckCircle2;
-  const initials = report.author?.name.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join("").toUpperCase();
-  return <>
-    <section className="manager-record-summary" aria-labelledby="manager-routine-area">
-      <div className="manager-record-meta">
-        <p>{report.area.project.code} · {report.area.code} · {report.typeLabel}</p>
-        <Badge className={`manager-record-status ${report.statusTone === "late" ? "manager-record-status-late" : report.statusTone === "on-time" ? "manager-record-status-on-time" : ""}`}><StatusIcon aria-hidden />{report.statusLabel}</Badge>
+  const dateText = urgent
+    ? (report.periodLabel ?? "Tanggal kejadian tidak tersedia")
+    : (report.periodLabel ? `Minggu ${report.periodLabel}` : "Periode tidak tersedia");
+  const sentLabel = formatDisplaySubmittedAt(report.submittedAtLabel);
+
+  return (
+    <section className="manager-record-card manager-spv-info-card" aria-labelledby="manager-routine-area">
+      <div className="manager-spv-info-top">
+        <div className="manager-spv-info-heading">
+          <h2 id="manager-routine-area">{report.area.name}</h2>
+          <Badge className={`manager-record-status ${report.statusTone === "late" ? "manager-record-status-late" : report.statusTone === "on-time" ? "manager-record-status-on-time" : ""}`}>
+            <StatusIcon aria-hidden />{report.statusLabel}
+          </Badge>
+        </div>
+        <div className="manager-spv-info-meta manager-routine-info-meta">
+          <span>{report.area.project.name}</span>
+          <span className="manager-routine-period">
+            {urgent && <span className="manager-routine-period-label">Tanggal Kejadian: </span>}
+            <time dateTime={(urgent ? report.eventDate : undefined) ?? undefined}>{dateText}</time>
+          </span>
+        </div>
       </div>
-      <h2 id="manager-routine-area">{report.area.name}</h2>
-      {urgent ? <div className="manager-record-period manager-record-event">
-        <CalendarDays aria-hidden /><p>Tanggal Kejadian</p><span>Mendesak</span>
-        <time dateTime={report.eventDate ?? undefined}>{report.periodLabel ?? "Tanggal kejadian tidak tersedia"}</time>
-      </div> : <div className="manager-record-period"><CalendarDays aria-hidden /><p>{report.periodLabel ? `Minggu ${report.periodLabel}` : "Periode tidak tersedia"}</p><span>Rutin</span></div>}
+
+      <div className="manager-spv-info-sender">
+        <div className="manager-spv-info-sender-copy">
+          <h3><span>Pengirim: </span><strong>{report.author?.name || "Pengirim tidak tersedia"}</strong></h3>
+          <p className="manager-spv-sender-meta">
+            <span>Site Manager</span>
+            {sentLabel ? <time dateTime={report.submittedAt}>Dikirim {sentLabel}</time> : <span>Waktu kirim tidak tersedia</span>}
+          </p>
+        </div>
+      </div>
     </section>
-    <section className="manager-record-sender manager-sender-card" aria-label="Pengirim dan informasi laporan Site Manager">
-      <div className="manager-record-author"><span className="manager-record-avatar" aria-hidden>{initials || <UserRound />}</span><div>
-        <h3>{report.author?.name || "Pengirim tidak tersedia"}</h3>
-        <p className="manager-sender-meta"><span>Site Manager</span><span aria-hidden>·</span><time dateTime={report.submittedAt}>{report.submittedAtLabel}</time></p>
-      </div></div>
-      <dl className="manager-sender-facts">
-        <div><dt>Project</dt><dd><span aria-hidden>:</span><span>{report.area.project.name}</span></dd></div>
-        <div><dt>Area</dt><dd><span aria-hidden>:</span><span>{report.area.name}</span></dd></div>
-      </dl>
-    </section>
-  </>;
+  );
 }

@@ -14,7 +14,7 @@ vi.mock("@/workspaces/fields/site-manager/shell/ManagerAsyncStateView", () => ({
   ManagerAsyncStateView: ({ data, isError, onRetry, children, emptyTitle }: { data?: SiteManagerReportListItem; isError: boolean; onRetry: () => void; children: (report: SiteManagerReportListItem) => ReactNode; emptyTitle?: string }) => isError && !state.backgroundError ? <button onClick={onRetry}>Retry detail</button> : data ? <>{children(data)}</> : <p>{emptyTitle}</p>,
 }));
 vi.mock("../ManagerReportRecord", () => ({ ManagerReportRecord: ({ children, onBack }: { children: ReactNode; onBack: () => void }) => <article><button onClick={onBack}>Back to history</button>{children}</article> }));
-vi.mock("../ManagerRoutineReportDetail", () => ({ ManagerRoutineReportDetail: ({ report, surface, onBack }: { report: SiteManagerReportListItem; surface: string; onBack: () => void }) => <div><p>{report.id} on {surface}</p><button onClick={onBack}>Back from detail</button></div> }));
+vi.mock("../ManagerRoutineReportDetail", () => ({ ManagerRoutineReportDetail: ({ report, onBack }: { report: SiteManagerReportListItem; onBack: () => void }) => <div><p>{report.id} detail</p><button onClick={onBack}>Back from detail</button></div> }));
 
 const report = { id: "report-1" } as SiteManagerReportListItem;
 
@@ -27,7 +27,7 @@ describe("SiteManagerReportDetail", () => {
 
   it("renders the report on the default field surface and routes back", () => {
     render(<SiteManagerReportDetail reportId="report-1" />);
-    expect(screen.getByText("report-1 on fields/site-manager")).toBeInTheDocument();
+    expect(screen.getByText("report-1 detail")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Back from detail" }));
     expect(state.push).toHaveBeenCalledWith("/fields/site-manager/reports?tab=history");
   });
@@ -36,7 +36,7 @@ describe("SiteManagerReportDetail", () => {
     state.query.isError = true;
     state.backgroundError = true;
     render(<SiteManagerReportDetail reportId="report-1" />);
-    expect(screen.getByText("report-1 on fields/site-manager")).toBeInTheDocument();
+    expect(screen.getByText("report-1 detail")).toBeInTheDocument();
   });
 
   it("uses the error view for field data when the error is not a background refresh", () => {
