@@ -42,13 +42,15 @@ vi.mock("@/shared/components/ui/tabs", () => ({
 function projectSummary(overrides: Partial<ManagedProjectSummary> = {}): ManagedProjectSummary {
   return { id: "project-1", code: "P-01", name: "Project Satu", status: "BERJALAN", areaCount: 2, supervisorCount: 2, unassignedSupervisorCount: 0, ...overrides };
 }
-function managedProject(): ManagedProject {
+function managedProject(overrides: Partial<ManagedProject> = {}): ManagedProject {
   return {
     ...projectSummary(), drawingCount: 3, commsCount: 4,
+    clientName: "PT Karya Jaya", location: "Jl. Sudirman No. 12", operationalStartDate: "2026-01-10", routineHolidays: [0], routineHolidayLabels: ["Minggu"],
     areas: [
       { assignmentId: "a1", startsOn: "2026-01-01", endsOn: null, area: { id: "area-1", code: "A-01", name: "Area Satu", project: { id: "project-1", code: "P-01", name: "Project Satu", status: "BERJALAN", timezone: "Asia/Jakarta" } }, supervisor: { id: "s1", name: "Ayu" } },
       { assignmentId: "a2", startsOn: "2026-02-01", endsOn: null, area: { id: "area-2", code: "A-02", name: "Area Dua", project: { id: "project-1", code: "P-01", name: "Project Satu", status: "BERJALAN", timezone: "Asia/Jakarta" } }, supervisor: null },
     ],
+    ...overrides,
   };
 }
 function queryList(data: ManagedProjectSummary[] = [projectSummary()], meta: Record<string, unknown> = {}) {
@@ -112,11 +114,23 @@ describe("site manager project screens", () => {
     expect(screen.getByRole("heading", { name: "Project Satu" })).toBeInTheDocument();
     expect(screen.queryByText(/P-01/)).not.toBeInTheDocument();
     expect(screen.queryByText(/A-01/)).not.toBeInTheDocument();
+    expect(screen.getByText("PT Karya Jaya")).toBeInTheDocument();
+    expect(screen.getByText("Jl. Sudirman No. 12")).toBeInTheDocument();
+    expect(screen.getByText(/10 Jan 2026/)).toBeInTheDocument();
+    expect(screen.getByText("Minggu")).toBeInTheDocument();
     expect(screen.getByText("Area Satu")).toBeInTheDocument();
     expect(screen.getByText("Ayu")).toBeInTheDocument();
     expect(screen.getByText("Belum ditugaskan")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Drawing/ })).toHaveAttribute("href", "/fields/site-manager/projects/project-1/drawings");
     expect(screen.getByRole("link", { name: /Comms/ })).toHaveAttribute("href", "/fields/site-manager/projects/project-1/comms");
+  });
+
+  it("shows fallbacks when optional project metadata is missing", () => {
+    state.detailQuery = { isLoading: false, isError: false, data: managedProject({ clientName: null, location: null, operationalStartDate: null, routineHolidayLabels: [] }), refetch: vi.fn() };
+    render(<SiteManagerProjectDetailContent projectId="project-1" />);
+    expect(screen.getAllByText("—")).toHaveLength(2);
+    expect(screen.getByText("Belum dimulai")).toBeInTheDocument();
+    expect(screen.getByText("Tidak ada")).toBeInTheDocument();
   });
 
   it("retries project detail errors", () => {
