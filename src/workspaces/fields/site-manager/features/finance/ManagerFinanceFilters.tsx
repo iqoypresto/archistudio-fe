@@ -13,7 +13,7 @@ import type { ManagerFinanceSummary, ManagerFinanceScope } from "./api/manager-f
 const SORT_OPTIONS = [
   { value: "newest", label: "Terbaru", short: "Terbaru" },
   { value: "oldest", label: "Terlama", short: "Terlama" },
-  { value: "highest", label: "Nominal terbesar", short: "Terbesar" },
+  { value: "highest", label: "Nominal terbesar", short: "Nominal Terbesar" },
 ] as const;
 
 export function ManagerFinanceFilters({ data, scope, onChange }: { data?: ManagerFinanceSummary; scope: ManagerFinanceScope; onChange: (values: Record<string, string | undefined>) => void }) {
@@ -26,7 +26,7 @@ export function ManagerFinanceFilters({ data, scope, onChange }: { data?: Manage
   useManagerOverlayBack(open, () => setOpen(false));
 
   const selectedArea = data?.areaBreakdown.find(area => area.areaId === scope.areaId);
-  const areaLabel = selectedArea?.name ?? (scope.areaId ? "Area terpilih" : "Semua Area");
+  const areaLabel = selectedArea?.name ?? (scope.areaId ? "Area tidak ditemukan" : "Semua Area");
   const areaCount = selectedArea ? selectedArea.transactionCount : data?.transactionCount;
   const activeSort = scope.sortBy && scope.sortBy !== "newest" ? scope.sortBy : undefined;
   const activeFilterCount = (scope.category ? 1 : 0) + (activeSort ? 1 : 0);

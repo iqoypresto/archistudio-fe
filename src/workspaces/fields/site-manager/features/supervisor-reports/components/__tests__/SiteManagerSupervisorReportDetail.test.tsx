@@ -34,7 +34,7 @@ describe("SiteManagerSupervisorReportDetail", () => {
   it("renders the report, PDF action and detail sections", () => {
     render(<SiteManagerSupervisorReportDetail reportId="report-1" backHref="/reports" />);
     expect(screen.getByRole("link", { name: "Kembali ke Laporan Supervisor" })).toHaveAttribute("href", "/reports");
-    expect(screen.getByRole("button", { name: "Laporan Harian SPV: Area Barat" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Laporan Harian Supervisor: Area Barat" })).toBeInTheDocument();
     expect(screen.getByText("Informasi supervisor")).toBeInTheDocument();
     expect(screen.getByText("Narasi laporan")).toBeInTheDocument();
     expect(screen.getByText("1 photos")).toBeInTheDocument();

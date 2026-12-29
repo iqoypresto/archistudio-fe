@@ -48,7 +48,7 @@ describe("ManagerFinanceContextControls", () => {
     const view = render(<ManagerFinanceContextControls page={financePage} />);
     view.rerender(<ManagerFinanceContextControls page={page({ context: { isLoading: true, isFetching: true, isError: false, error: null, data: undefined, refetch: vi.fn() } })} />);
     expect(screen.getByRole("button", { name: "Project: Project Satu" })).toBeDisabled();
-    expect(screen.getByRole("status")).toHaveTextContent("Memuat cakupan periode");
+    expect(screen.getByRole("status")).toHaveTextContent("Memuat data periode");
   });
 
   it("retries failed context requests and reports an empty project scope", () => {
@@ -57,7 +57,7 @@ describe("ManagerFinanceContextControls", () => {
     fireEvent.click(screen.getByRole("button", { name: "Retry scope" }));
     expect(refetch).toHaveBeenCalledOnce();
     view.rerender(<ManagerFinanceContextControls page={page({ context: { isLoading: false, isFetching: false, isError: false, error: null, data: { projects: [], areas: [] }, refetch } })} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Tidak ada cakupan pada minggu ini");
+    expect(screen.getByRole("status")).toHaveTextContent("Belum ada data pada minggu ini");
   });
 
   it("hides project and week controls inside an area detail", () => {

@@ -9,7 +9,7 @@ export function ManagerReportContextStatus({ query }: { query: ReturnType<typeof
     const failure = managerContextFailure(query.error);
     return <div role="alert" className="rounded-lg border border-destructive p-3 text-sm">
       <p>{failure.message}</p>
-      <p>Konfirmasi belum tersedia sampai area dan periode berhasil diverifikasi.</p>
+      <p>Laporan belum bisa dikirim sampai area dan periode selesai dicek.</p>
       {failure.retryable ? <Button type="button" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>Coba lagi</Button>
         : <Link className="underline" href="/fields/site-manager/reports">Kembali ke daftar laporan</Link>}
     </div>;

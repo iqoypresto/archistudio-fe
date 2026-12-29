@@ -109,7 +109,7 @@ describe("ManagerFinanceContent", () => {
     render(<ManagerFinanceContent />);
 
     expect(screen.getByRole("heading", { name: "Detail Area" })).toBeInTheDocument();
-    expect(screen.getByTestId("finance-subtitle")).toHaveTextContent("Project ·");
+    expect(screen.getByTestId("finance-subtitle")).toHaveTextContent("Proyek ·");
     expect(screen.getByTestId("finance-export")).not.toHaveAttribute("data-project");
     expect(screen.getByTestId("finance-export")).not.toHaveAttribute("data-area");
     expect(screen.getByTestId("finance-export")).toHaveAttribute("data-count", "0");
@@ -127,7 +127,7 @@ describe("ManagerFinanceContent", () => {
     render(<ManagerFinanceContent />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("Periode tidak valid. Minggu harus dimulai hari Senin.");
-    fireEvent.click(screen.getByRole("button", { name: "Atur Ulang Cakupan" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset Filter" }));
     expect(mockedPage.change).toHaveBeenCalledWith({ projectId: "project-1", weekStart: undefined });
     expect(screen.getByTestId("finance-export")).toHaveAttribute("data-disabled", "true");
   });
@@ -142,8 +142,8 @@ describe("ManagerFinanceContent", () => {
 
     render(<ManagerFinanceContent />);
 
-    expect(screen.getByRole("alert")).toHaveTextContent("Project atau area tidak tersedia pada minggu ini.");
-    fireEvent.click(screen.getByRole("button", { name: "Atur Ulang Cakupan" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Proyek atau area tidak tersedia pada minggu ini.");
+    fireEvent.click(screen.getByRole("button", { name: "Reset Filter" }));
     expect(mockedPage.change).toHaveBeenCalledWith({ projectId: undefined, weekStart: undefined });
   });
 

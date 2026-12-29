@@ -23,17 +23,17 @@ export function ManagerReportTransferOverlay(props: Props) {
         <div className="manager-transfer-body" aria-busy={!unknown}>
           <ManagerReportUploadVisual />
           {!unknown && <strong className="manager-transfer-percentage">{progress.percentage}%</strong>}
-          <p role="status">{unknown ? error : saving ? "Menyimpan dan memastikan laporan…" : "Mengunggah data & foto dokumentasi…"}</p>
+          <p role="status">{unknown ? error : saving ? "Menyimpan dan memastikan laporan…" : "Mengirim laporan & foto…"}</p>
           {!unknown && <>
             <p className="manager-transfer-detail">{progress.ready} dari {progress.total} foto siap{progress.totalBytes > 0 && ` (${managerTransferSize(progress.uploadedBytes)} / ${managerTransferSize(progress.totalBytes)})`}</p>
             <div className="manager-transfer-track" role="progressbar" aria-label="Pengiriman laporan" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress.percentage}>
               <span style={{ transform: `scaleX(${progress.percentage / 100})` }} />
             </div>
           </>}
-          <p className="manager-transfer-detail">{unknown ? "Periksa status sebelum mengirim ulang agar laporan tidak terduplikasi." : "Mohon tetap buka aplikasi hingga proses selesai."}</p>
+          <p className="manager-transfer-detail">{unknown ? "Cek status dulu agar laporan tidak terkirim dua kali." : "Mohon tetap buka aplikasi hingga proses selesai."}</p>
         </div>
-        <footer>{unknown ? <Button type="button" disabled={checking} onClick={onCheck}>{checking ? "Memeriksa…" : "Periksa hasil pengiriman"}</Button>
-          : <Button type="button" variant="outline" className="manager-transfer-cancel" disabled={saving} onClick={onCancel}>{saving ? "Menunggu konfirmasi penyimpanan…" : "Batalkan Pengiriman"}</Button>}</footer>
+        <footer>{unknown ? <Button type="button" disabled={checking} onClick={onCheck}>{checking ? "Memeriksa…" : "Cek Status Pengiriman"}</Button>
+          : <Button type="button" variant="outline" className="manager-transfer-cancel" disabled={saving} onClick={onCancel}>{saving ? "Sedang menyimpan…" : "Batal"}</Button>}</footer>
       </>}
       {confirmation}
     </DialogContent>

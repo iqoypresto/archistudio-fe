@@ -164,7 +164,7 @@ describe("ManagerFinancePanels", () => {
     const financePage = page({ detailAreaId: "area-1" });
     render(<ManagerFinancePanels page={financePage} />);
 
-    expect(screen.getByTestId("finance-total")).toHaveTextContent("Total Area Satu: 12000 · 70% dari cakupan proyek");
+    expect(screen.getByTestId("finance-total")).toHaveTextContent("Total Area Satu: 12000 · 70% dari total proyek");
     expect(screen.getByText("Dicatat oleh: Budi")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /Transaksi Area/ })).toHaveTextContent("2");
     fireEvent.click(screen.getByRole("button", { name: "Sort from newest" }));
@@ -189,7 +189,7 @@ describe("ManagerFinancePanels", () => {
       context: { isLoading: false, isFetching: false, isError: false, error: null, data: undefined } as never,
       projectSummary: { isLoading: false, isFetching: false, isError: false, error: null, data: data({ areaBreakdown: [] }), refetch: vi.fn() } as never,
     })} />);
-    expect(screen.getByTestId("finance-total")).toHaveTextContent("Total Area: 12000 · 0% dari cakupan proyek");
+    expect(screen.getByTestId("finance-total")).toHaveTextContent("Total Area: 12000 · 0% dari total proyek");
 
     const errorPage = page({ detailAreaId: "area-1", summary: { isLoading: false, isFetching: false, isError: true, error: new Error("Area summary failed"), data: undefined, refetch } as never });
     view.rerender(<ManagerFinancePanels page={errorPage} />);

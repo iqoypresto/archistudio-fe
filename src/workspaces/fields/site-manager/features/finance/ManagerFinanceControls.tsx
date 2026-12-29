@@ -10,6 +10,6 @@ export function ManagerFinanceWeek({ weekStart, onShift }: { weekStart: string; 
   </div>;
 }
 export function ManagerFinanceProject({ context, projectId, onChange, disabled }: { disabled?: boolean; context: ManagerFinanceContext; projectId: string; onChange: (id: string) => void }) {
-  return <Select disabled={disabled} value={projectId} onValueChange={value => { if (value) onChange(value); }}><SelectTrigger className="manager-finance-project" aria-label="Project keuangan"><SelectValue>Project: {context.projects.find(p => p.id === projectId)?.name ?? "Pilih project"}</SelectValue></SelectTrigger>
+  return <Select disabled={disabled} value={projectId} onValueChange={value => { if (value) onChange(value); }}><SelectTrigger className="manager-finance-project" aria-label="Proyek keuangan"><SelectValue>Proyek: {context.projects.find(p => p.id === projectId)?.name ?? "Pilih proyek"}</SelectValue></SelectTrigger>
     <SelectContent className="manager-finance-select">{context.projects.map(p => <SelectItem key={p.id} value={p.id}>{p.code} · {p.name}</SelectItem>)}</SelectContent></Select>;
 }

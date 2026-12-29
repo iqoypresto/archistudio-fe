@@ -38,7 +38,7 @@ describe("ManagerFinanceTransactions", () => {
     expect(screen.getByText("Makan tim")).toBeInTheDocument();
     expect(screen.getByText("Makan")).toBeInTheDocument();
     expect(screen.getByText("+1")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Thumbnail bukti 3" })).toHaveAttribute("data-content-path", "/proof/3.jpg");
+    expect(screen.getByRole("img", { name: "Pratinjau bukti 3" })).toHaveAttribute("data-content-path", "/proof/3.jpg");
     fireEvent.click(screen.getByRole("button", { name: "Lihat bukti 2 dari 4" }));
     expect(screen.getByTestId("proof-viewer")).toHaveAttribute("data-selection", "0:1");
     fireEvent.click(screen.getByRole("button", { name: "Clear proof" }));
@@ -50,11 +50,11 @@ describe("ManagerFinanceTransactions", () => {
     const noProof = item({ id: "expense-2", category: "UNEXPECTED" as ExpenseItem["category"], proofStoredFileId: "", proofContentPath: "" });
     render(<ManagerFinanceTransactions items={[legacy, noProof]} hideArea />);
     expect(screen.queryByText("Area Satu")).not.toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Thumbnail bukti 1" })).toHaveAttribute("data-content-path", "/proof/old.jpg");
+    expect(screen.getByRole("img", { name: "Pratinjau bukti 1" })).toHaveAttribute("data-content-path", "/proof/old.jpg");
     const proofButtons = screen.getAllByRole("button", { name: /Lihat Bukti/ });
     expect(proofButtons[0]).toBeEnabled();
     expect(proofButtons[1]).toBeDisabled();
-    expect(screen.getByText("0 foto bukti")).toBeInTheDocument();
+    expect(screen.getByText("Belum ada foto")).toBeInTheDocument();
     fireEvent.click(proofButtons[0]!);
     expect(screen.getByTestId("proof-viewer")).toHaveAttribute("data-selection", "0:0");
   });

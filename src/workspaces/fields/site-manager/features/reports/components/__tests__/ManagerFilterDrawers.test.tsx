@@ -63,31 +63,31 @@ describe("ManagerProjectFilterDrawer", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Filter project: Villa Melati" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filter proyek: Villa Melati" }));
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByText("Pilih project untuk melihat riwayat laporan rutin dan mendesak.")).toBeInTheDocument();
+    expect(screen.getByText("Pilih proyek untuk melihat riwayat laporan rutin dan mendesak.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Villa Melati" })).toHaveAttribute("aria-pressed", "true");
     fireEvent.click(screen.getByRole("button", { name: "Villa Melati" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
     expect(onChange).not.toHaveBeenCalled();
 
-    fireEvent.click(screen.getByRole("button", { name: "Filter project: Villa Melati" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filter proyek: Villa Melati" }));
     fireEvent.click(screen.getByRole("button", { name: "Gedung Utama" }));
     await waitFor(() => expect(onChange).toHaveBeenCalledWith("project-2"));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Filter project: Villa Melati" }));
-    fireEvent.click(screen.getByRole("button", { name: "Reset Project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filter proyek: Villa Melati" }));
+    fireEvent.click(screen.getByRole("button", { name: "Reset Proyek" }));
     await waitFor(() => expect(onChange).toHaveBeenLastCalledWith(undefined));
   });
 
   it("shows project loading and error states and forwards retry", () => {
     const onRetry = vi.fn();
     render(<ManagerProjectFilterDrawer projects={[]} onChange={vi.fn()} loading failed onRetry={onRetry} />);
-    fireEvent.click(screen.getByRole("button", { name: "Filter project: Semua Project" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filter proyek: Semua Proyek" }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("Memuat daftar project");
-    expect(screen.getByRole("alert")).toHaveTextContent("Daftar project gagal dimuat.");
+    expect(screen.getByRole("status")).toHaveTextContent("Memuat daftar proyek");
+    expect(screen.getByRole("alert")).toHaveTextContent("Daftar proyek gagal dimuat.");
     fireEvent.click(screen.getByRole("button", { name: "Coba lagi" }));
     expect(onRetry).toHaveBeenCalledOnce();
   });
@@ -97,11 +97,11 @@ describe("ManagerProjectFilterDrawer", () => {
     mocks.closeOverlay.mockImplementation(() => new Promise<void>((resolve) => { resolveClose = resolve; }));
     const onChange = vi.fn();
     render(<ManagerProjectFilterDrawer projects={projects} projectId="project-1" onChange={onChange} loading={false} failed={false} onRetry={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Filter project: Villa Melati" }));
+    fireEvent.click(screen.getByRole("button", { name: "Filter proyek: Villa Melati" }));
     fireEvent.click(screen.getByRole("button", { name: "Gedung Utama" }));
 
     expect(screen.getByRole("button", { name: "Gedung Utama" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Reset Project" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Reset Proyek" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Villa Melati" }));
     expect(onChange).not.toHaveBeenCalled();
 

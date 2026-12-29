@@ -22,8 +22,8 @@ export function SiteManagerObligationList({ filters = {}, onPage, projectFilter 
       isEmpty={items => items.length === 0} onRetry={() => void query.refetch()}
       emptyTitle={isOnlyPreparing ? "Proyek masih berstatus Persiapan" : "Tidak ada kewajiban pada pilihan ini"}
       emptyDescription={isOnlyPreparing
-        ? "Laporan mingguan dan laporan mendesak dibuka setelah Owner mengubah status menjadi Berjalan."
-        : "Pilih project lain untuk memeriksa kewajiban laporan Anda."}>
+        ? "Laporan mingguan dan laporan mendesak dibuka setelah status proyek diubah menjadi Berjalan."
+        : "Pilih proyek lain untuk melihat kewajiban laporan Anda."}>
       {items => <div className="manager-obligation-list">{items.map(item => <ManagerObligationCard key={`${item.area.id}:${item.weekStart}`} item={item} />)}</div>}
     </ManagerAsyncStateView>
     {!query.isError && query.data && query.data.meta.totalPages > 1 && <ManagerPagination updating={query.isFetching} page={query.data.meta.page} totalPages={query.data.meta.totalPages} onPage={target => onPage?.(target)} label="Halaman kewajiban laporan" />}

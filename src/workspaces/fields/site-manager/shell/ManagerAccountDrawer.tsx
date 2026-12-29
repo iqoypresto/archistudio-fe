@@ -54,7 +54,7 @@ export function ManagerAccountDrawer() {
         </Button>)}
       </div>
       <Button variant="outline" className="manager-account-logout" disabled={pending} onClick={() => void leave()}>
-        <LogOut aria-hidden />{pending ? "Memproses…" : "Keluar dari Akun (Logout)"}
+        <LogOut aria-hidden />{pending ? "Memproses…" : "Keluar dari Akun"}
       </Button>
     </DrawerContent>
   </Drawer>;

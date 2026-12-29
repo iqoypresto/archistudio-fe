@@ -14,7 +14,7 @@ export function ManagerReportSuccessOverlay({ submittedAtLabel, areaLabel, photo
           initial={{ pathLength: reduced ? 1 : 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduced ? 0 : 0.35, delay: reduced ? 0 : 0.12 }} /></svg>
       </motion.div>
       <h1 id="manager-transfer-title">Laporan Terkirim!</h1>
-      <p role="status">Data laporan dan dokumentasi foto telah sukses disimpan.</p>
+      <p role="status">Laporan dan foto dokumentasi berhasil dikirim.</p>
       <dl className="manager-transfer-receipt">
         <div><dt><CalendarDays size={18} /><span className="sr-only">Waktu kirim</span></dt><dd>{submittedAtLabel}</dd></div>
         <div><dt><Building2 size={18} /><span className="sr-only">Area</span></dt><dd>{areaLabel}</dd></div>

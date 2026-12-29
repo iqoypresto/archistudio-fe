@@ -86,7 +86,7 @@ describe("ManagerReportTransferOverlay", () => {
     expect(screen.getByRole("heading", { name: "Mengirim Laporan…" })).toBeInTheDocument();
     expect(screen.getByRole("progressbar", { name: "Pengiriman laporan" })).toHaveAttribute("aria-valuenow", "50");
     expect(screen.getByText(/0 dari 1 foto siap/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Batalkan Pengiriman" }));
+    fireEvent.click(screen.getByRole("button", { name: "Batal" }));
     expect(props.onCancel).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
     expect(props.onCancel).toHaveBeenCalledTimes(2);
@@ -96,7 +96,7 @@ describe("ManagerReportTransferOverlay", () => {
     const saving = transferProps("saving");
     const { rerender } = render(<ManagerReportTransferOverlay {...saving} />);
     expect(screen.getByText("Menyimpan dan memastikan laporan…")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Menunggu konfirmasi penyimpanan…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Sedang menyimpan…" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Close dialog" }));
     expect(saving.onCancel).not.toHaveBeenCalled();
 

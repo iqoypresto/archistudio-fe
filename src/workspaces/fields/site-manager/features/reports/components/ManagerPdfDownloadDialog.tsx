@@ -11,7 +11,7 @@ import { ManagerPdfDownloadVisual } from "./ManagerPdfDownloadVisual";
 const copy = {
   confirm: { title: "Unduh PDF?", description: "Laporan beserta dokumentasi foto akan disiapkan sebagai PDF." },
   pending: { title: "Menyiapkan PDF", description: "Sedang menyiapkan laporan dan foto. Tunggu sebentar." },
-  ready: { title: "PDF Siap", description: "Permintaan unduh telah diteruskan ke browser. Periksa daftar unduhan perangkat Anda." },
+  ready: { title: "PDF Siap", description: "PDF sedang diunduh. Cek folder Unduhan di perangkat Anda." },
   error: { title: "PDF Belum Dapat Diunduh", description: "Silakan coba kembali setelah koneksi tersedia." },
 };
 
@@ -38,15 +38,15 @@ export function ManagerPdfDownloadDialog({ open, state, transfer, error, reportL
       <ManagerPdfDownloadVisual state={state} transfer={transfer} onComplete={onClose} />
       <AnimatePresence mode="wait" initial={false}><motion.div key={phase} className="manager-pdf-body"
         initial={{ opacity: 0, y: reduceMotion ? 0 : 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduceMotion ? 0 : -4 }} transition={{ duration: reduceMotion ? 0 : 0.16 }}>
-      <DialogHeader><DialogTitle aria-live="polite">{receiving ? "Mengunduh PDF" : copy[state].title}</DialogTitle><DialogDescription>{state === "error" ? error || copy.error.description : receiving ? "File sedang diterima dari server." : copy[state].description}</DialogDescription></DialogHeader>
+      <DialogHeader><DialogTitle aria-live="polite">{receiving ? "Mengunduh PDF" : copy[state].title}</DialogTitle><DialogDescription>{state === "error" ? error || copy.error.description : receiving ? "Sedang mengunduh PDF…" : copy[state].description}</DialogDescription></DialogHeader>
       {receiving && <div className="manager-pdf-transfer" role="progressbar" aria-label="Penerimaan PDF" aria-valuemin={0} aria-valuemax={100} aria-valuenow={transfer.percentage ?? undefined}>
         {transfer.percentage !== null && <strong>{transfer.percentage}%</strong>}
-        <p>{fileSize(transfer.loaded)}{transfer.total ? ` dari ${fileSize(transfer.total)}` : " diterima"}</p>
+        <p>{fileSize(transfer.loaded)}{transfer.total ? ` dari ${fileSize(transfer.total)}` : " terunduh"}</p>
       </div>}
       {state !== "ready" && <p className="manager-pdf-report-label">{reportLabel}</p>}
-      {state === "pending" && <p className="manager-pdf-wait" role="status" aria-busy="true">{receiving ? "Tetap di halaman ini hingga file siap." : "Sedang memproses laporan dan dokumentasi."}</p>}
+      {state === "pending" && <p className="manager-pdf-wait" role="status" aria-busy="true">{receiving ? "Tetap di halaman ini hingga PDF siap." : "Sedang memproses laporan dan dokumentasi."}</p>}
       {state !== "ready" && <DialogFooter>
-        <Button type="button" variant="outline" onClick={onClose}>{state === "pending" ? "Batalkan" : state === "confirm" ? "Batal" : "Tutup"}</Button>
+        <Button type="button" variant="outline" onClick={onClose}>{state === "error" ? "Tutup" : "Batal"}</Button>
         {(state === "confirm" || state === "error") && <Button type="button" onClick={onDownload}>{state === "error" ? "Coba Lagi" : "Unduh PDF"}</Button>}
       </DialogFooter>}
       </motion.div></AnimatePresence>

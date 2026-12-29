@@ -175,6 +175,6 @@ describe("ManagerReportPhotoStep", () => {
     expect(onError).not.toHaveBeenCalled();
 
     fireEvent.change(reselect, { target: { files: [photoFile("bad.gif", "image/gif")] } });
-    expect(onError).toHaveBeenCalledWith("Format/ukuran foto tidak sesuai.");
+    expect(onError).toHaveBeenCalledWith("Foto harus JPG, PNG, atau WebP (maks. 5 MB).");
   });
 });

@@ -122,10 +122,10 @@ describe("ManagerFinanceExport", () => {
     expect(screen.getByRole("heading", { name: "Ekspor Pengeluaran" })).toBeInTheDocument();
     expect(screen.getByText("21 Des – 27 Des 2026")).toBeInTheDocument();
     expect(screen.getByText("Makan")).toBeInTheDocument();
-    expect(screen.getByText("3 transaksi di seluruh halaman")).toBeInTheDocument();
+    expect(screen.getByText("3 transaksi")).toBeInTheDocument();
 
     rerender(<ManagerFinanceExport scope={{ projectId: "project-1", weekStart: scope.weekStart, page: 1 }} disabled={false} count={0} />);
-    expect(screen.getByText("Seluruh area berizin")).toBeInTheDocument();
+    expect(screen.getByText("Semua area")).toBeInTheDocument();
     expect(screen.getByText("Semua kategori")).toBeInTheDocument();
   });
 
